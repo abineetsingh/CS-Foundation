@@ -272,7 +272,7 @@ window.CS_FOUNDATIONS_COURSES = [
     "tocHref": "SYSTEMS/00-table_of_contents.html",
     "phases": [
       {
-        "title": "Phase 1: Foundations: how one backend works (weeks 1–4)",
+        "title": "Phase 1: Foundations - how one backend works (weeks 1–4)",
         "lessons": [
           {
             "id": "01",
@@ -387,7 +387,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 3: Distributed systems: many machines, partial failure (weeks 8–12)",
+        "title": "Phase 3: Distributed systems - many machines, partial failure (weeks 8–12)",
         "lessons": [
           {
             "id": "22",
@@ -487,7 +487,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 5: Synthesis: interviews & AI systems (weeks 15–18)",
+        "title": "Phase 5: Synthesis - interviews & AI systems (weeks 15–18)",
         "lessons": [
           {
             "id": "40",

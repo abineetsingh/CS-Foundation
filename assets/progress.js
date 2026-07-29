@@ -89,6 +89,11 @@
     return course.phases.flatMap((phase) => phase.lessons);
   }
 
+  function lessonAfter(course, lesson) {
+    const lessons = allLessons(course);
+    return lessons[lessons.indexOf(lesson) + 1] ?? null;
+  }
+
   function courseStats(progress, course) {
     const lessons = allLessons(course);
     const completed = lessons.filter(
@@ -583,6 +588,7 @@
     const footer = main?.querySelector(".lesson-footer");
     if (!main || !footer) return;
 
+    const nextLesson = lessonAfter(course, lesson);
     markInProgress(course.id, lesson.id);
 
     const utility = element("nav", "cp-lesson-utility");
@@ -602,13 +608,31 @@
       child.classList?.contains("kicker"),
     );
     const headingRow = element("div", "cp-lesson-heading-row");
+    const statusArea = element("div", "cp-lesson-status");
     const statePill = element("span", "cp-lesson-state");
+    const nextLink = element(
+      "a",
+      "cp-next-lesson-link",
+      nextLesson ? "Next lesson" : "Course overview",
+    );
+    nextLink.href = rootHref(
+      nextLesson?.href ?? course.tocHref,
+      "lesson",
+    );
+    if (nextLesson) {
+      nextLink.rel = "next";
+      nextLink.setAttribute(
+        "aria-label",
+        `Next lesson: Lesson ${nextLesson.id}, ${nextLesson.title}`,
+      );
+    }
+    statusArea.append(statePill, nextLink);
     if (kicker) {
       kicker.before(headingRow);
-      headingRow.append(kicker, statePill);
+      headingRow.append(kicker, statusArea);
     } else {
       utility.after(headingRow);
-      headingRow.append(statePill);
+      headingRow.append(statusArea);
     }
 
     const completion = element("section", "cp-completion-card");
@@ -631,7 +655,19 @@
       "cp-completion-note",
       "You can undo this anytime.",
     );
-    completion.append(completeButton, completionNote);
+    const proceedLink = element(
+      "a",
+      "cp-proceed-link",
+      nextLesson
+        ? `Proceed to Lesson ${nextLesson.id}: ${nextLesson.title}`
+        : `Return to ${course.shortName} table of contents`,
+    );
+    proceedLink.href = rootHref(
+      nextLesson?.href ?? course.tocHref,
+      "lesson",
+    );
+    if (nextLesson) proceedLink.rel = "next";
+    completion.append(completeButton, completionNote, proceedLink);
     footer.before(completion);
 
     const modal = createResetModal(course, () => {

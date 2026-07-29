@@ -80,7 +80,14 @@ for (const course of courses) {
     seenLessonHrefs.add(lesson.href);
     const lessonPath = path.join(repoRoot, lesson.href);
     check(fs.existsSync(lessonPath), `missing lesson ${lesson.href}`);
-    if (fs.existsSync(lessonPath)) verifyPage(lessonPath, "../../");
+    if (fs.existsSync(lessonPath)) {
+      verifyPage(lessonPath, "../../");
+      const lessonHtml = fs.readFileSync(lessonPath, "utf8");
+      check(
+        !lessonHtml.includes('href="../CURRICULUM.md"'),
+        `${lesson.href} must not link to CURRICULUM.md`,
+      );
+    }
   }
 
   const tocPath = path.join(repoRoot, course.tocHref);
@@ -90,6 +97,19 @@ for (const course of courses) {
 
 check(lessonTotal === 158, `expected 158 lessons, found ${lessonTotal}`);
 verifyPage(path.join(repoRoot, "index.html"), "");
+
+const progressScript = fs.readFileSync(
+  path.join(repoRoot, "assets", "progress.js"),
+  "utf8",
+);
+check(
+  progressScript.includes("cp-next-lesson-link"),
+  "lesson progress UI is missing the next-lesson header link",
+);
+check(
+  progressScript.includes("Proceed to Lesson"),
+  "lesson progress UI is missing the end-of-lesson proceed action",
+);
 
 if (failures.length) {
   console.error(`Progress verification failed (${failures.length}):`);

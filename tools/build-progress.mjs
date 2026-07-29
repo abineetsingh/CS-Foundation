@@ -140,6 +140,13 @@ function injectSharedAssets(filePath, depth) {
     html = html.replace("</body>", `${dataTag}\n${scriptTag}\n</body>`);
   }
 
+  if (depth === 2) {
+    html = html.replace(
+      /\s*·\s*<a href="\.\.\/CURRICULUM\.md">Curriculum<\/a>/g,
+      "",
+    );
+  }
+
   return writeIfChanged(filePath, html);
 }
 
