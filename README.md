@@ -2,7 +2,7 @@
 
 This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, and security engineering. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
 
-Lessons are standalone HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, and spaced review. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./index.html) tracks lesson progress locally in each visitor's browser.
+Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./index.html) tracks lesson progress locally in each visitor's browser.
 
 ## Courses
 
@@ -16,6 +16,7 @@ The `DSA/` course contains 45 lessons covering:
 - Graph traversal and graph algorithms
 - Dynamic programming and greedy techniques
 - Interview communication and practice strategy
+- AI-assisted practice and a DSA/ML capstone
 
 Browse the [DSA table of contents](./DSA/00-table_of_contents.html) or read [DSA/CURRICULUM.md](./DSA/CURRICULUM.md).
 
@@ -28,7 +29,7 @@ The `SYSTEMS/` course contains 46 lessons covering:
 - Distributed systems and partial failure
 - Messaging, consistency, coordination, and reliability
 - Production infrastructure and observability
-- Architecture interviews and AI system design
+- Architecture interviews, AI system design, and a production-shaped capstone
 
 Browse the [Systems table of contents](./SYSTEMS/00-table_of_contents.html) or read [SYSTEMS/CURRICULUM.md](./SYSTEMS/CURRICULUM.md).
 
@@ -47,6 +48,7 @@ Topics include:
 - Practical cryptography using maintained libraries
 - IAM, cloud boundaries, container hardening, and Kubernetes security
 - Prompt injection, RAG security, agent tools, MCP, guardrails, security evals, and AI infrastructure
+- Core application-security and secure AI architecture capstones
 
 Every Security lesson includes a security-boundary animation, an immediate-feedback quiz, a practice exercise, source material, and links to reference documents. Phase 8 adds AI-specific attack-path diagrams and deterministic browser simulations for prompt injection, agent tool authorization, and guardrail evaluation.
 
@@ -71,10 +73,14 @@ No application server or package installation is required for the lessons themse
 3. Work through the explanation and animation before answering the quiz.
 4. Complete the practice exercise when one is provided.
 5. Mark the lesson complete at the bottom of the page. Opening a lesson or using its quiz marks it in progress.
-6. Use the previous, table of contents, curriculum, and next links in each lesson footer to move through the course.
+6. Use the previous, table of contents, and next controls at the end of each lesson to move through the course. The lesson header also provides reset and next-lesson actions.
 7. Revisit missed quiz concepts after one day and again after one week.
 
-Progress is stored in browser-local storage. It is private to that browser profile and device; publishing these static files does not publish a visitor's progress. For reliable tracking across pages while working locally, serve the repository from its root:
+Progress is stored in browser-local storage. It is private to that browser profile and device; publishing these static files does not publish a visitor's progress. The dashboard shows overall and per-course completion, phase-segmented progress, in-progress and completed lesson indicators, and a continue-learning shortcut. Lessons and course tables of contents include reset controls with confirmation.
+
+Each lesson ends with a blue **Something Unclear?** section containing a concise, lesson-specific prompt that can be used with an LLM of choice.
+
+For reliable tracking across pages while working locally, serve the repository from its root:
 
 ```bash
 python3 -m http.server 8000
@@ -139,9 +145,7 @@ node tools/verify-lesson-help.mjs
 - Build a focused set of runnable local security labs with synthetic data, vulnerable and repaired behavior, automated tests, and deterministic cleanup
 - Add a simple spaced-review schedule across all three courses
 - Add more interview drills that combine DSA, systems design, and security decisions in one scenario
-- Expand automated checks for lesson navigation, quizzes, accessibility, and browser rendering
-- Improve keyboard navigation, small-screen layouts, and print-friendly reference pages
+- Add automated accessibility and browser-rendering checks
+- Improve keyboard navigation and print-friendly reference pages
 - Add optional cloud and container exercises that can run safely within strict cost and permission limits
-- Create capstone projects that produce portfolio-ready architecture diagrams, tests, and written design reviews
-- AI prompts to reproduce high fidelity outputs from a variety of models for given tasks 
-- Suggested libraries or dependencies section for further research or in assistance of code generation  
+- Add suggested libraries and dependencies for further research and code-generation assistance
