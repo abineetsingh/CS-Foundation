@@ -55,14 +55,16 @@ for (const file of lessons) {
   assert(html.includes("renderQuiz("), `${file}: missing quiz`);
   assert(html.includes("Primary source:"), `${file}: missing primary source`);
   assert(
-    html.includes('class="lesson-help" data-generated="lesson-help"'),
+    html.includes(
+      'class="note lesson-ai-help" data-generated="lesson-ai-help"',
+    ),
     `${file}: missing lesson-specific AI coaching prompt`,
   );
   assert(
-    /prompt your AI[\s\S]*?<q>[\s\S]+?<\/q>[\s\S]*?Or refer to <a href="https?:\/\//i.test(
+    /Something unclear\?[\s\S]*?Prompt your AI[\s\S]*?<q>[\s\S]+?<\/q>/i.test(
       html,
     ),
-    `${file}: incomplete lesson coaching prompt or reference`,
+    `${file}: incomplete in-lesson AI coaching prompt`,
   );
   assert(html.includes("../00-table_of_contents.html"), `${file}: missing table of contents link`);
   assert(html.includes("Authored by: Abineet Singh | July 2026"), `${file}: missing authorship stamp`);
