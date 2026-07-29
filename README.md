@@ -2,7 +2,7 @@
 
 This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, and security engineering. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
 
-Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. Access the course here: <https://abineetsingh.github.io/CS-Foundations/>.
+Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. Access the course here: <https://abineetsingh.github.io/CS-Foundations/index.html>.
 
 ![CS Foundations all-courses dashboard showing completed progress across Data Structures and Algorithms, Systems Design, and Security Engineering](./assets/all-courses-progress-dashboard.png)
 
