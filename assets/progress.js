@@ -576,7 +576,7 @@
       "cp-course-return-button",
       "Return to All Courses",
     );
-    allCoursesLink.href = rootHref("all_courses_index.html", "course");
+    allCoursesLink.href = rootHref("index.html", "course");
     const resetButton = element(
       "button",
       "cp-reset-link cp-course-reset-button",

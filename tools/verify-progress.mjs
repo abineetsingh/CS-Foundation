@@ -96,19 +96,19 @@ for (const course of courses) {
     verifyPage(tocPath, "../");
     const tocHtml = fs.readFileSync(tocPath, "utf8");
     check(
-      count(tocHtml, 'href="../all_courses_index.html"') === 1,
-      `${course.tocHref} must link to all_courses_index.html exactly once`,
+      count(tocHtml, 'href="../index.html"') === 1,
+      `${course.tocHref} must link to index.html exactly once`,
     );
   }
 }
 
 check(lessonTotal === 158, `expected 158 lessons, found ${lessonTotal}`);
-const allCoursesPath = path.join(repoRoot, "all_courses_index.html");
-check(fs.existsSync(allCoursesPath), "all_courses_index.html is missing");
-if (fs.existsSync(allCoursesPath)) verifyPage(allCoursesPath, "");
+const indexPath = path.join(repoRoot, "index.html");
+check(fs.existsSync(indexPath), "index.html is missing");
+if (fs.existsSync(indexPath)) verifyPage(indexPath, "");
 check(
-  !fs.existsSync(path.join(repoRoot, "index.html")),
-  "the superseded index.html still exists",
+  !fs.existsSync(path.join(repoRoot, "all_courses_index.html")),
+  "the superseded all_courses_index.html still exists",
 );
 
 const progressScript = fs.readFileSync(
