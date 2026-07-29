@@ -4,6 +4,8 @@ This repository contains self-paced courses for practicing data structures and a
 
 Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./all_courses_index.html) tracks lesson progress locally in each visitor's browser.
 
+![CS Foundations all-courses dashboard showing completed progress across Data Structures and Algorithms, Systems Design, and Security Engineering](./assets/all-courses-progress-dashboard.png)
+
 ## Courses
 
 ### Data Structures and Algorithms
@@ -18,8 +20,6 @@ The `DSA/` course contains 45 lessons covering:
 - Interview communication and practice strategy
 - AI-assisted practice and a DSA/ML capstone
 
-Browse the [DSA table of contents](./DSA/00-table_of_contents.html) or read [DSA/CURRICULUM.md](./DSA/CURRICULUM.md).
-
 ### Systems Design
 
 The `SYSTEMS/` course contains 46 lessons covering:
@@ -30,8 +30,6 @@ The `SYSTEMS/` course contains 46 lessons covering:
 - Messaging, consistency, coordination, and reliability
 - Production infrastructure and observability
 - Architecture interviews, AI system design, and a production-shaped capstone
-
-Browse the [Systems table of contents](./SYSTEMS/00-table_of_contents.html) or read [SYSTEMS/CURRICULUM.md](./SYSTEMS/CURRICULUM.md).
 
 ### Application Security and Security Engineering
 
@@ -53,8 +51,6 @@ Topics include:
 Every Security lesson includes a security-boundary animation, an immediate-feedback quiz, a practice exercise, source material, and links to reference documents. Phase 8 adds AI-specific attack-path diagrams and deterministic browser simulations for prompt injection, agent tool authorization, and guardrail evaluation.
 
 The Security course is grounded in OWASP, NIST, PortSwigger, OpenSSF, official cloud and platform documentation, and production AI security guidance from Datadog, OpenAI, Anthropic, MCP, MITRE, and the OWASP GenAI project.
-
-Browse the [Security table of contents](./SECURITY/00-table_of_contents.html) or read [SECURITY/CURRICULUM.md](./SECURITY/CURRICULUM.md). The course mission is documented in [SECURITY/MISSION.md](./SECURITY/MISSION.md), and the full source catalog is in [SECURITY/RESOURCES.md](./SECURITY/RESOURCES.md).
 
 #### Security labs
 
@@ -86,7 +82,7 @@ For reliable tracking across pages while working locally, serve the repository f
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/`. Direct `file://` tabs may isolate storage by file depending on the browser.
+Then open `http://localhost:8000/all_courses_index.html`. Direct `file://` tabs may isolate storage by file depending on the browser.
 
 Lesson filenames use two-digit numbers: `01` through `09`, followed by `10`, `11`, and so on. Every lesson footer includes the author and the month and year it was written.
 
@@ -109,27 +105,22 @@ The courses are designed for regular practice rather than a single pass. A pace 
 │   └── progress.js
 ├── DSA/
 │   ├── 00-table_of_contents.html
-│   ├── CURRICULUM.md
 │   ├── lessons/
 │   └── assets/
 ├── SYSTEMS/
 │   ├── 00-table_of_contents.html
-│   ├── CURRICULUM.md
 │   ├── lessons/
 │   └── assets/
 └── SECURITY/
     ├── 00-table_of_contents.html
-    ├── CURRICULUM.md
     ├── LABS.md
-    ├── MISSION.md
-    ├── RESOURCES.md
     ├── assets/
     ├── lessons/
     ├── reference/
     └── labs/
 ```
 
-Course directories may also contain working notes and learning records used to preserve teaching decisions and track changes to the material.
+Local course directories may also contain ignored curricula, resources, missions, and working notes used to preserve teaching decisions while editing the material.
 
 After adding, removing, renaming, or reordering lessons, regenerate the shared course manifest and page references:
 
