@@ -2,7 +2,7 @@
 
 This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, and security engineering. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
 
-Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./index.html) tracks lesson progress locally in each visitor's browser.
+Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./all_courses_index.html) tracks lesson progress locally in each visitor's browser.
 
 ## Courses
 
@@ -68,7 +68,7 @@ Hands-on work currently uses three formats:
 
 No application server or package installation is required for the lessons themselves.
 
-1. Open `index.html`, choose a course, and use its table of contents to navigate the lessons.
+1. Open `all_courses_index.html`, choose a course, and use its table of contents to navigate the lessons.
 2. Start with lesson `01` or select another lesson from the table of contents.
 3. Work through the explanation and animation before answering the quiz.
 4. Complete the practice exercise when one is provided.
@@ -102,7 +102,7 @@ The courses are designed for regular practice rather than a single pass. A pace 
 
 ```text
 .
-├── index.html
+├── all_courses_index.html
 ├── assets/
 │   ├── progress.css
 │   ├── progress-data.js

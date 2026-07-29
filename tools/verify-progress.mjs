@@ -92,11 +92,24 @@ for (const course of courses) {
 
   const tocPath = path.join(repoRoot, course.tocHref);
   check(fs.existsSync(tocPath), `missing table of contents ${course.tocHref}`);
-  if (fs.existsSync(tocPath)) verifyPage(tocPath, "../");
+  if (fs.existsSync(tocPath)) {
+    verifyPage(tocPath, "../");
+    const tocHtml = fs.readFileSync(tocPath, "utf8");
+    check(
+      count(tocHtml, 'href="../all_courses_index.html"') === 1,
+      `${course.tocHref} must link to all_courses_index.html exactly once`,
+    );
+  }
 }
 
 check(lessonTotal === 158, `expected 158 lessons, found ${lessonTotal}`);
-verifyPage(path.join(repoRoot, "index.html"), "");
+const allCoursesPath = path.join(repoRoot, "all_courses_index.html");
+check(fs.existsSync(allCoursesPath), "all_courses_index.html is missing");
+if (fs.existsSync(allCoursesPath)) verifyPage(allCoursesPath, "");
+check(
+  !fs.existsSync(path.join(repoRoot, "index.html")),
+  "the superseded index.html still exists",
+);
 
 const progressScript = fs.readFileSync(
   path.join(repoRoot, "assets", "progress.js"),
@@ -107,8 +120,12 @@ check(
   "lesson progress UI is missing the next-lesson header link",
 );
 check(
-  progressScript.includes("Proceed to Lesson"),
-  "lesson progress UI is missing the end-of-lesson proceed action",
+  progressScript.includes("cp-lesson-nav-grid"),
+  "lesson progress UI is missing the three-button navigation grid",
+);
+check(
+  !progressScript.includes("cp-proceed-link"),
+  "lesson progress UI still contains the superseded proceed link",
 );
 check(
   progressScript.includes("function resetLesson(courseId, lessonId)"),

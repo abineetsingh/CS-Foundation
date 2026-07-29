@@ -107,6 +107,12 @@
     return lessons[lessons.indexOf(lesson) + 1] ?? null;
   }
 
+  function lessonBefore(course, lesson) {
+    const lessons = allLessons(course);
+    const lessonIndex = lessons.indexOf(lesson);
+    return lessonIndex > 0 ? lessons[lessonIndex - 1] : null;
+  }
+
   function courseStats(progress, course) {
     const lessons = allLessons(course);
     const completed = lessons.filter(
@@ -340,16 +346,16 @@
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-labelledby", titleId);
     modal.append(element("span", "callout-label", kicker));
-    const heading = element("h2");
-    heading.append(title);
-    heading.id = titleId;
-    const description = element("p");
-    description.append(copy);
+    const titleElement = element("h2");
+    titleElement.append(title);
+    titleElement.id = titleId;
+    const copyElement = element("p");
+    copyElement.append(copy);
     const confirm = element("button", "cp-modal-danger", confirmLabel);
     confirm.type = "button";
     const cancel = element("button", "cp-modal-cancel", "Cancel");
     cancel.type = "button";
-    modal.append(heading, description, confirm, cancel);
+    modal.append(titleElement, copyElement, confirm, cancel);
     backdrop.append(modal);
     document.body.append(backdrop);
 
@@ -446,13 +452,18 @@
     );
 
     const lede = main.querySelector(".lede");
-    const courseHeading = element("h2", "", "Course progress");
+    const courseHeading = element("h2", "", "All Courses");
     if (lede) {
       lede.after(overall, globalContinue.node, courseHeading, courseList);
     } else {
       main.append(overall, globalContinue.node, courseHeading, courseList);
     }
-    main.append(browserNote);
+    const authorship = main.querySelector(".cp-site-authorship");
+    if (authorship) {
+      main.append(browserNote, authorship);
+    } else {
+      main.append(browserNote);
+    }
 
     function render() {
       const progress = readProgress();
@@ -560,20 +571,19 @@
     }
 
     const resetArea = element("section", "cp-course-reset");
+    const allCoursesLink = element(
+      "a",
+      "cp-course-return-button",
+      "Return to All Courses",
+    );
+    allCoursesLink.href = rootHref("all_courses_index.html", "course");
     const resetButton = element(
       "button",
-      "cp-reset-link",
+      "cp-reset-link cp-course-reset-button",
       "Reset Course Lessons",
     );
     resetButton.type = "button";
-    resetArea.append(
-      resetButton,
-      element(
-        "p",
-        "",
-        "Clears all started and completed lessons in this course.",
-      ),
-    );
+    resetArea.append(allCoursesLink, resetButton);
     bookToc.after(resetArea);
 
     const modal = createResetModal(course, () => {
@@ -602,7 +612,7 @@
       const stats = courseStats(progress, course);
       ring.update(stats.percentage);
       count.textContent = `${stats.completed} of ${stats.total} lessons complete`;
-      remaining.textContent = `${stats.remaining} remaining across ${course.phases.length} phases`;
+      remaining.textContent = `${stats.remaining} remaining across ${course.phases.length} phases, ${stats.inProgress} in progress.`;
       bar.update(progress);
       updateContinueCard(
         continueCard,
@@ -629,6 +639,7 @@
     const footer = main?.querySelector(".lesson-footer");
     if (!main || !footer) return;
 
+    const previousLesson = lessonBefore(course, lesson);
     const nextLesson = lessonAfter(course, lesson);
     markInProgress(course.id, lesson.id);
 
@@ -642,7 +653,7 @@
     courseLink.href = rootHref(course.tocHref, "lesson");
     const resetButton = element("button", "cp-reset-link", "Reset lesson");
     resetButton.type = "button";
-    utility.append(courseLink, resetButton);
+    utility.append(courseLink);
     main.prepend(utility);
 
     const kicker = [...main.children].find((child) =>
@@ -667,7 +678,12 @@
         `Next lesson: Lesson ${nextLesson.id}, ${nextLesson.title}`,
       );
     }
-    statusArea.append(statePill, nextLink);
+    const statusLinks = element("div", "cp-lesson-utility-actions");
+    const statusSeparator = element("span", "", "·");
+    statusSeparator.setAttribute("aria-hidden", "true");
+    statusLinks.append(resetButton, statusSeparator, nextLink);
+    utility.append(statusLinks);
+    statusArea.append(statePill);
     if (kicker) {
       kicker.before(headingRow);
       headingRow.append(kicker, statusArea);
@@ -675,6 +691,52 @@
       utility.after(headingRow);
       headingRow.append(statusArea);
     }
+
+    const navigationGrid = element("nav", "cp-lesson-nav-grid");
+    navigationGrid.setAttribute("aria-label", "Lesson navigation");
+    let previousControl;
+    if (previousLesson) {
+      previousControl = element(
+        "a",
+        "cp-lesson-nav-button",
+        `← ${previousLesson.id} ${previousLesson.title}`,
+      );
+      previousControl.href = rootHref(previousLesson.href, "lesson");
+      previousControl.rel = "prev";
+    } else {
+      previousControl = element(
+        "span",
+        "cp-lesson-nav-button is-disabled",
+        "Course start",
+      );
+    }
+
+    const contentsControl = element(
+      "a",
+      "cp-lesson-nav-button",
+      "Table of contents",
+    );
+    contentsControl.href = rootHref(course.tocHref, "lesson");
+
+    const nextControl = element(
+      "a",
+      "cp-lesson-nav-button",
+      nextLesson
+        ? `${nextLesson.id} ${nextLesson.title} →`
+        : "Course complete",
+    );
+    nextControl.href = rootHref(
+      nextLesson?.href ?? course.tocHref,
+      "lesson",
+    );
+    if (nextLesson) nextControl.rel = "next";
+
+    navigationGrid.append(
+      previousControl,
+      contentsControl,
+      nextControl,
+    );
+    footer.querySelector(".lesson-nav")?.remove();
 
     const completion = element("section", "cp-completion-card");
     completion.append(
@@ -696,19 +758,7 @@
       "cp-completion-note",
       "You can undo this anytime.",
     );
-    const proceedLink = element(
-      "a",
-      "cp-proceed-link",
-      nextLesson
-        ? `Proceed to Lesson ${nextLesson.id}: ${nextLesson.title}`
-        : `Return to ${course.shortName} table of contents`,
-    );
-    proceedLink.href = rootHref(
-      nextLesson?.href ?? course.tocHref,
-      "lesson",
-    );
-    if (nextLesson) proceedLink.rel = "next";
-    completion.append(completeButton, completionNote, proceedLink);
+    completion.append(completeButton, completionNote, navigationGrid);
     footer.before(completion);
 
     const modal = createLessonResetModal(course, lesson, () => {

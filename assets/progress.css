@@ -96,8 +96,6 @@
   display: inline-block;
   border: 1px solid var(--progress-green);
   border-radius: 7px;
-  color: #fff;
-  background: var(--progress-green);
   cursor: pointer;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 700;
@@ -106,11 +104,12 @@
 
 .cp-continue-link {
   padding: 0.55rem 0.8rem;
+  color: #fff;
+  background: var(--progress-green);
   font-size: 0.82rem;
 }
 
-.cp-continue-link:hover,
-.cp-complete-button:hover {
+.cp-continue-link:hover {
   border-color: #175d2d;
   background: #175d2d;
 }
@@ -202,6 +201,14 @@
   font-size: 0.82rem;
 }
 
+.cp-site-authorship {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
 /* Course table of contents */
 .cp-course-progress {
   margin: 1.8rem 0 2.1rem;
@@ -264,12 +271,6 @@
   text-align: center;
 }
 
-.cp-course-reset p {
-  margin: 0.4rem auto 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
 .cp-reset-link {
   padding: 0;
   border: 0;
@@ -287,6 +288,56 @@
 .cp-reset-link:hover {
   color: var(--ink);
   text-decoration-color: var(--ink);
+}
+
+.cp-course-return-button,
+.cp-course-reset-button {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 7px;
+  color: #fff;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.cp-course-return-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  margin-bottom: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--progress-navy);
+  color: var(--progress-navy);
+  background: #f5f7f8;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.cp-course-return-button:hover {
+  border-color: var(--progress-navy);
+  color: #fff;
+  background: var(--progress-navy);
+  text-decoration: none;
+}
+
+.cp-course-reset-button {
+  border: 1px solid var(--progress-danger);
+  color: var(--progress-danger);
+  background: #fbf0ed;
+}
+
+.cp-course-reset-button:hover {
+  border-color: var(--progress-danger);
+  color: #fff;
+  background: var(--progress-danger);
+  text-decoration: none;
 }
 
 .cp-reset-success {
@@ -329,6 +380,7 @@
   font-style: normal;
 }
 
+.cp-course-utility,
 .cp-lesson-utility {
   display: flex;
   justify-content: space-between;
@@ -339,6 +391,7 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.cp-course-utility a,
 .cp-lesson-utility a {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.78rem;
@@ -360,16 +413,16 @@
   gap: 0.3rem;
 }
 
-.cp-lesson-status-links {
+.cp-lesson-utility-actions {
   display: flex;
   align-items: center;
   gap: 0.35rem;
   color: var(--muted);
 }
 
-.cp-lesson-status-links .cp-reset-link,
-.cp-lesson-status-links .cp-next-lesson-link {
-  font-size: 0.68rem;
+.cp-lesson-utility-actions .cp-reset-link,
+.cp-lesson-utility-actions .cp-next-lesson-link {
+  font-size: 0.78rem;
 }
 
 .cp-lesson-state {
@@ -456,6 +509,8 @@
   width: 100%;
   margin-top: 0.35rem;
   padding: 0.85rem 1rem;
+  color: var(--progress-green);
+  background: var(--progress-green-soft);
   font-size: 0.92rem;
 }
 
@@ -464,8 +519,11 @@
   background: var(--progress-green-soft);
 }
 
+.cp-complete-button:hover,
 .cp-complete-button[data-completed="true"]:hover {
-  background: #d8eadc;
+  border-color: var(--progress-green);
+  color: #fff;
+  background: var(--progress-green);
 }
 
 .cp-completion-note {
@@ -475,28 +533,43 @@
   font-size: 0.82rem;
 }
 
-.cp-proceed-link {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  box-sizing: border-box;
+.cp-lesson-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
   margin-top: 1rem;
-  padding: 0.78rem 1rem;
+}
+
+.cp-lesson-nav-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 3.25rem;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
   border: 1px solid var(--progress-navy);
   border-radius: 7px;
   color: var(--progress-navy);
   background: #f5f7f8;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
   text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.cp-proceed-link:hover {
+.cp-lesson-nav-button:hover {
   color: #fff;
   background: var(--progress-navy);
+}
+
+.cp-lesson-nav-button.is-disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  background: #f8f8f3;
 }
 
 /* Shared confirmation */
@@ -551,19 +624,26 @@
 
 .cp-modal-danger {
   border: 1px solid var(--progress-danger);
+  color: var(--progress-danger);
+  background: #fbf0ed;
+}
+
+.cp-modal-danger:hover {
+  border-color: var(--progress-danger);
   color: #fff;
   background: var(--progress-danger);
 }
 
-.cp-modal-danger:hover {
-  border-color: #842d23;
-  background: #842d23;
+.cp-modal-cancel {
+  border: 1px solid var(--progress-navy);
+  color: var(--progress-navy);
+  background: #f5f7f8;
 }
 
-.cp-modal-cancel {
-  border: 1px solid #c7c7bc;
-  color: var(--ink);
-  background: #fff;
+.cp-modal-cancel:hover {
+  border-color: var(--progress-navy);
+  color: #fff;
+  background: var(--progress-navy);
 }
 
 @media (max-width: 36rem) {
