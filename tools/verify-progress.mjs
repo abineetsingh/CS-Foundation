@@ -110,6 +110,42 @@ check(
   progressScript.includes("Proceed to Lesson"),
   "lesson progress UI is missing the end-of-lesson proceed action",
 );
+check(
+  progressScript.includes("function resetLesson(courseId, lessonId)"),
+  "lesson progress UI is missing lesson-only reset storage behavior",
+);
+check(
+  progressScript.includes("createLessonResetModal(course, lesson"),
+  "lesson pages are missing the lesson-specific reset confirmation",
+);
+check(
+  progressScript.includes('title: `Reset ${lessonName}?`'),
+  "lesson reset confirmation is missing the lesson name",
+);
+check(
+  progressScript.includes(
+    '"This clears the progress of ",',
+  ),
+  "lesson reset confirmation copy does not explain its scope and redirect",
+);
+check(
+  progressScript.includes(
+    '" and returns the user back to the table of contents where another lesson can be navigated to. How would you like to proceed?",',
+  ),
+  "lesson reset confirmation copy does not explain its scope and redirect",
+);
+check(
+  progressScript.includes('element("em", "", lessonName)'),
+  "lesson reset confirmation does not emphasize the lesson name",
+);
+check(
+  progressScript.includes("resetLesson(course.id, lesson.id);"),
+  "lesson reset does not clear only the current lesson",
+);
+check(
+  count(progressScript, "resetCourse(course.id);") === 1,
+  "course reset should be used only from the table of contents",
+);
 
 if (failures.length) {
   console.error(`Progress verification failed (${failures.length}):`);

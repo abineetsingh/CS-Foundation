@@ -78,6 +78,19 @@
     return setLessonState(courseId, lessonId, "in-progress");
   }
 
+  function resetLesson(courseId, lessonId) {
+    const progress = readProgress();
+    const courseProgress = progress.courses[courseId];
+    if (!courseProgress) return progress;
+
+    delete courseProgress[lessonId];
+    if (!Object.keys(courseProgress).length) {
+      delete progress.courses[courseId];
+    }
+    writeProgress(progress);
+    return progress;
+  }
+
   function resetCourse(courseId) {
     const progress = readProgress();
     delete progress.courses[courseId];
@@ -312,35 +325,31 @@
     return { node: card, title, meta, link };
   }
 
-  function createResetModal(course, onConfirm) {
+  function createResetDialog({
+    confirmLabel,
+    copy,
+    kicker,
+    onConfirm,
+    title,
+    titleId,
+  }) {
     const backdrop = element("div", "cp-modal-backdrop");
     backdrop.hidden = true;
     const modal = element("section", "cp-modal");
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    const titleId = `cp-reset-${course.id}-title`;
     modal.setAttribute("aria-labelledby", titleId);
-    modal.append(element("span", "callout-label", "Reset course progress"));
-    const title = element(
-      "h2",
-      "",
-      `Reset ${course.shortName} progress?`,
-    );
-    title.id = titleId;
-    const copy = element(
-      "p",
-      "",
-      `This clears every started and completed ${course.shortName} lesson on this browser. This cannot be undone.`,
-    );
-    const confirm = element(
-      "button",
-      "cp-modal-danger",
-      `Reset ${course.shortName} progress`,
-    );
+    modal.append(element("span", "callout-label", kicker));
+    const heading = element("h2");
+    heading.append(title);
+    heading.id = titleId;
+    const description = element("p");
+    description.append(copy);
+    const confirm = element("button", "cp-modal-danger", confirmLabel);
     confirm.type = "button";
     const cancel = element("button", "cp-modal-cancel", "Cancel");
     cancel.type = "button";
-    modal.append(title, copy, confirm, cancel);
+    modal.append(heading, description, confirm, cancel);
     backdrop.append(modal);
     document.body.append(backdrop);
 
@@ -379,6 +388,38 @@
       onConfirm();
     });
     return { open };
+  }
+
+  function createResetModal(course, onConfirm) {
+    return createResetDialog({
+      confirmLabel: `Reset ${course.shortName} progress`,
+      copy: `This clears every started and completed ${course.shortName} lesson on this browser. This cannot be undone.`,
+      kicker: "Reset course progress",
+      onConfirm,
+      title: `Reset ${course.shortName} progress?`,
+      titleId: `cp-reset-${course.id}-title`,
+    });
+  }
+
+  function createLessonResetModal(course, lesson, onConfirm) {
+    const lessonName =
+      document.querySelector("main h1")?.textContent?.trim() ?? lesson.title;
+    function withLessonName(before, after) {
+      const content = document.createDocumentFragment();
+      content.append(before, element("em", "", lessonName), after);
+      return content;
+    }
+    return createResetDialog({
+      confirmLabel: "Reset lesson progress",
+      copy: withLessonName(
+        "This clears the progress of ",
+        " and returns the user back to the table of contents where another lesson can be navigated to. How would you like to proceed?",
+      ),
+      kicker: "Reset lesson progress",
+      onConfirm,
+      title: `Reset ${lessonName}?`,
+      titleId: `cp-reset-${course.id}-${lesson.id}-title`,
+    });
   }
 
   function initializeIndexPage() {
@@ -670,8 +711,8 @@
     completion.append(completeButton, completionNote, proceedLink);
     footer.before(completion);
 
-    const modal = createResetModal(course, () => {
-      resetCourse(course.id);
+    const modal = createLessonResetModal(course, lesson, () => {
+      resetLesson(course.id, lesson.id);
       window.location.assign(rootHref(course.tocHref, "lesson"));
     });
     resetButton.addEventListener("click", () => modal.open(resetButton));
@@ -731,6 +772,7 @@
   window.CSFoundationsProgress = Object.freeze({
     read: readProgress,
     resetCourse,
+    resetLesson,
     setLessonState,
     storageKey: STORAGE_KEY,
   });
