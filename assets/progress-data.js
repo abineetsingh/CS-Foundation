@@ -8,7 +8,7 @@ window.CS_FOUNDATIONS_COURSES = [
     "tocHref": "DSA/00-table_of_contents.html",
     "phases": [
       {
-        "title": "Phase 0 — Foundations (week 1)",
+        "title": "Phase 0: Foundations (week 1)",
         "lessons": [
           {
             "id": "01",
@@ -38,7 +38,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 1 — Linear-structure patterns (weeks 2–4)",
+        "title": "Phase 1: Linear-structure patterns (weeks 2–4)",
         "lessons": [
           {
             "id": "06",
@@ -98,7 +98,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 2 — Recursion, trees & heaps (weeks 4–7)",
+        "title": "Phase 2: Recursion, trees & heaps (weeks 4–7)",
         "lessons": [
           {
             "id": "17",
@@ -158,7 +158,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 3 — Graphs (weeks 7–9)",
+        "title": "Phase 3: Graphs (weeks 7–9)",
         "lessons": [
           {
             "id": "28",
@@ -193,7 +193,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 4 — Dynamic programming & friends (weeks 9–11)",
+        "title": "Phase 4: Dynamic programming & friends (weeks 9–11)",
         "lessons": [
           {
             "id": "34",
@@ -233,7 +233,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 5 — Interview craft & AI-lab specifics (weeks 11–13)",
+        "title": "Phase 5: Interview craft & AI-lab specifics (weeks 11–13)",
         "lessons": [
           {
             "id": "41",
@@ -272,7 +272,7 @@ window.CS_FOUNDATIONS_COURSES = [
     "tocHref": "SYSTEMS/00-table_of_contents.html",
     "phases": [
       {
-        "title": "Phase 1 — Foundations: how one backend works (weeks 1–4)",
+        "title": "Phase 1: Foundations: how one backend works (weeks 1–4)",
         "lessons": [
           {
             "id": "01",
@@ -332,7 +332,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 2 — The data layer (weeks 4–8)",
+        "title": "Phase 2: The data layer (weeks 4–8)",
         "lessons": [
           {
             "id": "12",
@@ -387,7 +387,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 3 — Distributed systems: many machines, partial failure (weeks 8–12)",
+        "title": "Phase 3: Distributed systems: many machines, partial failure (weeks 8–12)",
         "lessons": [
           {
             "id": "22",
@@ -442,7 +442,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 4 — Production & infrastructure (weeks 12–15)",
+        "title": "Phase 4: Production & infrastructure (weeks 12–15)",
         "lessons": [
           {
             "id": "32",
@@ -487,7 +487,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 5 — Synthesis: interviews & AI systems (weeks 15–18)",
+        "title": "Phase 5: Synthesis: interviews & AI systems (weeks 15–18)",
         "lessons": [
           {
             "id": "40",
@@ -536,7 +536,7 @@ window.CS_FOUNDATIONS_COURSES = [
     "tocHref": "SECURITY/00-table_of_contents.html",
     "phases": [
       {
-        "title": "Phase 0 — The security lens (weeks 1–2)",
+        "title": "Phase 0: The security lens (weeks 1–2)",
         "lessons": [
           {
             "id": "01",
@@ -571,7 +571,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 1 — Server-side vulnerability mechanics (weeks 3–5)",
+        "title": "Phase 1: Server-side vulnerability mechanics (weeks 3–5)",
         "lessons": [
           {
             "id": "07",
@@ -626,7 +626,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 2 — Identity, sessions, and authorization (weeks 6–8)",
+        "title": "Phase 2: Identity, sessions, and authorization (weeks 6–8)",
         "lessons": [
           {
             "id": "17",
@@ -671,7 +671,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 3 — Browser and client-side security (weeks 8–10)",
+        "title": "Phase 3: Browser and client-side security (weeks 8–10)",
         "lessons": [
           {
             "id": "25",
@@ -706,7 +706,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 4 — API and production application security (weeks 10–12)",
+        "title": "Phase 4: API and production application security (weeks 10–12)",
         "lessons": [
           {
             "id": "31",
@@ -746,7 +746,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 5 — Secure delivery and verification (weeks 12–14)",
+        "title": "Phase 5: Secure delivery and verification (weeks 12–14)",
         "lessons": [
           {
             "id": "38",
@@ -786,7 +786,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 6 — Practical cryptography for builders (weeks 15–16)",
+        "title": "Phase 6: Practical cryptography for builders (weeks 15–16)",
         "lessons": [
           {
             "id": "45",
@@ -821,7 +821,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 7 — Cloud, containers, secure architecture, and interviews (weeks 16–19)",
+        "title": "Phase 7: Cloud, containers, secure architecture, and interviews (weeks 16–19)",
         "lessons": [
           {
             "id": "51",
@@ -851,7 +851,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 8 — AI and LLM security engineering (weeks 20–23)",
+        "title": "Phase 8: AI and LLM security engineering (weeks 20–23)",
         "lessons": [
           {
             "id": "56",
