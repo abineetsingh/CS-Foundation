@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 24 — Streams &amp; Event Logs</title>
+<title>Lesson 24 - Streams &amp; Event Logs</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,42 +12,42 @@
 <main>
   <span class="kicker">Lesson 24 · ~25 minutes · Systems Design · Phase 3</span>
   <h1>Streams &amp; Event Logs</h1>
-  <p class="lede">One skill, learned today: distinguish the queue from the log — and know when "many readers, replayable history" means you want Kafka's shape, not SQS's.</p>
+  <p class="lede">One skill, learned today: distinguish the queue from the log, and know when "many readers, replayable history" means you want Kafka's shape, not SQS's.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Queue or stream?" is a real architectural fork, and Kafka appears in virtually every large company's diagram. It's also the machinery behind a phrase you've already used twice — "fed asynchronously from the database" (search 20, caches 10). Today that arrow gets its proper name: the event log.</p>
+    <p>"Queue or stream?" is a real architectural fork, and Kafka appears in virtually every large company's diagram. It's also the machinery behind a phrase you've already used twice: "fed asynchronously from the database" (search 20, caches 10). Today that arrow gets its proper name: the event log.</p>
   </div>
 
   <h2>The log: a queue that remembers</h2>
-  <p>A queue (23) hands each job to <em>one</em> worker and deletes it on ack — the message's life is the work. An <a href="../reference/glossary.html#event-log">event log</a> (Kafka, Kinesis, Redpanda) is different machinery: an <strong>append-only, ordered, durable sequence of events</strong> that consumers <em>read without consuming</em>. Each consumer just remembers its own position (<a href="../reference/glossary.html#offset">offset</a>) — like bookmarks in a shared book that nobody tears pages from <a href="https://kafka.apache.org/documentation/#introduction">[Kafka docs]</a>:</p>
+  <p>A queue (23) hands each job to <em>one</em> worker and deletes it on ack: the message's life is the work. An <a href="../reference/glossary.html#event-log">event log</a> (Kafka, Kinesis, Redpanda) is different machinery: an <strong>append-only, ordered, durable sequence of events</strong> that consumers <em>read without consuming</em>. Each consumer just remembers its own position (<a href="../reference/glossary.html#offset">offset</a>): like bookmarks in a shared book that nobody tears pages from <a href="https://kafka.apache.org/documentation/#introduction">[Kafka docs]</a>:</p>
   <div id="flow"></div>
   <table>
     <tr><th></th><th>Message queue (23)</th><th>Event log (today)</th></tr>
     <tr><td>A message is…</td><td>a job: "do this work"</td><td>a fact: "this happened" (order_placed, tweet_posted)</td></tr>
-    <tr><td>Consumers</td><td>compete — each job to exactly one worker</td><td>independent — every group reads everything, at its own pace</td></tr>
-    <tr><td>After reading</td><td>deleted</td><td>retained (days, or forever) — <strong>replayable</strong></td></tr>
+    <tr><td>Consumers</td><td>compete: each job to exactly one worker</td><td>independent: every group reads everything, at its own pace</td></tr>
+    <tr><td>After reading</td><td>deleted</td><td>retained (days, or forever): <strong>replayable</strong></td></tr>
     <tr><td>Reach for it when</td><td>work distribution: transcode, email, thumbnails</td><td>many systems need the same facts; history matters; audit; analytics</td></tr>
   </table>
-  <p>Scaling note that reuses your phase-2 brain: a Kafka <em>topic</em> is split into <strong>partitions</strong> by key — sharding (16) applied to the log. Ordering is guaranteed <em>within</em> a partition only; choose the partition key (user_id, conversation_id) so the events whose order matters share one.</p>
+  <p>Scaling note that reuses your phase-2 brain: a Kafka <em>topic</em> is split into <strong>partitions</strong> by key: sharding (16) applied to the log. Ordering is guaranteed <em>within</em> a partition only; choose the partition key (user_id, conversation_id) so the events whose order matters share one.</p>
 
   <h2>Why "facts, replayable, many readers" changes architecture</h2>
   <ul>
-    <li><strong>One write, N projections:</strong> <code>tweet_posted</code> is appended once; the search indexer, feed builder, notification sender, and analytics loader each consume it independently. Adding consumer #5 next year requires touching <em>nothing</em> upstream — and it can replay history from offset 0 to bootstrap. This is <a href="../reference/glossary.html#event-driven">event-driven architecture</a>.</li>
-    <li><strong>CDC (change data capture):</strong> tail the database's own change log into the event log — now derived systems (search 20, caches) are fed from truth automatically, not by app code remembering to tell everyone. The database stays authoritative; the log distributes its history.</li>
-    <li><strong>Replay is a superpower with a bill:</strong> bugs in a consumer? Fix, rewind offset, reprocess — but consumers will see events <em>again</em>, so they must be idempotent (22, always 22).</li>
+    <li><strong>One write, N projections:</strong> <code>tweet_posted</code> is appended once; the search indexer, feed builder, notification sender, and analytics loader each consume it independently. Adding consumer #5 next year requires touching <em>nothing</em> upstream, and it can replay history from offset 0 to bootstrap. This is <a href="../reference/glossary.html#event-driven">event-driven architecture</a>.</li>
+    <li><strong>CDC (change data capture):</strong> tail the database's own change log into the event log: now derived systems (search 20, caches) are fed from truth automatically, not by app code remembering to tell everyone. The database stays authoritative; the log distributes its history.</li>
+    <li><strong>Replay is a superpower with a bill:</strong> bugs in a consumer? Fix, rewind offset, reprocess, but consumers will see events <em>again</em>, so they must be idempotent (22, always 22).</li>
   </ul>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Training-data pipelines are event-log-shaped end to end: user interactions append to streams; consumers fan them into feature stores, eval sets, and RLHF pipelines independently; replayability doubles as data lineage ("rebuild the dataset exactly as of March"). And an agent's action history is a private event log — append-only facts, replayable to reconstruct state. The log abstraction is everywhere once you can see it.</p>
+    <p>Training-data pipelines are event-log-shaped end to end: user interactions append to streams; consumers fan them into feature stores, eval sets, and RLHF pipelines independently; replayability doubles as data lineage ("rebuild the dataset exactly as of March"). And an agent's action history is a private event log: append-only facts, replayable to reconstruct state. The log abstraction is everywhere once you can see it.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: Jay Kreps' essay <a href="https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying">"The Log: What every software engineer should know"</a> (30 min) — written by Kafka's creator; possibly the single most influential systems essay of its decade. DDIA 2nd ed. ch. 12 pairs with it.</p>
+  <p>Primary source: Jay Kreps' essay <a href="https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying">"The Log: What every software engineer should know"</a> (30 min): written by Kafka's creator; possibly the single most influential systems essay of its decade. DDIA 2nd ed. ch. 12 pairs with it.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -78,17 +78,17 @@ renderFlow("flow", {
   links: [["app","log"], ["log","search"], ["log","feed"], ["log","analytics"]],
   steps: [
     { from: "app", to: "log", packet: "append: tweet_posted #6",
-      caption: "A fact is appended: event #6, immutable, ordered after #5. Nobody 'takes' it — it now simply exists, durably, for everyone." },
+      caption: "A fact is appended: event #6, immutable, ordered after #5. Nobody 'takes' it; it now simply exists, durably, for everyone." },
     { from: "log", to: "search", packet: "reads #6 → offset 6",
-      caption: "The search indexer — at offset 5 — reads #6, updates its inverted index (20's mystery arrow, revealed), advances its bookmark. The event remains in the log." },
+      caption: "The search indexer, at offset 5, reads #6, updates its inverted index (20's mystery arrow, revealed), advances its bookmark. The event remains in the log." },
     { from: "log", to: "feed", packet: "reads #4, #5, #6…",
-      caption: "The feed builder runs behind at offset 3 — it was slow this morning. No problem: the log holds its place, it catches up at its own pace. Consumers don't affect each other." },
+      caption: "The feed builder runs behind at offset 3; it was slow this morning. No problem: the log holds its place, it catches up at its own pace. Consumers don't affect each other." },
     { at: "analytics",
-      caption: "A NEW consumer arrives — analytics, built a year after the events started flowing. In queue-world it would see only new messages. Here…" },
+      caption: "A NEW consumer arrives: analytics, built a year after the events started flowing. In queue-world it would see only new messages. Here…" },
     { from: "log", to: "analytics", packet: "replay from offset 0",
       caption: "…it replays history from offset 0, processing every event ever appended, and bootstraps its entire dataset. Nothing upstream changed or even noticed. That's the log's killer feature." },
     { at: ["log"],
-      caption: "Under the hood the topic is PARTITIONED by key (sharding, 16) — order holds within a partition, so key by the entity whose order matters. Queue = work distribution; log = fact distribution. Both, usually." },
+      caption: "Under the hood the topic is PARTITIONED by key (sharding, 16): order holds within a partition, so key by the entity whose order matters. Queue = work distribution; log = fact distribution. Both, usually." },
   ],
 });
 
@@ -101,7 +101,7 @@ renderQuiz("quiz", [
       "queue, five queues one per system",
     ],
     answer: 0,
-    explain: "One append, five independent readers with their own offsets. (Five queues works but couples the producer to its audience — adding system #6 means changing the producer. The log decouples.)" },
+    explain: "One append, five independent readers with their own offsets. (Five queues works but couples the producer to its audience: adding system #6 means changing the producer. The log decouples.)" },
   { prompt: "What is a consumer's 'offset'?",
     options: [
       "its own bookmark in the log",
@@ -120,7 +120,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Partitions are shards of the log; order holds inside each. Hence the design rule: partition-key by the entity whose event order matters (a user, a conversation, an order)." },
-  { prompt: "Spaced review — Lesson 22: replaying a consumer from offset 0 is only SAFE if the consumer is…",
+  { prompt: "Spaced review: Lesson 22: replaying a consumer from offset 0 is only SAFE if the consumer is…",
     options: [
       "idempotent when reprocessing old events",
       "faster than the producer's append rate",
@@ -129,7 +129,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Replay means seeing every event again. Consumers that dedupe (by event id) or upsert (deterministic writes) replay harmlessly; consumers that blindly increment counters double-count history." },
-  { prompt: "Spaced review — Lesson 20: CDC feeding your search cluster from the database means the indexer learns of changes by…",
+  { prompt: "Spaced review: Lesson 20: CDC feeding your search cluster from the database means the indexer learns of changes by…",
     options: [
       "tailing the database's change log",
       "polling every table each minute",
@@ -137,7 +137,7 @@ renderQuiz("quiz", [
       "rebuilding the index every night",
     ],
     answer: 0,
-    explain: "Change data capture streams the DB's own write history into an event log — derived systems subscribe to truth itself, and app code can't forget to notify anyone." },
+    explain: "Change data capture streams the DB's own write history into an event log: derived systems subscribe to truth itself, and app code can't forget to notify anyone." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

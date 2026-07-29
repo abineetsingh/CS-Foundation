@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 24 — Two Heaps &amp; K-Way Merge</title>
+<title>Lesson 24 - Two Heaps &amp; K-Way Merge</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,21 +11,21 @@
 <main>
   <span class="kicker">Lesson 24 · Phase 2 · ~25 minutes</span>
   <h1>Two Heaps &amp; K-Way Merge</h1>
-  <p class="lede">Today's skill: two named patterns built from heaps — tracking a running median, and merging many sorted streams.</p>
+  <p class="lede">Today's skill: two named patterns built from heaps: tracking a running median, and merging many sorted streams.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>These two patterns close Lesson 07's oldest loose end (the median doesn't slide) and generalize Lesson 18's merge from 2 lists to k streams. Both appear on the NeetCode 150's hard tier — and both are real infrastructure algorithms, not interview inventions.</p>
+    <p>These two patterns close Lesson 07's oldest loose end (the median doesn't slide) and generalize Lesson 18's merge from 2 lists to k streams. Both appear on the NeetCode 150's hard tier, and both are real infrastructure algorithms, not interview inventions.</p>
   </div>
 
-  <h2>Pattern 1: Two heaps — median from a stream</h2>
-  <p><em>Numbers arrive one at a time; report the median after each.</em> Sorting per query: O(n log n) each. The insight: the median only cares about the <strong>frontier</strong> between the lower and upper halves — so keep each half in a heap facing the frontier:</p>
+  <h2>Pattern 1: Two heaps: median from a stream</h2>
+  <p><em>Numbers arrive one at a time; report the median after each.</em> Sorting per query: O(n log n) each. The insight: the median only cares about the <strong>frontier</strong> between the lower and upper halves, so keep each half in a heap facing the frontier:</p>
   <pre><code>import heapq
 
 class MedianFinder:
     def __init__(self):
-        self.lo = []   # MAX-heap (negated): lower half — its root is the frontier
-        self.hi = []   # MIN-heap: upper half — its root is the frontier
+        self.lo = []   # MAX-heap (negated): lower half: its root is the frontier
+        self.hi = []   # MIN-heap: upper half: its root is the frontier
 
     def add(self, num):                          # O(log n)
         heapq.heappush(self.lo, -num)            # 1. in through the lower half
@@ -37,7 +37,7 @@ class MedianFinder:
         if len(self.lo) &gt; len(self.hi):
             return -self.lo[0]
         return (-self.lo[0] + self.hi[0]) / 2</code></pre>
-  <p>Two invariants, maintained by the three-step dance: <strong>every element of lo ≤ every element of hi</strong> (step 2 forces each arrival through the frontier), and <strong>sizes differ by ≤ 1</strong> (step 3). Given both, the median sits at the roots — O(1) to read, O(log n) to maintain. The tell: <em>"median/middle/balance-point of a growing or sliding collection."</em></p>
+  <p>Two invariants, maintained by the three-step dance: <strong>every element of lo ≤ every element of hi</strong> (step 2 forces each arrival through the frontier), and <strong>sizes differ by ≤ 1</strong> (step 3). Given both, the median sits at the roots: O(1) to read, O(log n) to maintain. The tell: <em>"median/middle/balance-point of a growing or sliding collection."</em></p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-median"></div>
@@ -47,27 +47,27 @@ class MedianFinder:
     const lo = [], hi = [], fr = [];
     function S(hlLo, hlHi, note) {
       fr.push({ stacks: [
-        { label: "lo (max-heap) &#8212; root on top", items: lo.map((v, i) => i === lo.length - 1 ? { v: v, cls: hlLo || "hl" } : v) },
-        { label: "hi (min-heap) &#8212; root on top", items: hi.slice().reverse().map((v, i, arr) => i === arr.length - 1 ? { v: v, cls: hlHi || "hl" } : v) }
+        { label: "lo (max-heap): root on top", items: lo.map((v, i) => i === lo.length - 1 ? { v: v, cls: hlLo || "hl" } : v) },
+        { label: "hi (min-heap): root on top", items: hi.slice().reverse().map((v, i, arr) => i === arr.length - 1 ? { v: v, cls: hlHi || "hl" } : v) }
       ], note: note });
     }
     fr.push({ stacks: [{ label: "lo (lower half)", items: [] }, { label: "hi (upper half)", items: [] }],
       note: "Two heaps face each other at the frontier: lo exposes its MAX on top, hi exposes its MIN on top. The median lives between the roots." });
     [5, 2, 8, 1, 9].forEach(function (x) {
       lo.push(x); lo.sort((a, b) => a - b);
-      S("bad", null, `add(${x}): step 1 — push it through lo, wherever it ranks.`);
+      S("bad", null, `add(${x}): step 1: push it through lo, wherever it ranks.`);
       hi.push(lo.pop()); hi.sort((a, b) => a - b);
       if (hi.length > lo.length) { lo.push(hi.shift()); lo.sort((a, b) => a - b); }
       const med = lo.length > hi.length ? lo[lo.length - 1] : (lo[lo.length - 1] + hi[0]) / 2;
-      S("good", "good", `Steps 2 &amp; 3 — lo's max crosses the frontier into hi; rebalance if hi outgrew lo. Invariants hold: max(lo) = ${lo[lo.length - 1]} &#8804; min(hi) = ${hi.length ? hi[0] : "&#8212;"}, sizes ${lo.length}/${hi.length}. <strong>median = ${med}</strong> — read at the roots, O(1).`);
+      S("good", "good", `Steps 2 &amp; 3: lo's max crosses the frontier into hi; rebalance if hi outgrew lo. Invariants hold: max(lo) = ${lo[lo.length - 1]} &#8804; min(hi) = ${hi.length ? hi[0] : "-"}, sizes ${lo.length}/${hi.length}. <strong>median = ${med}</strong>: read at the roots, O(1).`);
     });
     S(null, null, "Stream [5, 2, 8, 1, 9] &#8594; median 5. Every add cost O(log n); every median cost O(1). Sorting per query would cost O(n log n) EACH time.");
-    Viz.player("viz-median", { caption: "streaming median of [5, 2, 8, 1, 9] — the two-heap frontier", view: Viz.stack, frames: fr });
+    Viz.player("viz-median", { caption: "streaming median of [5, 2, 8, 1, 9]: the two-heap frontier", view: Viz.stack, frames: fr });
   })();
   </script>
 
   <h2>Pattern 2: K-way merge</h2>
-  <p><em>Merge k sorted lists into one.</em> Lesson 18's two-pointer merge doesn't scale — k pointers means k comparisons per step: O(N·k). The heap fix: the next output is always the minimum among the k <em>current fronts</em>, and "min of a changing candidate set" is a heap's one job:</p>
+  <p><em>Merge k sorted lists into one.</em> Lesson 18's two-pointer merge doesn't scale: k pointers means k comparisons per step: O(N·k). The heap fix: the next output is always the minimum among the k <em>current fronts</em>, and "min of a changing candidate set" is a heap's one job:</p>
   <pre><code>def merge_k(lists):                       # N total elements, k lists
     h = []
     for i, lst in enumerate(lists):       # seed: each list's front
@@ -75,16 +75,16 @@ class MedianFinder:
             heapq.heappush(h, (lst[0], i, 0))     # (value, which list, index)
     result = []
     while h:
-        val, i, j = heapq.heappop(h)      # smallest front anywhere — O(log k)
+        val, i, j = heapq.heappop(h)      # smallest front anywhere: O(log k)
         result.append(val)
         if j + 1 &lt; len(lists[i]):         # that list's NEXT element replaces it
             heapq.heappush(h, (lists[i][j + 1], i, j + 1))
     return result</code></pre>
-  <p><strong>O(N log k)</strong> time, O(k) heap. The heap never holds more than one element per list — k candidates, not N. Tells: "merge k sorted anything," "smallest range covering one element from each list," "kth smallest in a sorted matrix" (each row is a stream).</p>
+  <p><strong>O(N log k)</strong> time, O(k) heap. The heap never holds more than one element per list: k candidates, not N. Tells: "merge k sorted anything," "smallest range covering one element from each list," "kth smallest in a sorted matrix" (each row is a stream).</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>K-way merge is how big systems combine sharded results: a vector database retrieves top-k per shard, then k-way merges the score streams (external sorting in databases is exactly this too). The two-heap frontier idea — maintain just enough order at a boundary — is how streaming percentile monitors (p50/p99 latency dashboards) work at scale.</p>
+    <p>K-way merge is how big systems combine sharded results: a vector database retrieves top-k per shard, then k-way merges the score streams (external sorting in databases is exactly this too). The two-heap frontier idea, maintain just enough order at a boundary, is how streaming percentile monitors (p50/p99 latency dashboards) work at scale.</p>
   </div>
 
   <h2>Practice</h2>
@@ -93,12 +93,12 @@ class MedianFinder:
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"Find Median from Data Stream", "Merge K Sorted Lists" videos</a>.</li>
-    <li>Problems: "Find Median from Data Stream", "Merge K Sorted Lists" (linked-list version — Lessons 12 + 24), "Kth Smallest Element in a Sorted Matrix".</li>
+    <li>Problems: "Find Median from Data Stream", "Merge K Sorted Lists" (linked-list version: Lessons 12 + 24), "Kth Smallest Element in a Sorted Matrix".</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">In add(), pushing through lo then popping to hi looks wasteful — why not push directly into the correct half? Ask your LLM of choice what breaks (hint: which invariant?), or work out the counterexample yourself first.</p>
+    <p class="lesson-ai-context">In add(), pushing through lo then popping to hi looks wasteful: why not push directly into the correct half? Ask your LLM of choice what breaks (hint: which invariant?), or work out the counterexample yourself first.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Two Heaps &amp; K-Way Merge. Focus on this skill: two named patterns built from heaps. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -117,30 +117,30 @@ renderQuiz("quiz", [
   {
     prompt: "In the two-heap median, lo is a MAX-heap and hi is a MIN-heap because…",
     options: [
-      "each half must expose its element nearest the median — the frontier faces inward",
+      "each half must expose its element nearest the median: the frontier faces inward",
       "max-heaps store smaller numbers more efficiently",
       "heapq requires alternating heap types",
       "the median is always the global maximum of lo"
     ],
     answer: 0,
-    explain: "The median lives at the boundary: the LARGEST of the lower half and SMALLEST of the upper half. Each heap's root faces the frontier — everything deeper is irrelevant."
+    explain: "The median lives at the boundary: the LARGEST of the lower half and SMALLEST of the upper half. Each heap's root faces the frontier: everything deeper is irrelevant."
   },
   {
     code: "heapq.heappush(self.lo, -num)\nheapq.heappush(self.hi, -heapq.heappop(self.lo))",
     prompt: "Why route every arrival through lo before (possibly) landing in hi?",
     options: [
-      "it guarantees the ordering invariant — whatever moves to hi is ≥ everything left in lo",
+      "it guarantees the ordering invariant: whatever moves to hi is ≥ everything left in lo",
       "pushing to hi directly would exceed the recursion limit",
       "it keeps both heaps exactly equal in size",
       "negation only works on elements that visited lo"
     ],
     answer: 0,
-    explain: "The element promoted to hi is lo's maximum — so max(lo) ≤ min(hi) holds by construction, wherever num itself ranked. Direct placement by comparing num to a root works too, but needs careful case analysis; the push-through version is un-breakable."
+    explain: "The element promoted to hi is lo's maximum, so max(lo) ≤ min(hi) holds by construction, wherever num itself ranked. Direct placement by comparing num to a root works too, but needs careful case analysis; the push-through version is un-breakable."
   },
   {
     prompt: "K-way merge runs in O(N log k), not O(N log N), because…",
     options: [
-      "the heap only ever holds one candidate per list — k entries, so each operation is log k",
+      "the heap only ever holds one candidate per list: k entries, so each operation is log k",
       "the output doesn't need to be fully sorted",
       "log k and log N are asymptotically equal",
       "heapify preprocesses all N elements in linear time"
@@ -152,7 +152,7 @@ renderQuiz("quiz", [
     code: "heapq.heappush(h, (lst[0], i, 0))",
     prompt: "Why include i (the list index) in the tuple?",
     options: [
-      "ties on value fall back to comparing i — preventing a crash on incomparable third elements, and telling us which list to advance",
+      "ties on value fall back to comparing i: preventing a crash on incomparable third elements, and telling us which list to advance",
       "the heap requires exactly three elements per tuple",
       "i makes the heap stable like Timsort",
       "without i, duplicate values would be dropped"
@@ -163,13 +163,13 @@ renderQuiz("quiz", [
   {
     prompt: "Review from 23: heapify(arr) on n elements costs…",
     options: [
-      "O(n) — most nodes are near the bottom with short sift-downs",
-      "O(n log n) — n elements, log n each",
-      "O(log n) — a single sift",
-      "O(n²) — pairwise comparisons"
+      "O(n): most nodes are near the bottom with short sift-downs",
+      "O(n log n): n elements, log n each",
+      "O(log n): a single sift",
+      "O(n²): pairwise comparisons"
     ],
     answer: 0,
-    explain: "Half the nodes are leaves (sift 0), a quarter sift ≤1, … — the sum converges to O(n). Building a heap is cheaper than n pushes; use heapify when you have the data up front."
+    explain: "Half the nodes are leaves (sift 0), a quarter sift ≤1, …: the sum converges to O(n). Building a heap is cheaper than n pushes; use heapify when you have the data up front."
   }
 ]);
 </script>

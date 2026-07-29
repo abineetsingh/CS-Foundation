@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 26 — Backtracking I</title>
+<title>Lesson 26 - Backtracking I</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 26 · Phase 2 · ~30 minutes</span>
   <h1>Backtracking I: Choose, Explore, Un-choose</h1>
-  <p class="lede">Today's skill: generate all subsets and permutations with one template — recursion that cleans up after itself.</p>
+  <p class="lede">Today's skill: generate all subsets and permutations with one template: recursion that cleans up after itself.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Backtracking is systematic trial of every possibility — the honest algorithm when no clever shortcut exists. "Generate all…" questions are interview regulars, and the template here is also the skeleton of DFS-based agents exploring action spaces. It's recursion's final exam before Phase 3.</p>
+    <p>Backtracking is systematic trial of every possibility: the honest algorithm when no clever shortcut exists. "Generate all…" questions are interview regulars, and the template here is also the skeleton of DFS-based agents exploring action spaces. It's recursion's final exam before Phase 3.</p>
   </div>
 
   <h2>The mental model: walking a decision tree</h2>
@@ -26,7 +26,7 @@
           in 2↙  ↘out    in 2↙  ↘out
          [1,2]   [1]     [2]     []
          ↙  ↘    ↙  ↘    ↙  ↘   ↙  ↘        8 leaves = 2³ subsets</code></pre>
-  <p>Backtracking is DFS (Lesson 19) on this <em>implicit</em> tree — it exists only in the call stack, one path at a time.</p>
+  <p>Backtracking is DFS (Lesson 19) on this <em>implicit</em> tree; it exists only in the call stack, one path at a time.</p>
 
   <h2>The template</h2>
   <pre><code>def subsets(nums):
@@ -44,7 +44,7 @@
 
     backtrack(0)
     return result</code></pre>
-  <p>The heartbeat is <strong>choose → explore → un-choose</strong>. The un-choose (<code>path.pop()</code>) restores <code>path</code> exactly as it was, so the sibling branch starts clean — one shared mutable list, safely reused across the whole tree, instead of copying a new list per call (which works, but costs a copy at every node instead of only at leaves).</p>
+  <p>The heartbeat is <strong>choose → explore → un-choose</strong>. The un-choose (<code>path.pop()</code>) restores <code>path</code> exactly as it was, so the sibling branch starts clean: one shared mutable list, safely reused across the whole tree, instead of copying a new list per call (which works, but costs a copy at every node instead of only at leaves).</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-subsets"></div>
@@ -64,7 +64,7 @@
       fr.push({ hl: Object.assign({}, pathHl, extra || {}),
         badge: Object.fromEntries(results.map(r => [r.id, r.txt])), note: note });
     }
-    frame("The decision tree for subsets([1, 2]): left branch = include, right = exclude. Backtracking is DFS over this tree — it never exists in memory, only in the call stack.");
+    frame("The decision tree for subsets([1, 2]): left branch = include, right = exclude. Backtracking is DFS over this tree; it never exists in memory, only in the call stack.");
     (function walk(node, path) {
       node.children.forEach(function (ch) {
         const take = ch.v[0] === "+";
@@ -73,7 +73,7 @@
         pathHl[ch.id] = "hl";
         if (ch.children.length === 0) {
           results.push({ id: ch.id, txt: "[" + np.join(",") + "]" });
-          frame(`${take ? "CHOOSE " + val : "skip " + val}: path = [${np.join(",")}] — a LEAF: every decision made. SNAPSHOT path[:] into results.`, (function(){const o={};o[ch.id]="good";return o;})());
+          frame(`${take ? "CHOOSE " + val : "skip " + val}: path = [${np.join(",")}]: a LEAF: every decision made. SNAPSHOT path[:] into results.`, (function(){const o={};o[ch.id]="good";return o;})());
         } else {
           frame(`${take ? "CHOOSE " + val + ": path.append(" + val + ")" : "skip " + val}: path = [${np.join(",")}]. Explore below.`);
           walk(ch, np);
@@ -83,8 +83,8 @@
       });
     })(root, []);
     fr.push({ hl: { R: "hl" }, badge: Object.fromEntries(results.map(r => [r.id, r.txt])),
-      note: "All 4 leaves = all 2&#178; subsets: [1,2], [1], [2], []. For n items: 2&#8319; leaves — the output-size floor that no cleverness can beat." });
-    Viz.player("viz-subsets", { caption: "subsets([1, 2]) — choose, explore, un-choose over the decision tree", view: view, frames: fr });
+      note: "All 4 leaves = all 2&#178; subsets: [1,2], [1], [2], []. For n items: 2&#8319; leaves: the output-size floor that no cleverness can beat." });
+    Viz.player("viz-subsets", { caption: "subsets([1, 2]): choose, explore, un-choose over the decision tree", view: view, frames: fr });
   })();
   </script>
   <p>Two bugs write themselves here; know both cold:</p>
@@ -114,11 +114,11 @@
   <p>Only the <em>choice set</em> changed: subsets ask in/out per element (2ⁿ leaves); permutations ask "which unused element next?" (n! leaves). Design any backtracker by answering three questions: <em>what are the choices at each step? when is a path complete? what state must un-choose restore?</em></p>
 
   <h2>The cost, honestly</h2>
-  <p>Output size is the floor: 2ⁿ subsets, n! permutations — <strong>exponential/factorial by nature</strong> (Lesson 01's last row, arrived at last). n = 20 → a million subsets (fine); n = 40 → a trillion (never). State these numbers before coding; knowing when backtracking is <em>hopeless</em> is part of the skill. Making it less hopeless — pruning — is Lesson 27.</p>
+  <p>Output size is the floor: 2ⁿ subsets, n! permutations: <strong>exponential/factorial by nature</strong> (Lesson 01's last row, arrived at last). n = 20 → a million subsets (fine); n = 40 → a trillion (never). State these numbers before coding; knowing when backtracking is <em>hopeless</em> is part of the skill. Making it less hopeless, pruning, is Lesson 27.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>An agent trying tool-call sequences, a game engine trying move lines, a theorem prover trying tactics — all walk decision trees with choose/explore/un-choose (state restoration is why game engines "make/unmake" moves rather than copying boards). The reason LLM agents don't brute-force like this: 2ⁿ. The reason they work anyway: learned policies prune the tree — which is what beam search (Lesson 23) and MCTS approximate.</p>
+    <p>An agent trying tool-call sequences, a game engine trying move lines, a theorem prover trying tactics: all walk decision trees with choose/explore/un-choose (state restoration is why game engines "make/unmake" moves rather than copying boards). The reason LLM agents don't brute-force like this: 2ⁿ. The reason they work anyway: learned policies prune the tree, which is what beam search (Lesson 23) and MCTS approximate.</p>
   </div>
 
   <h2>Practice</h2>
@@ -132,7 +132,7 @@
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Predict-then-run: what does subsets print if you delete path.pop()? Write your prediction down, then trace [1,2] by hand. If they disagree, bring both to your LLM of choice — that gap is gold.</p>
+    <p class="lesson-ai-context">Predict-then-run: what does subsets print if you delete path.pop()? Write your prediction down, then trace [1,2] by hand. If they disagree, bring both to your LLM of choice; that gap is gold.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Backtracking I: Choose, Explore, Un-choose. Focus on this skill: generate all subsets and permutations with one template. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -152,21 +152,21 @@ renderQuiz("quiz", [
     code: "result.append(path)      # missing [:]",
     prompt: "What does subsets() return with this bug?",
     options: [
-      "n+1 references to ONE list — empty by the end, so [[], [], [], …]",
+      "n+1 references to ONE list: empty by the end, so [[], [], [], …]",
       "correct subsets, but in reversed order",
       "a RuntimeError: list modified during iteration",
       "only the full set [1, 2, 3], once"
     ],
     answer: 0,
-    explain: "Every append stores the SAME object; subsequent pops drain it in place. path[:] snapshots the current state — the single most common backtracking bug."
+    explain: "Every append stores the SAME object; subsequent pops drain it in place. path[:] snapshots the current state: the single most common backtracking bug."
   },
   {
     prompt: "Why does path.pop() (un-choose) make the shared list safe across branches?",
     options: [
-      "explore returns with path exactly as choose found it — siblings start from identical state",
+      "explore returns with path exactly as choose found it: siblings start from identical state",
       "pop() creates a defensive copy internally",
       "Python locks lists during recursion",
-      "it doesn't — a new list per call is required for correctness"
+      "it doesn't: a new list per call is required for correctness"
     ],
     answer: 0,
     explain: "Choose/explore/un-choose is a sandwich: state is restored on exit, by induction at every level. One O(1) pop replaces an O(n) copy per node."
@@ -175,7 +175,7 @@ renderQuiz("quiz", [
     prompt: "Subsets of an n-element set vs. permutations: the leaf counts are…",
     options: ["2ⁿ and n!", "n² and 2ⁿ", "n! and 2ⁿ", "2ⁿ and n²"],
     answer: 0,
-    explain: "In/out per element → 2ⁿ. Orderings of n distinct items → n!. For n=10: 1,024 vs 3,628,800 — n! explodes far faster. Say the output size BEFORE coding."
+    explain: "In/out per element → 2ⁿ. Orderings of n distinct items → n!. For n=10: 1,024 vs 3,628,800: n! explodes far faster. Say the output size BEFORE coding."
   },
   {
     code: "\"Generate all binary strings of length n\nwith no two adjacent 1s.\"",
@@ -187,18 +187,18 @@ renderQuiz("quiz", [
       "flip a random bit and retry on failure"
     ],
     answer: 0,
-    explain: "Both designs are correct, but checking the constraint AT THE CHOICE kills invalid subtrees before exploring them — filtering at leaves explores all 2ⁿ first. That's pruning: Lesson 27's whole subject."
+    explain: "Both designs are correct, but checking the constraint AT THE CHOICE kills invalid subtrees before exploring them: filtering at leaves explores all 2ⁿ first. That's pruning: Lesson 27's whole subject."
   },
   {
     prompt: "Review from 25: search('c.t') on a trie needs DFS while search('cat') doesn't, because…",
     options: [
-      "the wildcard makes several children viable — the walk branches",
+      "the wildcard makes several children viable: the walk branches",
       "dots are stored deeper in the trie than letters",
       "exact search uses BFS instead",
       "wildcards invalidate the is_word flags"
     ],
     answer: 0,
-    explain: "Determinism dies at '.': every child continues the pattern. Explore each — which is precisely today's template with 'children' as the choice set. The lessons interlock."
+    explain: "Determinism dies at '.': every child continues the pattern. Explore each, which is precisely today's template with 'children' as the choice set. The lessons interlock."
   }
 ]);
 </script>

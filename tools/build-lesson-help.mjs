@@ -54,6 +54,11 @@ function lessonTitle(html, filePath) {
 }
 
 function lessonSkill(html, filePath) {
+  const existingPromptSkill = html.match(
+    /<p class="lesson-ai-prompt"><q>[\s\S]*?Focus on this skill: ([\s\S]*?)\. Use one concrete example, then ask one check question\.<\/q><\/p>/,
+  )?.[1];
+  if (existingPromptSkill) return decodeHtml(existingPromptSkill);
+
   const match = html.match(/<p class="lede">([\s\S]*?)<\/p>/);
   if (!match) throw new Error(`${filePath}: missing lesson lede`);
 
@@ -62,7 +67,7 @@ function lessonSkill(html, filePath) {
     .replace(/^Today's skill:\s*/i, "")
     .replace(/^The mission's success criteria, cashed in:\s*/i, "")
     .replace(/[.!?]$/, "");
-  skill = skill.split(/\s+[—–]\s+/)[0].trim();
+  skill = skill.split(/\s+[—–;]\s+/)[0].trim();
 
   if (!skill || skill.length > 105) {
     return "identify and explain the lesson’s core decision";

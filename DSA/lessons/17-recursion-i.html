@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 17 — Recursion I</title>
+<title>Lesson 17 - Recursion I</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,15 +11,15 @@
 <main>
   <span class="kicker">Lesson 17 · Phase 2 · ~30 minutes</span>
   <h1>Recursion I: The Call Stack Mental Model</h1>
-  <p class="lede">Today's skill: write a recursive function without tracing every call — by trusting the recursion and checking just three things.</p>
+  <p class="lede">Today's skill: write a recursive function without tracing every call: by trusting the recursion and checking just three things.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Everything in Phase 2 — trees, backtracking, and later dynamic programming — is recursion wearing different hats. Get the mental model right here and those topics become variations; get it wrong and each one feels like starting over. This is the highest-leverage lesson in the course.</p>
+    <p>Everything in Phase 2, trees, backtracking, and later dynamic programming, is recursion wearing different hats. Get the mental model right here and those topics become variations; get it wrong and each one feels like starting over. This is the highest-leverage lesson in the course.</p>
   </div>
 
   <h2>What actually happens: the call stack</h2>
-  <p>A recursive call is not magic — it's Lesson <a href="./10-stacks.html">10</a>'s stack, managed by Python. Each call pushes a <strong>frame</strong> (its own copy of the local variables); returning pops it:</p>
+  <p>A recursive call is not magic; it's Lesson <a href="./10-stacks.html">10</a>'s stack, managed by Python. Each call pushes a <strong>frame</strong> (its own copy of the local variables); returning pops it:</p>
   <pre><code>def total(arr):
     if not arr:                      # base case
         return 0
@@ -35,7 +35,7 @@ total([3, 1, 4])
 │ total([3,1,4])  →  3 + 5 = 8</code></pre>
   <p>Two consequences you must internalize:</p>
   <ul>
-    <li><strong>Depth = space.</strong> n nested frames means O(n) memory even with no data structures (Lesson 02's last row). Python caps depth at ~1000 (<code>RecursionError</code>) — mention this in interviews; raise it with <code>sys.setrecursionlimit</code> only knowingly.</li>
+    <li><strong>Depth = space.</strong> n nested frames means O(n) memory even with no data structures (Lesson 02's last row). Python caps depth at ~1000 (<code>RecursionError</code>): mention this in interviews; raise it with <code>sys.setrecursionlimit</code> only knowingly.</li>
     <li><strong>Each frame has its own locals.</strong> <code>arr</code> in one frame is untouched by the others.</li>
   </ul>
 
@@ -50,13 +50,13 @@ total([3, 1, 4])
         items: st.map((s, i) => i === st.length - 1 ? { v: s, cls: topCls } : s) }], note: note });
     }
     st.push("total([3,1,4]) &#8594; 3 + ?");
-    F("hl", "Call total([3,1,4]). It needs total([1,4]) before it can finish — its frame WAITS on the stack.");
+    F("hl", "Call total([3,1,4]). It needs total([1,4]) before it can finish: its frame WAITS on the stack.");
     st.push("total([1,4]) &#8594; 1 + ?");
-    F("hl", "Push total([1,4]). Each frame owns its own arr — the frames below are untouched.");
+    F("hl", "Push total([1,4]). Each frame owns its own arr: the frames below are untouched.");
     st.push("total([4]) &#8594; 4 + ?");
-    F("hl", "Push total([4]). Three live frames — this depth IS the O(n) space cost, visible.");
+    F("hl", "Push total([4]). Three live frames; this depth IS the O(n) space cost, visible.");
     st.push("total([]) &#8594; 0");
-    F("good", "BASE CASE: the empty list answers directly — 0. The descent has a floor. Peak depth: 4 frames.");
+    F("good", "BASE CASE: the empty list answers directly: 0. The descent has a floor. Peak depth: 4 frames.");
     st.pop(); st[st.length - 1] = "total([4]) &#8594; 4 + 0 = 4";
     F("good", "total([]) returns 0 and its frame POPS. total([4]) resumes: 4 + 0 = 4.");
     st.pop(); st[st.length - 1] = "total([1,4]) &#8594; 1 + 4 = 5";
@@ -65,7 +65,7 @@ total([3, 1, 4])
     F("good", "Pop. The original call resumes: 3 + 5 = 8.");
     st.pop();
     fr.push({ stacks: [{ label: "call stack", items: [] }],
-      note: "Stack empty — answer 8. You just watched Lesson 10's stack run Python's recursion. Depth = space; the ~1000-frame limit is a cap on THIS picture." });
+      note: "Stack empty: answer 8. You just watched Lesson 10's stack run Python's recursion. Depth = space; the ~1000-frame limit is a cap on THIS picture." });
     Viz.player("viz-callstack", { caption: "the call stack running total([3, 1, 4])", view: Viz.stack, frames: fr });
   })();
   </script>
@@ -77,19 +77,19 @@ total([3, 1, 4])
     <li><strong>The leap of faith</strong>: assume the recursive call returns the right answer <em>for its smaller input</em>. Don't peek inside.</li>
     <li><strong>The combine step</strong>: given that assumption, is this frame's answer right? (<code>arr[0] + total(rest)</code> ✓) And does every call <em>shrink</em> toward the base case? ✓</li>
   </ol>
-  <p>This is induction, operationalized. The leap of faith isn't a trick to feel better — it's mathematically valid, and it's the <em>only</em> way to reason about the branching recursion coming in Lessons 18–27, where tracing is physically impossible.</p>
+  <p>This is induction, operationalized. The leap of faith isn't a trick to feel better; it's mathematically valid, and it's the <em>only</em> way to reason about the branching recursion coming in Lessons 18–27, where tracing is physically impossible.</p>
 
-  <h2>Second example — checks in action</h2>
+  <h2>Second example: checks in action</h2>
   <pre><code>def reverse_string(s):
     if len(s) &lt;= 1:                       # 1. base: nothing to reverse
         return s
     return reverse_string(s[1:]) + s[0]   # 2. trust: s[1:] comes back reversed
                                           # 3. combine: reversed rest + first char ✓</code></pre>
-  <p>Correct — but note the honest costs: each frame's slice copies (Lesson 03), so this is O(n²) time and O(n²) space across frames. An index parameter (<code>def helper(i)</code>) avoids the copies. Recursion changes <em>how you reason</em>, not what things cost — always still ask the Big-O question.</p>
+  <p>Correct, but note the honest costs: each frame's slice copies (Lesson 03), so this is O(n²) time and O(n²) space across frames. An index parameter (<code>def helper(i)</code>) avoids the copies. Recursion changes <em>how you reason</em>, not what things cost: always still ask the Big-O question.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Backpropagation is a recursion: the gradient at any node is computed from the gradients of the nodes above it — base case: the loss, whose gradient is 1. Autograd engines literally maintain this as a stack-ordered traversal (you'll formalize it as topological order in Lesson 30). The leap of faith is how you should read backprop equations too: trust the upstream gradient, verify only the local step.</p>
+    <p>Backpropagation is a recursion: the gradient at any node is computed from the gradients of the nodes above it: base case: the loss, whose gradient is 1. Autograd engines literally maintain this as a stack-ordered traversal (you'll formalize it as topological order in Lesson 30). The leap of faith is how you should read backprop equations too: trust the upstream gradient, verify only the local step.</p>
   </div>
 
   <h2>Practice</h2>
@@ -98,12 +98,12 @@ total([3, 1, 4])
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode DSA for Beginners → <a href="https://neetcode.io/courses/dsa-for-beginners/0">Recursion chapter (factorial, Fibonacci)</a>.</li>
-    <li>Drill (retrieval, not problems): write from scratch — <code>factorial(n)</code>, <code>sum_digits(n)</code>, <code>countdown(n)</code> printing n..1 then 1..n (order teaches pre- vs post-work). Then explain the three checks aloud for each.</li>
+    <li>Drill (retrieval, not problems): write from scratch: <code>factorial(n)</code>, <code>sum_digits(n)</code>, <code>countdown(n)</code> printing n..1 then 1..n (order teaches pre- vs post-work). Then explain the three checks aloud for each.</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">If the leap of faith feels like cheating, that's normal and worth resolving NOW — tell your LLM of choice, and it'll walk the induction argument until it feels earned. Do not proceed to trees with this unresolved.</p>
+    <p class="lesson-ai-context">If the leap of faith feels like cheating, that's normal and worth resolving NOW: tell your LLM of choice, and it'll walk the induction argument until it feels earned. Do not proceed to trees with this unresolved.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Recursion I: The Call Stack Mental Model. Focus on this skill: write a recursive function without tracing every call. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -124,12 +124,12 @@ renderQuiz("quiz", [
     prompt: "What does mystery(3) print?",
     options: ["3 2 1 1 2 3", "3 2 1 3 2 1", "1 2 3 3 2 1", "3 2 1 only"],
     answer: 0,
-    explain: "Pre-call prints happen on the way DOWN (3,2,1); post-call prints happen as frames pop on the way UP (1,2,3). Where work sits relative to the call is everything — this becomes pre-order vs post-order in trees."
+    explain: "Pre-call prints happen on the way DOWN (3,2,1); post-call prints happen as frames pop on the way UP (1,2,3). Where work sits relative to the call is everything; this becomes pre-order vs post-order in trees."
   },
   {
     code: "def total(arr):\n    if not arr:\n        return 0\n    return arr[0] + total(arr[1:])",
     prompt: "Auxiliary space complexity (count the frames AND the slices)?",
-    options: ["O(n²) — n frames, each holding an O(n) slice copy", "O(n) — n frames of O(1) each", "O(1) — tail calls are optimized away", "O(log n) — the input halves per call"],
+    options: ["O(n²), n frames, each holding an O(n) slice copy", "O(n), n frames of O(1) each", "O(1), tail calls are optimized away", "O(log n), the input halves per call"],
     answer: 0,
     explain: "Each arr[1:] copies (Lesson 03), and n live frames each hold one. Passing an index instead gives O(n) frames of O(1). Python does NOT optimize tail calls."
   },
@@ -142,7 +142,7 @@ renderQuiz("quiz", [
       "recursive calls are independent, so errors cannot propagate"
     ],
     answer: 0,
-    explain: "Base case = induction base; combine step = inductive step. You're not skipping the proof — you're doing it properly, once, instead of unrolling it per call."
+    explain: "Base case = induction base; combine step = inductive step. You're not skipping the proof; you're doing it properly, once, instead of unrolling it per call."
   },
   {
     code: "def count_down(n):\n    print(n)\n    count_down(n - 1)",
@@ -151,7 +151,7 @@ renderQuiz("quiz", [
       "prints 5, 4, 3, … into negatives until RecursionError",
       "prints 5 4 3 2 1 and stops at zero",
       "infinite loop with no output",
-      "SyntaxError — a return is required"
+      "SyntaxError: a return is required"
     ],
     answer: 0,
     explain: "No base case → nothing ever stops the descent; Python kills it at the ~1000-frame limit. Check #1 must exist and be REACHED by every path."
@@ -161,7 +161,7 @@ renderQuiz("quiz", [
     options: [
       "sort (value, index) pairs so indices travel with their values",
       "sort a copy and scan the original for each value",
-      "avoid sorting — original order can never be recovered",
+      "avoid sorting: original order can never be recovered",
       "store the array in a set before sorting"
     ],
     answer: 0,

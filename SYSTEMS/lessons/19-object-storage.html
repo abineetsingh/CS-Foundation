@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 19 — Object Storage &amp; Blobs</title>
+<title>Lesson 19 - Object Storage &amp; Blobs</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,7 +12,7 @@
 <main>
   <span class="kicker">Lesson 19 · ~20 minutes · Systems Design · Phase 2</span>
   <h1>Object Storage &amp; Blobs</h1>
-  <p class="lede">One skill, learned today: route large binary files around your database — into object storage, uploaded directly, served by CDN.</p>
+  <p class="lede">One skill, learned today: route large binary files around your database: into object storage, uploaded directly, served by CDN.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
@@ -20,29 +20,29 @@
   </div>
 
   <h2>Why not the database?</h2>
-  <p>Databases are engineered for many small rows with indexes, transactions, and constraints — none of which help a 4 MB JPEG. Stuffing <a href="../reference/glossary.html#blob">blobs</a> (binary large objects) into tables bloats backups, wrecks the buffer pool, and pays transactional overhead for bytes that never change. <a href="../reference/glossary.html#object-storage">Object storage</a> — S3, GCS, R2 — is the purpose-built home <a href="https://aws.amazon.com/s3/">[AWS S3]</a>:</p>
+  <p>Databases are engineered for many small rows with indexes, transactions, and constraints: none of which help a 4 MB JPEG. Stuffing <a href="../reference/glossary.html#blob">blobs</a> (binary large objects) into tables bloats backups, wrecks the buffer pool, and pays transactional overhead for bytes that never change. <a href="../reference/glossary.html#object-storage">Object storage</a>: S3, GCS, R2: is the purpose-built home <a href="https://aws.amazon.com/s3/">[AWS S3]</a>:</p>
   <table>
     <tr><th>Property</th><th>What it means</th></tr>
-    <tr><td>Flat key → object</td><td>a giant KV store (lesson 17!) for files: <code>photos/42/beach.jpg</code> → bytes. No folders, no queries — GET/PUT by key</td></tr>
-    <tr><td>Practically infinite, absurdly durable</td><td>S3 advertises 99.999999999% durability — your object is replicated across facilities (15, done for you)</td></tr>
-    <tr><td>Cheap &amp; HTTP-native</td><td>~$0.02/GB·month; every object has a URL — which means a CDN (10) can cache it directly</td></tr>
+    <tr><td>Flat key → object</td><td>a giant KV store (lesson 17!) for files: <code>photos/42/beach.jpg</code> → bytes. No folders, no queries: GET/PUT by key</td></tr>
+    <tr><td>Practically infinite, absurdly durable</td><td>S3 advertises 99.999999999% durability: your object is replicated across facilities (15, done for you)</td></tr>
+    <tr><td>Cheap &amp; HTTP-native</td><td>~$0.02/GB·month; every object has a URL, which means a CDN (10) can cache it directly</td></tr>
     <tr><td>Eventual-ish, no transactions</td><td>immutable-write patterns (new key per version) sidestep consistency drama entirely</td></tr>
   </table>
 
   <h2>The pattern: metadata in the DB, bytes in the store, uploads direct</h2>
-  <p>The database keeps a small row <em>about</em> the photo (owner, caption, timestamps, and the object key); the bytes never touch your API servers — clients upload straight to the object store using a <a href="../reference/glossary.html#presigned-url">presigned URL</a>: a short-lived, signed link your server mints that grants "PUT exactly this key, for 10 minutes." Your stateless fleet (07) stays out of the byte-shoveling business:</p>
+  <p>The database keeps a small row <em>about</em> the photo (owner, caption, timestamps, and the object key); the bytes never touch your API servers: clients upload straight to the object store using a <a href="../reference/glossary.html#presigned-url">presigned URL</a>: a short-lived, signed link your server mints that grants "PUT exactly this key, for 10 minutes." Your stateless fleet (07) stays out of the byte-shoveling business:</p>
   <div id="flow"></div>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Object storage is the bedrock of ML infrastructure: training datasets, model checkpoints (a frontier model's weights are a multi-hundred-GB "photo"), eval artifacts, batch inference outputs — all S3-shaped. The training-job pattern is exactly today's: metadata and lineage in a database, bytes in object storage, workers fetching by presigned URL.</p>
+    <p>Object storage is the bedrock of ML infrastructure: training datasets, model checkpoints (a frontier model's weights are a multi-hundred-GB "photo"), eval artifacts, batch inference outputs: all S3-shaped. The training-job pattern is exactly today's: metadata and lineage in a database, bytes in object storage, workers fetching by presigned URL.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/deep-dives/s3">Hello Interview — S3/blob storage deep-dive</a> (15 min, interview-framed: when to bring it up and the presigned-URL script).</p>
+  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/deep-dives/s3">Hello Interview - S3/blob storage deep-dive</a> (15 min, interview-framed: when to bring it up and the presigned-URL script).</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -73,15 +73,15 @@ renderFlow("flow", {
   links: [["client","app"], ["app","s3"], ["app","db"], ["s3","cdn"]],
   steps: [
     { from: "client", to: "app", packet: "POST /photos (intent)",
-      caption: "The client announces intent to upload — caption, filename, size. NO image bytes in this request." },
+      caption: "The client announces intent to upload: caption, filename, size. NO image bytes in this request." },
     { from: "app", to: "client", packet: "presigned URL (10 min)",
       caption: "The API mints a presigned URL: a cryptographically signed grant to PUT exactly key photos/42/beach.jpg for the next 10 minutes. Auth logic ran here; byte-shoveling won't." },
     { from: "client", to: "s3", packet: "PUT 4 MB direct",
-      caption: "The phone uploads STRAIGHT to object storage. Your API fleet never sees the 4 MB — at 1,000 uploads/sec, this is the difference between a calm fleet and a melted one." },
+      caption: "The phone uploads STRAIGHT to object storage. Your API fleet never sees the 4 MB: at 1,000 uploads/sec, this is the difference between a calm fleet and a melted one." },
     { from: "app", to: "db", packet: "INSERT metadata",
-      caption: "On upload confirmation: a tiny row in the database — owner, caption, object key, created_at. The DB does what it's good at (small rows, indexes, queries); the store does what it's good at (bytes)." },
+      caption: "On upload confirmation: a tiny row in the database: owner, caption, object key, created_at. The DB does what it's good at (small rows, indexes, queries); the store does what it's good at (bytes)." },
     { from: "s3", to: "cdn", packet: "origin fetch, once",
-      caption: "First viewer's request pulls the image from the store into the CDN edge (10). Every later viewer nearby gets the edge copy — the store serves each object approximately once per region." },
+      caption: "First viewer's request pulls the image from the store into the CDN edge (10). Every later viewer nearby gets the edge copy: the store serves each object approximately once per region." },
     { at: ["s3", "db", "cdn"],
       caption: "The trinity, ready for any 'design Instagram' opener: bytes in object storage, truth-about-bytes in the database, reads from the CDN. Uploads direct via presigned URLs. Four sentences, memorized." },
   ],
@@ -105,7 +105,7 @@ renderQuiz("quiz", [
       "nothing, the store holds everything",
     ],
     answer: 0,
-    explain: "Owner, caption, timestamps, object key — small, indexable, queryable, transactional. 'Who posted what when' is database-shaped; pixels are not." },
+    explain: "Owner, caption, timestamps, object key: small, indexable, queryable, transactional. 'Who posted what when' is database-shaped; pixels are not." },
   { prompt: "A presigned URL is best described as…",
     options: [
       "a signed, expiring, single-purpose grant",
@@ -114,8 +114,8 @@ renderQuiz("quiz", [
       "a password shared with the client",
     ],
     answer: 0,
-    explain: "Your server signs 'this key, this operation, this deadline' — the store verifies the signature. Authorization decided by your code, enforced without your code in the path." },
-  { prompt: "Spaced review — Lesson 10: viral photo, 10 M views. Approximately how many reads hit the object store?",
+    explain: "Your server signs 'this key, this operation, this deadline': the store verifies the signature. Authorization decided by your code, enforced without your code in the path." },
+  { prompt: "Spaced review: Lesson 10: viral photo, 10 M views. Approximately how many reads hit the object store?",
     options: [
       "once per CDN edge region",
       "all ten million, store scales",
@@ -123,8 +123,8 @@ renderQuiz("quiz", [
       "zero, the database serves them",
     ],
     answer: 0,
-    explain: "Each edge fetches from origin once, then serves its region from cache. The CDN converts 10 M reads into ~hundreds of origin fetches — the hit-ratio arithmetic at planet scale." },
-  { prompt: "Spaced review — Lesson 17: 'flat keys mapping to values, sharded automatically, no joins' — object storage is what family, scaled up?",
+    explain: "Each edge fetches from origin once, then serves its region from cache. The CDN converts 10 M reads into ~hundreds of origin fetches: the hit-ratio arithmetic at planet scale." },
+  { prompt: "Spaced review: Lesson 17: 'flat keys mapping to values, sharded automatically, no joins': object storage is what family, scaled up?",
     options: [
       "key-value, with file-sized values",
       "document, with binary JSON blobs",

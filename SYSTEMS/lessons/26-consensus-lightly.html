@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 26 — Consensus, Lightly</title>
+<title>Lesson 26 - Consensus, Lightly</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,44 +12,44 @@
 <main>
   <span class="kicker">Lesson 26 · ~25 minutes · Systems Design · Phase 3</span>
   <h1>Consensus, Lightly</h1>
-  <p class="lede">One skill, learned today: explain why machines need to vote, what quorums are, and what Raft/ZooKeeper/etcd are <em>for</em> — no protocol proofs required.</p>
+  <p class="lede">One skill, learned today: explain why machines need to vote, what quorums are, and what Raft/ZooKeeper/etcd are <em>for</em>: no protocol proofs required.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Since lesson 15 you've said "promote a follower" as if it were easy. It isn't — deciding <em>which</em> follower, when half the machines can't see the other half, is one of computing's genuinely hard problems. Interviews don't ask you to derive Raft; they ask what breaks without it ("split brain?") and what tools embody it. That's exactly today's scope.</p>
+    <p>Since lesson 15 you've said "promote a follower" as if it were easy. It isn't: deciding <em>which</em> follower, when half the machines can't see the other half, is one of computing's genuinely hard problems. Interviews don't ask you to derive Raft; they ask what breaks without it ("split brain?") and what tools embody it. That's exactly today's scope.</p>
   </div>
 
   <h2>The nightmare: split brain</h2>
-  <p>Failover (15) hides a trap. Followers detect the leader is "dead" — but per lesson 22, silence is ambiguous: dead, or just partitioned away? Guess wrong and you get <a href="../reference/glossary.html#split-brain">split brain</a>: <em>two</em> leaders, each accepting writes, diverging with every second. Reconciling two histories of a bank ledger isn't an engineering task; it's an apology tour. Watch the failure, then the fix:</p>
+  <p>Failover (15) hides a trap. Followers detect the leader is "dead", but per lesson 22, silence is ambiguous: dead, or just partitioned away? Guess wrong and you get <a href="../reference/glossary.html#split-brain">split brain</a>: <em>two</em> leaders, each accepting writes, diverging with every second. Reconciling two histories of a bank ledger isn't an engineering task; it's an apology tour. Watch the failure, then the fix:</p>
   <div id="flow"></div>
 
   <h2>Quorums: majority rules, arithmetic edition</h2>
-  <p>The fix is voting with a <a href="../reference/glossary.html#quorum">quorum</a> — a majority: <code>⌊N/2⌋ + 1</code> of N nodes (3 of 5, 2 of 3). Decisions (like "who is leader") require quorum agreement. The magic is pure arithmetic: <strong>two disjoint majorities of the same set cannot exist</strong> — any two quorums share at least one member, so two leaders can't both win an election, no matter how the network splits. Consequences worth reciting:</p>
+  <p>The fix is voting with a <a href="../reference/glossary.html#quorum">quorum</a>: a majority: <code>⌊N/2⌋ + 1</code> of N nodes (3 of 5, 2 of 3). Decisions (like "who is leader") require quorum agreement. The magic is pure arithmetic: <strong>two disjoint majorities of the same set cannot exist</strong>: any two quorums share at least one member, so two leaders can't both win an election, no matter how the network splits. Consequences worth reciting:</p>
   <ul>
-    <li><strong>Odd cluster sizes</strong> (3, 5, 7): 4 nodes tolerate 1 failure (quorum 3) — same as 3 nodes. The 4th buys nothing but cost.</li>
-    <li><strong>Minority side goes read-only/down</strong> — that's CAP's CP choice (18) made mechanical: better a stalled minority than a second leader.</li>
+    <li><strong>Odd cluster sizes</strong> (3, 5, 7): 4 nodes tolerate 1 failure (quorum 3): same as 3 nodes. The 4th buys nothing but cost.</li>
+    <li><strong>Minority side goes read-only/down</strong>; that's CAP's CP choice (18) made mechanical: better a stalled minority than a second leader.</li>
     <li><strong>Quorum writes/reads</strong> (Dynamo-style, W + R &gt; N) apply the same overlap trick to data: any read set intersects any write set, so a read always meets the newest value.</li>
   </ul>
 
   <h2>What Raft is, and the tools that bottle it</h2>
-  <p><a href="https://raft.github.io/">Raft</a> (and Paxos before it) is a <a href="../reference/glossary.html#consensus">consensus</a> protocol: the full machinery for a cluster to elect leaders by quorum, replicate a log of decisions, and survive any minority of failures — provably, including the fiendish edge cases (simultaneous candidates, dueling timeouts, log conflicts). The practical career fact: <strong>you will almost never implement consensus; you will use it bottled</strong>:</p>
+  <p><a href="https://raft.github.io/">Raft</a> (and Paxos before it) is a <a href="../reference/glossary.html#consensus">consensus</a> protocol: the full machinery for a cluster to elect leaders by quorum, replicate a log of decisions, and survive any minority of failures: provably, including the fiendish edge cases (simultaneous candidates, dueling timeouts, log conflicts). The practical career fact: <strong>you will almost never implement consensus; you will use it bottled</strong>:</p>
   <table>
     <tr><th>Tool</th><th>What it is</th><th>You use it for</th></tr>
-    <tr><td><strong>etcd</strong> / <strong>ZooKeeper</strong></td><td>a small, Raft/ZAB-replicated key-value store — a consensus service</td><td>leader election, distributed locks, service discovery, cluster config. Kubernetes stores <em>its entire state</em> in etcd (see 33)</td></tr>
-    <tr><td>Managed databases' failover</td><td>consensus embedded in the product</td><td>Postgres HA setups, MongoDB replica sets, Kafka controllers (KRaft) — your 15 "promote a follower" is one of these voting internally</td></tr>
+    <tr><td><strong>etcd</strong> / <strong>ZooKeeper</strong></td><td>a small, Raft/ZAB-replicated key-value store: a consensus service</td><td>leader election, distributed locks, service discovery, cluster config. Kubernetes stores <em>its entire state</em> in etcd (see 33)</td></tr>
+    <tr><td>Managed databases' failover</td><td>consensus embedded in the product</td><td>Postgres HA setups, MongoDB replica sets, Kafka controllers (KRaft): your 15 "promote a follower" is one of these voting internally</td></tr>
   </table>
-  <p>Design instinct to carry: consensus is <em>expensive</em> (every decision = round trips to a quorum — your 05 latency math). So architectures put tiny, critical facts behind consensus (who leads; where shards live) and keep bulk data on cheaper machinery (async replication, caches). Small strong core, big eventual body.</p>
+  <p>Design instinct to carry: consensus is <em>expensive</em> (every decision = round trips to a quorum: your 05 latency math). So architectures put tiny, critical facts behind consensus (who leads; where shards live) and keep bulk data on cheaper machinery (async replication, caches). Small strong core, big eventual body.</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>A distributed training run has exactly one precious fact: which checkpoint/step is authoritative when nodes die mid-run. Training orchestrators keep job state and worker membership in etcd-like stores — consensus guarding the tiny truth, while the petabytes of gradients fly over cheap, unguarded channels. Same small-core/big-body split.</p>
+    <p>A distributed training run has exactly one precious fact: which checkpoint/step is authoritative when nodes die mid-run. Training orchestrators keep job state and worker membership in etcd-like stores: consensus guarding the tiny truth, while the petabytes of gradients fly over cheap, unguarded channels. Same small-core/big-body split.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://raft.github.io/">The Raft site's visualization</a> (10 min of clicking — watch elections and log replication happen; pause it; break it). The famous interactive walkthrough <a href="https://thesecretlivesofdata.com/raft/">The Secret Lives of Data</a> is the gentlest complete tour ever made.</p>
+  <p>Primary source: <a href="https://raft.github.io/">The Raft site's visualization</a> (10 min of clicking: watch elections and log replication happen; pause it; break it). The famous interactive walkthrough <a href="https://thesecretlivesofdata.com/raft/">The Secret Lives of Data</a> is the gentlest complete tour ever made.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -80,15 +80,15 @@ renderFlow("flow", {
     { at: ["a", "b", "c"],
       caption: "Three nodes, A leading. Heartbeats flow. Then the network partitions: A alone on one side; B and C together on the other." },
     { at: "b",
-      caption: "B and C stop hearing A's heartbeats. Is A dead — or just unreachable? (Lesson 22: indistinguishable.) The NAIVE move: B declares itself leader. A, meanwhile, still thinks A is leader…" },
+      caption: "B and C stop hearing A's heartbeats. Is A dead, or just unreachable? (Lesson 22: indistinguishable.) The NAIVE move: B declares itself leader. A, meanwhile, still thinks A is leader…" },
     { at: ["a", "b"],
       caption: "SPLIT BRAIN: two leaders, both accepting writes, histories diverging every second. When the partition heals, whose truth wins? Nobody's. This is the disaster consensus exists to prevent." },
     { from: "b", to: "c", packet: "vote for me? → YES",
-      caption: "Rewind — this time with quorum rules (N=3, majority=2). B asks for votes. C votes B. That's 2 of 3 — a majority. B is legitimately elected." },
+      caption: "Rewind; this time with quorum rules (N=3, majority=2). B asks for votes. C votes B. That's 2 of 3: a majority. B is legitimately elected." },
     { at: "a",
-      caption: "A, alone, seeks votes for its own continued reign: 1 of 3. No majority. Under quorum rules A must STEP DOWN — stop accepting writes, go read-only. The minority side stalls rather than lies (CAP's CP, mechanized)." },
+      caption: "A, alone, seeks votes for its own continued reign: 1 of 3. No majority. Under quorum rules A must STEP DOWN: stop accepting writes, go read-only. The minority side stalls rather than lies (CAP's CP, mechanized)." },
     { at: ["a", "b", "c"],
-      caption: "Why it's airtight: any two majorities of the same 3 nodes must share a member — and that member votes once. Two simultaneous leaders are arithmetically impossible. Raft is this idea, plus proofs for every nasty edge; etcd/ZooKeeper sell it bottled." },
+      caption: "Why it's airtight: any two majorities of the same 3 nodes must share a member, and that member votes once. Two simultaneous leaders are arithmetically impossible. Raft is this idea, plus proofs for every nasty edge; etcd/ZooKeeper sell it bottled." },
   ],
 });
 
@@ -110,7 +110,7 @@ renderQuiz("quiz", [
       "clusters always contain odd numbers",
     ],
     answer: 0,
-    explain: "Pure pigeonhole arithmetic: two sets each larger than N/2 must overlap. The shared member can't vote for both — so at most one side wins. No timing, no trust, just counting." },
+    explain: "Pure pigeonhole arithmetic: two sets each larger than N/2 must overlap. The shared member can't vote for both, so at most one side wins. No timing, no trust, just counting." },
   { prompt: "A 5-node etcd cluster. How many nodes can die with the cluster still deciding?",
     options: [
       "two, since three remain a majority",
@@ -129,7 +129,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Each consensus write = network round trips to a majority (05 math). Fine for 'who leads'; ruinous for bulk data. Small strong core, big eventual body." },
-  { prompt: "Spaced review — Lesson 15: 'promote the most caught-up follower' — consensus adds WHICH safeguard to this sentence?",
+  { prompt: "Spaced review: Lesson 15: 'promote the most caught-up follower': consensus adds WHICH safeguard to this sentence?",
     options: [
       "a majority must ratify the promotion",
       "the follower must replay every write",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 29 — Grid Graphs</title>
+<title>Lesson 29 - Grid Graphs</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,7 +11,7 @@
 <main>
   <span class="kicker">Lesson 29 · Phase 3 · ~25 minutes</span>
   <h1>Grid Graphs: Islands &amp; Flood Fill</h1>
-  <p class="lede">Today's skill: see a 2-D grid as a graph — no adjacency list needed — and run DFS/BFS over cells.</p>
+  <p class="lede">Today's skill: see a 2-D grid as a graph, no adjacency list needed, and run DFS/BFS over cells.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
@@ -19,17 +19,17 @@
   </div>
 
   <h2>The reframe: cells are nodes, adjacency is arithmetic</h2>
-  <p>A grid IS a graph: each cell (r, c) is a node; its neighbors are up/down/left/right. No <code>adj</code> dict needed — neighbors are <em>computed</em>:</p>
+  <p>A grid IS a graph: each cell (r, c) is a node; its neighbors are up/down/left/right. No <code>adj</code> dict needed: neighbors are <em>computed</em>:</p>
   <pre><code>DIRS = [(-1, 0), (1, 0), (0, -1), (0, 1)]      # the four directions
 
 for dr, dc in DIRS:
     nr, nc = r + dr, c + dc
     if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:      # bounds check = edge exists
         ...visit (nr, nc)...</code></pre>
-  <p>Memorize this idiom — the DIRS list and the bounds check appear in every grid problem. (Diagonals? Extend DIRS to 8. That's the only change.)</p>
+  <p>Memorize this idiom: the DIRS list and the bounds check appear in every grid problem. (Diagonals? Extend DIRS to 8. That's the only change.)</p>
 
   <h2>Worked: Number of Islands</h2>
-  <p><em>Grid of "1" (land) and "0" (water) — count the islands.</em> This is connected components (Lesson <a href="./28-graphs-traversal.html">28</a>) wearing a costume: launch a flood from every unvisited land cell; each launch sinks one island:</p>
+  <p><em>Grid of "1" (land) and "0" (water): count the islands.</em> This is connected components (Lesson <a href="./28-graphs-traversal.html">28</a>) wearing a costume: launch a flood from every unvisited land cell; each launch sinks one island:</p>
   <pre><code>def num_islands(grid):
     rows, cols = len(grid), len(grid[0])
 
@@ -49,7 +49,7 @@ for dr, dc in DIRS:
                 sink(r, c)                           # one launch = one island
                 count += 1
     return count</code></pre>
-  <p><strong>O(rows × cols)</strong> time — each cell is touched a constant number of times. Two idioms to note: <em>marking in place</em> (mutating the grid replaces the visited set — ask your interviewer if mutation is acceptable; keep a set if not), and <em>checks at the top of the recursion</em> (bounds/water/visited as guard clauses — cleaner than checking before each call, same prunes as Lesson 27's Word Search).</p>
+  <p><strong>O(rows × cols)</strong> time: each cell is touched a constant number of times. Two idioms to note: <em>marking in place</em> (mutating the grid replaces the visited set: ask your interviewer if mutation is acceptable; keep a set if not), and <em>checks at the top of the recursion</em> (bounds/water/visited as guard clauses: cleaner than checking before each call, same prunes as Lesson 27's Word Search).</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-islands"></div>
@@ -71,25 +71,25 @@ for dr, dc in DIRS:
       if (g[r][c] !== "1") return;
       g[r][c] = "&#183;";
       const m = {}; m[r + "," + c] = "good";
-      snap(m, `Sink (${r},${c}) — mark in place (the grid IS the visited set), then flood all 4 neighbors.`);
+      snap(m, `Sink (${r},${c}): mark in place (the grid IS the visited set), then flood all 4 neighbors.`);
       sink(r + 1, c); sink(r - 1, c); sink(r, c + 1); sink(r, c - 1);
     }
-    snap(null, "Land (1) and water (0). Launch a flood from every un-sunk land cell and count the launches — connected components in a costume.");
+    snap(null, "Land (1) and water (0). Launch a flood from every un-sunk land cell and count the launches: connected components in a costume.");
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       if (g[r][c] === "1") {
         count++;
         const m = {}; m[r + "," + c] = "hl";
-        snap(m, `Un-sunk land at (${r},${c}) — LAUNCH flood #${count}. Everything this flood reaches is ONE island.`);
+        snap(m, `Un-sunk land at (${r},${c}): LAUNCH flood #${count}. Everything this flood reaches is ONE island.`);
         sink(r, c);
       }
     }
-    snap(null, `${count} launches = ${count} islands. Each cell sank at most once and was glanced at by &#8804;4 neighbors — O(rows &#215; cols) total, the amortize-over-elements argument yet again.`);
-    Viz.player("viz-islands", { caption: "Number of Islands — flood fill, launch by launch", view: Viz.grid, frames: fr });
+    snap(null, `${count} launches = ${count} islands. Each cell sank at most once and was glanced at by &#8804;4 neighbors: O(rows &#215; cols) total, the amortize-over-elements argument yet again.`);
+    Viz.player("viz-islands", { caption: "Number of Islands: flood fill, launch by launch", view: Viz.grid, frames: fr });
   })();
   </script>
 
   <h2>Multi-source BFS: Rotting Oranges</h2>
-  <p><em>Each minute, rotten oranges rot their fresh neighbors — how many minutes until all rot?</em> "Simultaneous spread from many points, measured in time-steps" = <strong>BFS from all sources at once</strong>: seed the queue with <em>every</em> rotten orange, then Lesson 20's level-size trick — each level is one minute:</p>
+  <p><em>Each minute, rotten oranges rot their fresh neighbors: how many minutes until all rot?</em> "Simultaneous spread from many points, measured in time-steps" = <strong>BFS from all sources at once</strong>: seed the queue with <em>every</em> rotten orange, then Lesson 20's level-size trick: each level is one minute:</p>
   <pre><code>q = deque(all initially rotten cells)      # multiple sources, one queue
 minutes = 0
 while q:
@@ -97,11 +97,11 @@ while q:
         r, c = q.popleft()
         for each fresh neighbor: rot it, enqueue it
     if q: minutes += 1</code></pre>
-  <p>The tells: <em>"spreads simultaneously," "minimum time/steps," "nearest X for every cell."</em> DFS answers "connected?"; BFS answers "how far?" — same division of labor as trees, now with multiple starting points allowed.</p>
+  <p>The tells: <em>"spreads simultaneously," "minimum time/steps," "nearest X for every cell."</em> DFS answers "connected?"; BFS answers "how far?": same division of labor as trees, now with multiple starting points allowed.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Flood fill segments images — the classic connected-components-on-pixels algorithm underlying mask tools and old-school vision pipelines. Multi-source BFS computes distance fields (every cell's distance to the nearest source), used in robotics path planning and game AI navigation meshes. And convolution's sliding neighborhood (Lesson 07) meets its graph twin here: CNNs process exactly this cells-and-neighbors structure, learned instead of hand-coded.</p>
+    <p>Flood fill segments images: the classic connected-components-on-pixels algorithm underlying mask tools and old-school vision pipelines. Multi-source BFS computes distance fields (every cell's distance to the nearest source), used in robotics path planning and game AI navigation meshes. And convolution's sliding neighborhood (Lesson 07) meets its graph twin here: CNNs process exactly this cells-and-neighbors structure, learned instead of hand-coded.</p>
   </div>
 
   <h2>Practice</h2>
@@ -110,7 +110,7 @@ while q:
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"Number of Islands", "Rotting Oranges" videos</a>.</li>
-    <li>Problems: "Number of Islands", "Max Area of Island", "Rotting Oranges". Then revisit "Word Search" (Lesson 27) — notice it's grid-DFS with path-scoped visited.</li>
+    <li>Problems: "Number of Islands", "Max Area of Island", "Rotting Oranges". Then revisit "Word Search" (Lesson 27): notice it's grid-DFS with path-scoped visited.</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -134,7 +134,7 @@ renderQuiz("quiz", [
   {
     prompt: "Grids need no adjacency list because…",
     options: [
-      "neighbors are computable from coordinates — the edges are implicit in the geometry",
+      "neighbors are computable from coordinates: the edges are implicit in the geometry",
       "grids are too large for dictionaries",
       "all grid graphs are acyclic",
       "the adjacency list would contain only water cells"
@@ -145,13 +145,13 @@ renderQuiz("quiz", [
   {
     prompt: "num_islands is O(rows × cols) even though sink() can recurse deeply, because…",
     options: [
-      "each cell is sunk at most once — floods never re-process a '0'",
+      "each cell is sunk at most once: floods never re-process a '0'",
       "recursion depth is capped at 4 by the directions",
       "most grids are mostly water",
       "the outer double loop dominates asymptotically"
     ],
     answer: 0,
-    explain: "Sinking is permanent marking: every cell flips 1→0 at most once, and each is examined by ≤4 neighbors afterward. Total work per cell: constant. (Amortize over cells — the argument from Lessons 08/10, again.)"
+    explain: "Sinking is permanent marking: every cell flips 1→0 at most once, and each is examined by ≤4 neighbors afterward. Total work per cell: constant. (Amortize over cells: the argument from Lessons 08/10, again.)"
   },
   {
     code: "\"For every cell in a grid of walls and gates,\nfill in its distance to the NEAREST gate.\"",
@@ -163,19 +163,19 @@ renderQuiz("quiz", [
       "sort the cells by coordinates and sweep"
     ],
     answer: 0,
-    explain: "One BFS from all gates computes every cell's nearest-gate distance in O(cells) — first arrival is provably nearest. Per-cell searches repeat work catastrophically; DFS doesn't do 'nearest' at all."
+    explain: "One BFS from all gates computes every cell's nearest-gate distance in O(cells): first arrival is provably nearest. Per-cell searches repeat work catastrophically; DFS doesn't do 'nearest' at all."
   },
   {
     code: "def sink(r, c):\n    if grid[r][c] != \"1\":   # ← first line\n        return",
     prompt: "What's wrong with checking the cell BEFORE the bounds check?",
     options: [
       "grid[r][c] crashes (or wraps around!) when r or c is off the board",
-      "nothing — the order of guards is stylistic",
+      "nothing: the order of guards is stylistic",
       "water cells become unreachable",
       "the recursion loses its base case"
     ],
     answer: 0,
-    explain: "grid[-1][c] doesn't crash in Python — it silently wraps to the LAST row (negative indexing) and corrupts the flood. Bounds first, always. A classic silent Python bug interviewers love."
+    explain: "grid[-1][c] doesn't crash in Python; it silently wraps to the LAST row (negative indexing) and corrupts the flood. Bounds first, always. A classic silent Python bug interviewers love."
   },
   {
     prompt: "Review from 28: launching DFS from every unvisited node and counting launches computes…",
@@ -186,7 +186,7 @@ renderQuiz("quiz", [
       "the graph's maximum degree"
     ],
     answer: 0,
-    explain: "Each launch exhausts exactly one component. Islands is this very algorithm — cells as nodes, land as edges. Costume changed, algorithm identical."
+    explain: "Each launch exhausts exactly one component. Islands is this very algorithm: cells as nodes, land as edges. Costume changed, algorithm identical."
   }
 ]);
 </script>

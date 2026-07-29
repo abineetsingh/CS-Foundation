@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 09 — Caching I: The Hierarchy &amp; Cache-Aside</title>
+<title>Lesson 09 - Caching I: The Hierarchy &amp; Cache-Aside</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,7 +12,7 @@
 <main>
   <span class="kicker">Lesson 09 · ~25 minutes · Systems Design</span>
   <h1>Caching I: The Hierarchy &amp; Cache-Aside</h1>
-  <p class="lede">One skill, learned today: add a cache to a read path correctly — and compute exactly how much it buys you.</p>
+  <p class="lede">One skill, learned today: add a cache to a read path correctly, and compute exactly how much it buys you.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
@@ -20,13 +20,13 @@
   </div>
 
   <h2>What a cache is, and where they hide</h2>
-  <p>A <a href="../reference/glossary.html#cache">cache</a> is a small, fast store holding <em>copies</em> of expensive-to-fetch data. It works because of the latency table from lesson 05 (memory beats network by ~1000×) plus a fact about real traffic: it's brutally skewed — a small set of hot items gets most of the reads (the 80/20 pattern). A request in production may cross <em>five</em> caches, closest-to-farthest:</p>
+  <p>A <a href="../reference/glossary.html#cache">cache</a> is a small, fast store holding <em>copies</em> of expensive-to-fetch data. It works because of the latency table from lesson 05 (memory beats network by ~1000×) plus a fact about real traffic: it's brutally skewed: a small set of hot items gets most of the reads (the 80/20 pattern). A request in production may cross <em>five</em> caches, closest-to-farthest:</p>
   <table>
     <tr><th>Layer</th><th>Where</th><th>Saves</th></tr>
     <tr><td>Browser cache</td><td>the user's device</td><td>the entire network</td></tr>
     <tr><td>CDN (lesson 10)</td><td>edge servers near the user</td><td>the long WAN hop</td></tr>
-    <tr><td>In-process cache</td><td>a dict in your API server</td><td>everything — but per-server and RAM-bounded</td></tr>
-    <tr><td><strong>Distributed cache</strong></td><td>Redis/Memcached, shared by the fleet</td><td>the database query — today's focus</td></tr>
+    <tr><td>In-process cache</td><td>a dict in your API server</td><td>everything, but per-server and RAM-bounded</td></tr>
+    <tr><td><strong>Distributed cache</strong></td><td>Redis/Memcached, shared by the fleet</td><td>the database query: today's focus</td></tr>
     <tr><td>DB buffer pool</td><td>inside the database</td><td>disk reads (free, automatic)</td></tr>
   </table>
   <p>The shared tier matters most for design: a <a href="https://redis.io/docs/latest/develop/">Redis</a>-style cache is a networked hash map (your DSA lesson 05 structure, industrialized) doing ~100k+ lookups/sec at sub-millisecond latency, visible to every stateless server in the fleet.</p>
@@ -41,27 +41,27 @@
     row = db.query(note_id)           # MISS: pay the full price
     cache.set(key, row, ttl=300)      # fill, with an expiry (TTL)
     return row</code></pre>
-  <p>Every entry gets a <a href="../reference/glossary.html#ttl">TTL</a> (time-to-live) — a self-destruct timer. It bounds two things at once: memory growth, and how stale a copy can get. Stale? Yes — if the note is edited during those 300 seconds, readers may see the old version. <strong>Every cache is a deliberate trade of freshness for speed.</strong> Say that sentence in interviews; handling it properly (invalidation) is lesson 10.</p>
+  <p>Every entry gets a <a href="../reference/glossary.html#ttl">TTL</a> (time-to-live): a self-destruct timer. It bounds two things at once: memory growth, and how stale a copy can get. Stale? Yes: if the note is edited during those 300 seconds, readers may see the old version. <strong>Every cache is a deliberate trade of freshness for speed.</strong> Say that sentence in interviews; handling it properly (invalidation) is lesson 10.</p>
   <div id="flow"></div>
 
   <h2>The arithmetic: hit ratio is everything</h2>
-  <p>Let <a href="../reference/glossary.html#hit-ratio">hit ratio</a> h = fraction of reads served from cache. Effective latency = <code>h × t_hit + (1−h) × t_miss</code>, and — often more important — <strong>the database only sees <code>(1−h)</code> of the traffic</strong>:</p>
+  <p>Let <a href="../reference/glossary.html#hit-ratio">hit ratio</a> h = fraction of reads served from cache. Effective latency = <code>h × t_hit + (1−h) × t_miss</code>, and: often more important: <strong>the database only sees <code>(1−h)</code> of the traffic</strong>:</p>
   <pre><code>50,000 read QPS, t_hit = 1 ms, t_miss = 10 ms:
 
 h = 90%:  latency ≈ 0.9×1 + 0.1×10 = 1.9 ms   DB sees  5,000 QPS  (ouch → fine)
 h = 99%:  latency ≈ 1.09 ms                    DB sees    500 QPS  (a single box shrugs)</code></pre>
-  <p>Going from 90% → 99% cuts database load another <em>10×</em> — hit-ratio improvements compound like that, which is why teams obsess over them. What earns high ratios: hot skewed reads, tolerable staleness, keys that repeat. What doesn't: uniformly random reads, write-heavy data, personalized-per-user everything.</p>
+  <p>Going from 90% → 99% cuts database load another <em>10×</em>: hit-ratio improvements compound like that, which is why teams obsess over them. What earns high ratios: hot skewed reads, tolerable staleness, keys that repeat. What doesn't: uniformly random reads, write-heavy data, personalized-per-user everything.</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Prompt caching at LLM providers is cache-aside economics verbatim: a repeated prompt prefix is a "hot key," the KV-cache entry is the cached value, the "miss cost" is recomputing attention over thousands of tokens — which is why cached input tokens are billed ~10× cheaper. Same formula, GPU-sized prices.</p>
+    <p>Prompt caching at LLM providers is cache-aside economics verbatim: a repeated prompt prefix is a "hot key," the KV-cache entry is the cached value, the "miss cost" is recomputing attention over thousands of tokens, which is why cached input tokens are billed ~10× cheaper. Same formula, GPU-sized prices.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">AWS Builders' Library — Caching challenges and strategies</a> (20 min; written by Amazon principal engineers, unusually honest about failure modes — several of which are next lesson's subject).</p>
+  <p>Primary source: <a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">AWS Builders' Library - Caching challenges and strategies</a> (20 min; written by Amazon principal engineers, unusually honest about failure modes: several of which are next lesson's subject).</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -94,8 +94,8 @@ renderFlow("flow", {
       caption: "First read of note 17 since the cache started." },
     { from: "app", to: "cache", packet: "GET note:17",
       caption: "Cache-aside: the app checks Redis first. ~0.5 ms round trip inside the datacenter." },
-    { from: "cache", to: "app", packet: "(nil) — MISS",
-      caption: "Miss — Redis has never seen this key. Now the app pays full price." },
+    { from: "cache", to: "app", packet: "(nil): MISS",
+      caption: "Miss: Redis has never seen this key. Now the app pays full price." },
     { from: "app", to: "db", packet: "SELECT … id=17",
       caption: "Query the source of truth: ~10 ms with the query work included." },
     { from: "app", to: "cache", packet: "SET note:17 ttl=300",
@@ -103,9 +103,9 @@ renderFlow("flow", {
     { from: "app", to: "client", packet: "200 (≈12 ms)",
       caption: "First reader paid ~12 ms. Their gift to everyone else:" },
     { from: "client", to: "app", packet: "GET /notes/17 (again)",
-      caption: "Another client, same hot note — the common case in skewed traffic." },
+      caption: "Another client, same hot note: the common case in skewed traffic." },
     { from: "app", to: "cache", packet: "GET note:17 → HIT",
-      caption: "Hit! ~1 ms total, database never touched. At h = 99%, the DB sees 1% of read traffic — that arithmetic is what makes 50k QPS survivable." },
+      caption: "Hit! ~1 ms total, database never touched. At h = 99%, the DB sees 1% of read traffic; that arithmetic is what makes 50k QPS survivable." },
   ],
 });
 
@@ -118,7 +118,7 @@ renderQuiz("quiz", [
       "the load balancer, routing miss traffic",
     ],
     answer: 0,
-    explain: "'Aside' = the cache is passive; the app checks it, fetches on miss, and fills it. (Caches that fetch for you exist — 'read-through' — but aside is the default pattern.)" },
+    explain: "'Aside' = the cache is passive; the app checks it, fetches on miss, and fills it. (Caches that fetch for you exist, 'read-through', but aside is the default pattern.)" },
   { prompt: "t_hit = 1 ms, t_miss = 21 ms, hit ratio 95%. Effective latency?",
     options: [
       "two milliseconds, near enough",
@@ -127,7 +127,7 @@ renderQuiz("quiz", [
       "five milliseconds, near enough",
     ],
     answer: 0,
-    explain: "0.95×1 + 0.05×21 = 0.95 + 1.05 = 2 ms. And the DB sees only 5% of reads — often the bigger win than latency." },
+    explain: "0.95×1 + 0.05×21 = 0.95 + 1.05 = 2 ms. And the DB sees only 5% of reads: often the bigger win than latency." },
   { prompt: "Which workload is the WORST candidate for caching?",
     options: [
       "uniform random reads over everything",
@@ -136,7 +136,7 @@ renderQuiz("quiz", [
       "yesterday's leaderboard, refreshed each hour",
     ],
     answer: 0,
-    explain: "Caching needs repetition. Uniformly random access means every read is a first read — misses forever, memory wasted. Skew is the fuel caches burn." },
+    explain: "Caching needs repetition. Uniformly random access means every read is a first read: misses forever, memory wasted. Skew is the fuel caches burn." },
   { prompt: "What does a TTL fundamentally trade?",
     options: [
       "freshness of data against speed",
@@ -145,8 +145,8 @@ renderQuiz("quiz", [
       "security of keys against simplicity",
     ],
     answer: 0,
-    explain: "Within the TTL window, edits to the source aren't seen — you serve possibly-stale copies fast. Every cache placement should state this trade out loud." },
-  { prompt: "Spaced review — Lesson 08: your three cache-less servers are melting under read load. Why can't the LB fix this?",
+    explain: "Within the TTL window, edits to the source aren't seen; you serve possibly-stale copies fast. Every cache placement should state this trade out loud." },
+  { prompt: "Spaced review: Lesson 08: your three cache-less servers are melting under read load. Why can't the LB fix this?",
     options: [
       "it spreads load, doesn't reduce it",
       "it only balances write requests evenly",
@@ -154,7 +154,7 @@ renderQuiz("quiz", [
       "its algorithm is set to round robin",
     ],
     answer: 0,
-    explain: "The LB distributes the same total work across machines. Caching (and replicas — lesson 15) reduces the work itself. Different tools, different problems." },
+    explain: "The LB distributes the same total work across machines. Caching (and replicas: lesson 15) reduces the work itself. Different tools, different problems." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

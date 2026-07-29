@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 05 — Hash Maps &amp; Sets</title>
+<title>Lesson 05 - Hash Maps &amp; Sets</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 05 · Phase 0 · ~30 minutes</span>
   <h1>Hash Maps &amp; Sets: The Interview Workhorse</h1>
-  <p class="lede">Today's skill: use dicts and sets to turn O(n²) solutions into O(n) — and explain <em>why</em> the lookup is O(1).</p>
+  <p class="lede">Today's skill: use dicts and sets to turn O(n²) solutions into O(n), and explain <em>why</em> the lookup is O(1).</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>If you learn one data structure deeply, make it this one. "Use a hash map" is the correct optimization in more interview problems than every other structure combined. Two Sum — historically the most-asked interview question on earth — is a hash map in disguise.</p>
+    <p>If you learn one data structure deeply, make it this one. "Use a hash map" is the correct optimization in more interview problems than every other structure combined. Two Sum, historically the most-asked interview question on earth, is a hash map in disguise.</p>
   </div>
 
   <h2>How hashing works (enough to explain in an interview)</h2>
@@ -23,10 +23,10 @@
   <ol>
     <li>A <strong>hash function</strong> turns any key into a number: <code>hash("cat") → 8_764_213…</code></li>
     <li>Modulo the array size gives a slot: <code>8_764_213 % 8 → slot 5</code>. The key/value goes in slot 5.</li>
-    <li>Lookup replays the same arithmetic — compute, jump, done. <strong>No searching → O(1) average.</strong></li>
+    <li>Lookup replays the same arithmetic: compute, jump, done. <strong>No searching → O(1) average.</strong></li>
   </ol>
-  <p>Two keys can land in the same slot (a <strong>collision</strong>); the table handles it by chaining or probing, and resizes when it gets crowded. If everything collided, lookups would degrade to O(n) — that's why we say O(1) <em>average</em> (<a href="https://wiki.python.org/moin/TimeComplexity">Python Wiki</a>). In interviews, average case is the expected answer; mentioning the caveat once is a plus.</p>
-  <p>This also explains Lesson 04's cliffhanger: a key's hash must never change, so <strong>keys must be immutable</strong> — strings, numbers, tuples yes; lists, dicts, sets no.</p>
+  <p>Two keys can land in the same slot (a <strong>collision</strong>); the table handles it by chaining or probing, and resizes when it gets crowded. If everything collided, lookups would degrade to O(n); that's why we say O(1) <em>average</em> (<a href="https://wiki.python.org/moin/TimeComplexity">Python Wiki</a>). In interviews, average case is the expected answer; mentioning the caveat once is a plus.</p>
+  <p>This also explains Lesson 04's cliffhanger: a key's hash must never change, so <strong>keys must be immutable</strong>: strings, numbers, tuples yes; lists, dicts, sets no.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-hash"></div>
@@ -42,7 +42,7 @@
   </table>
 
   <h2>The signature move: trade space for a complexity class</h2>
-  <p><strong>Two Sum</strong>: find two numbers in <code>nums</code> adding to <code>target</code>. Brute force checks all pairs — O(n²). The hash-map insight: for each number, the partner I need is <code>target − num</code>. Have I seen it?</p>
+  <p><strong>Two Sum</strong>: find two numbers in <code>nums</code> adding to <code>target</code>. Brute force checks all pairs: O(n²). The hash-map insight: for each number, the partner I need is <code>target − num</code>. Have I seen it?</p>
   <pre><code>def two_sum(nums, target):
     seen = {}                        # value -> index
     for i, num in enumerate(nums):
@@ -51,7 +51,7 @@
             return [seen[need], i]
         seen[num] = i
     return []</code></pre>
-  <p>One pass, O(1) work per element: <strong>O(n) time, O(n) space</strong>. Note the pattern — don't search for the partner (O(n) each time); <em>remember everything you've walked past</em> and ask in O(1). This "remember the past in a dict" move solves dozens of problems.</p>
+  <p>One pass, O(1) work per element: <strong>O(n) time, O(n) space</strong>. Note the pattern: don't search for the partner (O(n) each time); <em>remember everything you've walked past</em> and ask in O(1). This "remember the past in a dict" move solves dozens of problems.</p>
 
   <div id="viz-twosum"></div>
   <script>
@@ -68,18 +68,18 @@
         fr.push({
           arr: { cells: nums.map((v, j) => (j === i || j === seen[need]) ? { v: v, cls: "good" } : v), ptrs: { [i]: "i" } },
           dict: { label: "seen", pairs: pairs.map(p => Number(p.k) === need ? { k: p.k, v: p.v, cls: "good" } : p) },
-          note: `need = 13 &#8722; ${nums[i]} = <strong>${need}</strong> — and the dict HAS it, in O(1). Answer: indices [${seen[need]}, ${i}]. No inner loop ever ran.`
+          note: `need = 13 &#8722; ${nums[i]} = <strong>${need}</strong>, and the dict HAS it, in O(1). Answer: indices [${seen[need]}, ${i}]. No inner loop ever ran.`
         });
         break;
       }
       fr.push({
         arr: { cells: nums.map((v, j) => j === i ? { v: v, cls: "hl" } : v), ptrs: { [i]: "i" } },
         dict: { label: "seen", pairs: pairs },
-        note: `need = 13 &#8722; ${nums[i]} = ${need}. In seen? No — O(1) check. Remember ${nums[i]} &#8594; ${i} and move on.`
+        note: `need = 13 &#8722; ${nums[i]} = ${need}. In seen? No: O(1) check. Remember ${nums[i]} &#8594; ${i} and move on.`
       });
       seen[nums[i]] = i;
     }
-    Viz.player("viz-twosum", { caption: "two_sum([3,8,11,2,5], 13) — the O(n&#178;) &#8594; O(n) upgrade, live", view: view, frames: fr });
+    Viz.player("viz-twosum", { caption: "two_sum([3,8,11,2,5], 13): the O(n&#178;) &#8594; O(n) upgrade, live", view: view, frames: fr });
   })();
   </script>
 
@@ -97,10 +97,10 @@ def is_anagram(s, t):
   <h2>Practice</h2>
   <div id="quiz"></div>
 
-  <h2>After this lesson — Phase 0 milestone</h2>
+  <h2>After this lesson: Phase 0 milestone</h2>
   <ul>
-    <li><strong>Primary source</strong>: the Hash Usage chapter of <a href="https://neetcode.io/courses/dsa-for-beginners/0">NeetCode — DSA for Beginners</a>.</li>
-    <li><strong>Milestone problems</strong> (solve unassisted, in order): "Contains Duplicate", "Valid Anagram", "Two Sum" on <a href="https://neetcode.io/practice/practice/neetcode250">NeetCode 250</a>. If all three fall within ~20 min each, Phase 0 is done — tell Claude Code your results.</li>
+    <li><strong>Primary source</strong>: the Hash Usage chapter of <a href="https://neetcode.io/courses/dsa-for-beginners/0">NeetCode - DSA for Beginners</a>.</li>
+    <li><strong>Milestone problems</strong> (solve unassisted, in order): "Contains Duplicate", "Valid Anagram", "Two Sum" on <a href="https://neetcode.io/practice/practice/neetcode250">NeetCode 250</a>. If all three fall within ~20 min each, Phase 0 is done: tell Claude Code your results.</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -125,7 +125,7 @@ renderQuiz("quiz", [
     prompt: "Why is dict lookup O(1) on average?",
     options: [
       "Keys are kept sorted so lookup can binary search",
-      "The key's hash computes the slot directly — no search",
+      "The key's hash computes the slot directly: no search",
       "Python caches the last few thousand lookups",
       "The dict scans, but C makes the scan very fast"
     ],
@@ -143,7 +143,7 @@ renderQuiz("quiz", [
     prompt: "Which of these can be a dict key?",
     options: ["[1, 2, 3]", "(1, 2, 3)", "{1, 2, 3}", "{\"a\": 1}"],
     answer: 1,
-    explain: "Only the tuple — it's immutable, so its hash is stable. Lists, sets, and dicts are mutable and unhashable."
+    explain: "Only the tuple; it's immutable, so its hash is stable. Lists, sets, and dicts are mutable and unhashable."
   },
   {
     code: "def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return [i, j]",
@@ -164,7 +164,7 @@ renderQuiz("quiz", [
     prompt: "Time complexity of building counts?",
     options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
     answer: 2,
-    explain: "One pass, one O(1) dict increment per word: O(n). Counter is a dict with counting sugar — same costs."
+    explain: "One pass, one O(1) dict increment per word: O(n). Counter is a dict with counting sugar: same costs."
   }
 ]);
 </script>

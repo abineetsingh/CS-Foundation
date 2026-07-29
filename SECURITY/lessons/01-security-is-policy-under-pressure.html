@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 01 — Security Is a Policy Under Pressure</title>
+<title>Lesson 01 - Security Is a Policy Under Pressure</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/secviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -63,7 +63,7 @@ only when P.owner_id equals the caller's verified user_id.</code></pre>
   <p>A notes API accepts <code>GET /notes/83</code>. Write one sentence with actor, action, asset, and condition. Then name the value the client controls and the value the server must obtain from a verified source.</p>
   <details>
     <summary>Compare after writing your answer</summary>
-    <p><em>An authenticated user may read note 83 only when the note's stored owner identifier equals the caller identifier established by authentication.</em> The client controls the path value <code>83</code>. The server must obtain caller identity from a verified session or token—not from a submitted <code>user_id</code>.</p>
+    <p><em>An authenticated user may read note 83 only when the note's stored owner identifier equals the caller identifier established by authentication.</em> The client controls the path value <code>83</code>. The server must obtain caller identity from a verified session or token: not from a submitted <code>user_id</code>.</p>
   </details>
 
   <h2>Check yourself</h2>
@@ -99,11 +99,11 @@ renderSecurityFlow("policy-flow", {
     { id: "db", label: "Database", detail: "authoritative ownership" }
   ],
   steps: [
-    { at: "client", packet: "GET /profiles/42", position: "", caption: "Legitimate baseline: user 42 asks for profile 42. The UI built this request, but the request—not the UI—is the interface the server receives." },
+    { at: "client", packet: "GET /profiles/42", position: "", caption: "Legitimate baseline: user 42 asks for profile 42. The UI built this request, but the request, not the UI, is the interface the server receives." },
     { at: "api", packet: "session → user 42", position: "middle", caption: "Authentication establishes caller identity from a verified session. The path still supplies a client-controlled object identifier. Identity and requested object are different facts." },
     { at: "db", packet: "profile 42 → owner 42", position: "end", caption: "The API loads authoritative ownership and checks owner 42 equals caller 42. Policy holds; the profile may be returned." },
     { at: "client", packet: "GET /profiles/43", position: "", attack: true, caption: "Adversarial change: the same authenticated user edits one controllable value. The browser or mobile UI cannot prevent this request." },
-    { at: "api", violated: "api", packet: "session user 42 ≠ owner 43", position: "middle", attack: true, caption: "If the API checks only ‘is logged in?’, the policy is violated. The root cause is missing object-level authorization—not the guessable number and not weak encryption." },
+    { at: "api", violated: "api", packet: "session user 42 ≠ owner 43", position: "middle", attack: true, caption: "If the API checks only ‘is logged in?’, the policy is violated. The root cause is missing object-level authorization: not the guessable number and not weak encryption." },
     { at: "api", packet: "deny 403 + regression test", position: "middle", caption: "Durable repair: every profile read uses a shared query or policy check scoped to caller identity. Verification proves user 42 can read 42, cannot read 43, and unauthenticated requests also fail." }
   ]
 });

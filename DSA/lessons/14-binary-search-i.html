@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 14 — Binary Search I</title>
+<title>Lesson 14 - Binary Search I</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,17 +11,17 @@
 <main>
   <span class="kicker">Lesson 14 · Phase 1 · ~25 minutes</span>
   <h1>Binary Search I: The Sorted-Array Classic</h1>
-  <p class="lede">Today's skill: write a binary search that is correct the first time — using an invariant, not luck.</p>
+  <p class="lede">Today's skill: write a binary search that is correct the first time: using an invariant, not luck.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Binary search is the canonical O(log n) algorithm — the payoff of Lesson 01's "halving" intuition. It's also famously easy to get subtly wrong: the first published binary search took years to debug, and most candidates still fumble the boundaries. Writing it invariant-first is a visible skill signal.</p>
+    <p>Binary search is the canonical O(log n) algorithm: the payoff of Lesson 01's "halving" intuition. It's also famously easy to get subtly wrong: the first published binary search took years to debug, and most candidates still fumble the boundaries. Writing it invariant-first is a visible skill signal.</p>
   </div>
 
   <h2>The idea</h2>
-  <p>In a sorted array, comparing the target to the <em>middle</em> element eliminates half the candidates — the same "provable elimination" logic as two pointers (Lesson <a href="./06-two-pointers.html">06</a>), but discarding half instead of one. Halving n until 1 takes log₂n steps: <strong>O(log n)</strong>. A billion elements → ~30 comparisons.</p>
+  <p>In a sorted array, comparing the target to the <em>middle</em> element eliminates half the candidates: the same "provable elimination" logic as two pointers (Lesson <a href="./06-two-pointers.html">06</a>), but discarding half instead of one. Halving n until 1 takes log₂n steps: <strong>O(log n)</strong>. A billion elements → ~30 comparisons.</p>
 
-  <h2>The template — and the invariant that makes it correct</h2>
+  <h2>The template and the invariant that makes it correct</h2>
   <pre><code>def binary_search(arr, target):
     lo, hi = 0, len(arr) - 1          # candidates live in [lo, hi]
     while lo &lt;= hi:                   # inclusive range → &lt;=
@@ -35,11 +35,11 @@
     return -1                          # range empty: not present</code></pre>
   <p>The <strong>invariant</strong>: <em>if the target exists, it is within [lo, hi]</em>. Every line serves it:</p>
   <ul>
-    <li><code>lo &lt;= hi</code>: the range [lo, hi] is only empty when lo &gt; hi — stop exactly then.</li>
-    <li><code>mid ± 1</code>: <code>arr[mid]</code> was examined and ruled out, so exclude it — keeping it (e.g. <code>lo = mid</code>) can loop forever when the range narrows to one element.</li>
+    <li><code>lo &lt;= hi</code>: the range [lo, hi] is only empty when lo &gt; hi: stop exactly then.</li>
+    <li><code>mid ± 1</code>: <code>arr[mid]</code> was examined and ruled out, so exclude it: keeping it (e.g. <code>lo = mid</code>) can loop forever when the range narrows to one element.</li>
     <li>Progress: each iteration strictly shrinks the range → termination is guaranteed.</li>
   </ul>
-  <p>When you're unsure about a boundary, don't pattern-match — ask <em>"does this line preserve the invariant?"</em> That question repairs any variant you'll ever write.</p>
+  <p>When you're unsure about a boundary, don't pattern-match: ask <em>"does this line preserve the invariant?"</em> That question repairs any variant you'll ever write.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-bs"></div>
@@ -61,12 +61,12 @@
         const ps = pt(pt(pt({}, lo, "lo"), hi, "hi"), mid, "mid");
         if (a[mid] === t) {
           fr.push({ cells: cells, ptrs: ps,
-            note: `a[${mid}] = ${t} — found, in ${fr.length} comparison${fr.length === 1 ? "" : "s"}. (A linear scan could take up to ${a.length}.)` });
+            note: `a[${mid}] = ${t}: found, in ${fr.length} comparison${fr.length === 1 ? "" : "s"}. (A linear scan could take up to ${a.length}.)` });
           return fr;
         }
         if (a[mid] < t) {
           fr.push({ cells: cells, ptrs: ps,
-            note: `a[${mid}] = ${a[mid]} &lt; ${t}: sortedness rules out EVERYTHING up to index ${mid}. lo = mid + 1 — step PAST the examined mid.` });
+            note: `a[${mid}] = ${a[mid]} &lt; ${t}: sortedness rules out EVERYTHING up to index ${mid}. lo = mid + 1: step PAST the examined mid.` });
           for (let i = lo; i <= mid; i++) dim.add(i);
           lo = mid + 1;
         } else {
@@ -77,7 +77,7 @@
         }
       }
       fr.push({ cells: a.map(x => ({ v: x, cls: "dim" })),
-        note: `Range empty (lo &gt; hi) — ${t} is NOT present, and the invariant makes that conclusive, not a guess.` });
+        note: `Range empty (lo &gt; hi): ${t} is NOT present, and the invariant makes that conclusive, not a guess.` });
       return fr;
     }
     Viz.runnable("viz-bs", { caption: "run binary search yourself on [1, 3, 4, 6, 8, 11, 15]",
@@ -87,7 +87,7 @@
   </script>
 
   <h2>The variant you actually need: leftmost position</h2>
-  <p>Interviews rarely want "any match" — they want the <em>first</em> position where the target could go (handles duplicates, absent targets, insertion points):</p>
+  <p>Interviews rarely want "any match"; they want the <em>first</em> position where the target could go (handles duplicates, absent targets, insertion points):</p>
   <pre><code>def leftmost(arr, target):            # first index i with arr[i] >= target
     lo, hi = 0, len(arr)              # note: hi = n, range is [lo, hi)
     while lo &lt; hi:
@@ -97,11 +97,11 @@
         else:
             hi = mid                  # arr[mid] >= target: mid stays a candidate
     return lo</code></pre>
-  <p>This is exactly Python's <code>bisect.bisect_left</code> — know the module exists, and be able to write it anyway.</p>
+  <p>This is exactly Python's <code>bisect.bisect_left</code>: know the module exists, and be able to write it anyway.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Remember Lesson 09's cumulative distribution? Sampling a token = drawing a random number and binary-searching the CDF for where it lands — <code>bisect</code> over prefix sums. Also everywhere in ML tooling: hyperparameter bisection, finding the largest batch size that fits in memory (binary search on "does it OOM?"), git bisect for regressions.</p>
+    <p>Remember Lesson 09's cumulative distribution? Sampling a token = drawing a random number and binary-searching the CDF for where it lands: <code>bisect</code> over prefix sums. Also everywhere in ML tooling: hyperparameter bisection, finding the largest batch size that fits in memory (binary search on "does it OOM?"), git bisect for regressions.</p>
   </div>
 
   <h2>Practice</h2>
@@ -115,7 +115,7 @@
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">The two templates differ in THREE places (hi's initial value, the loop condition, the hi update) — and the differences are all consequences of inclusive [lo,hi] vs half-open [lo,hi). Ask your LLM of choice to drill you on deriving one from the other.</p>
+    <p class="lesson-ai-context">The two templates differ in THREE places (hi's initial value, the loop condition, the hi update), and the differences are all consequences of inclusive [lo,hi] vs half-open [lo,hi). Ask your LLM of choice to drill you on deriving one from the other.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Binary Search I: The Sorted-Array Classic. Focus on this skill: write a binary search that is correct the first time. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -135,7 +135,7 @@ renderQuiz("quiz", [
     prompt: "Binary search on 1,000,000,000 sorted elements needs about how many comparisons?",
     options: ["30", "1,000", "31,623", "1,000,000"],
     answer: 0,
-    explain: "log₂(10⁹) ≈ 30. Halving is absurdly powerful — this number is why sorted order is worth maintaining. (31,623 is √10⁹ — a different, weaker speedup.)"
+    explain: "log₂(10⁹) ≈ 30. Halving is absurdly powerful; this number is why sorted order is worth maintaining. (31,623 is √10⁹: a different, weaker speedup.)"
   },
   {
     code: "while lo <= hi:\n    mid = (lo + hi) // 2\n    if arr[mid] < target:\n        lo = mid          # ← bug\n    else:\n        hi = mid - 1",
@@ -143,11 +143,11 @@ renderQuiz("quiz", [
     options: [
       "an infinite loop when the range narrows to one element",
       "a wrong answer only for targets at index 0",
-      "nothing — mid is re-examined harmlessly",
+      "nothing: mid is re-examined harmlessly",
       "an IndexError when lo equals hi"
     ],
     answer: 0,
-    explain: "With lo == hi == mid and arr[mid] < target: lo = mid changes nothing — the range never shrinks. The invariant question ('is mid ruled out?') catches this instantly: yes, so step past it."
+    explain: "With lo == hi == mid and arr[mid] < target: lo = mid changes nothing: the range never shrinks. The invariant question ('is mid ruled out?') catches this instantly: yes, so step past it."
   },
   {
     prompt: "Binary search requires sorted input because…",
@@ -158,14 +158,14 @@ renderQuiz("quiz", [
       "the O(log n) bound only counts comparisons on sorted data"
     ],
     answer: 0,
-    explain: "arr[mid] < target justifies discarding [lo, mid] only if everything left of mid is ≤ arr[mid]. Sortedness is what makes elimination sound — the same principle as two pointers."
+    explain: "arr[mid] < target justifies discarding [lo, mid] only if everything left of mid is ≤ arr[mid]. Sortedness is what makes elimination sound: the same principle as two pointers."
   },
   {
     code: "arr = [1, 3, 3, 3, 7]\nbisect.bisect_left(arr, 3)",
     prompt: "What does this return?",
     options: ["1", "2", "3", "0"],
     answer: 0,
-    explain: "bisect_left finds the FIRST position where 3 could be inserted keeping order — index 1, before all existing 3s. (bisect_right would give 4.)"
+    explain: "bisect_left finds the FIRST position where 3 could be inserted keeping order: index 1, before all existing 3s. (bisect_right would give 4.)"
   },
   {
     prompt: "Review from 13: in reverse_list, why must nxt = current.next run before current.next = prev?",

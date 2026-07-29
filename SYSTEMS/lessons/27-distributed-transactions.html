@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 27 — Distributed Transactions: Sagas &amp; the Outbox</title>
+<title>Lesson 27 - Distributed Transactions: Sagas &amp; the Outbox</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,43 +12,43 @@
 <main>
   <span class="kicker">Lesson 27 · ~30 minutes · Systems Design · Phase 3</span>
   <h1>Distributed Transactions: Sagas &amp; the Outbox</h1>
-  <p class="lede">One skill, learned today: coordinate a multi-service operation without a shared BEGIN/COMMIT — sagas with compensation, and the outbox pattern that makes the events trustworthy.</p>
+  <p class="lede">One skill, learned today: coordinate a multi-service operation without a shared BEGIN/COMMIT: sagas with compensation, and the outbox pattern that makes the events trustworthy.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Lesson 14's warm blanket — atomicity — only covers one database. The moment "book flight + charge card + reserve hotel" spans services, there is no shared COMMIT. This is the signature problem of microservice and enterprise architectures, a standard interview deep-dive ("how do you keep them consistent?"), and the reason agent workflows are hard to make safe.</p>
+    <p>Lesson 14's warm blanket, atomicity, only covers one database. The moment "book flight + charge card + reserve hotel" spans services, there is no shared COMMIT. This is the signature problem of microservice and enterprise architectures, a standard interview deep-dive ("how do you keep them consistent?"), and the reason agent workflows are hard to make safe.</p>
   </div>
 
   <h2>Why not just lock everything? (2PC and its price)</h2>
-  <p>The classic answer, <strong>two-phase commit</strong>: a coordinator asks every participant "can you commit?" (phase 1, all lock their changes), then orders "commit!" (phase 2). It works — and production mostly avoids it, for one brutal reason: between phases, every participant <em>holds locks and waits</em>. If the coordinator dies, they wait… indefinitely, blocking other transactions across <em>all</em> services. 2PC couples the availability of everything to the flakiest participant — the exact coupling distributed design tries to break <a href="https://dataintensive.net/">[DDIA ch. 9]</a>. Know what it is; be ready to say why you'd avoid it.</p>
+  <p>The classic answer, <strong>two-phase commit</strong>: a coordinator asks every participant "can you commit?" (phase 1, all lock their changes), then orders "commit!" (phase 2). It works, and production mostly avoids it, for one brutal reason: between phases, every participant <em>holds locks and waits</em>. If the coordinator dies, they wait… indefinitely, blocking other transactions across <em>all</em> services. 2PC couples the availability of everything to the flakiest participant: the exact coupling distributed design tries to break <a href="https://dataintensive.net/">[DDIA ch. 9]</a>. Know what it is; be ready to say why you'd avoid it.</p>
 
   <h2>The saga: a sequence with an undo script</h2>
-  <p>A <a href="../reference/glossary.html#saga">saga</a> replaces the global transaction with <strong>local transactions in sequence, each with a compensating action</strong> — a prepared "undo" (refund, release, cancel). Success path: each step commits locally and triggers the next (via events — 24). Failure at step k: run compensations for steps k−1…1, in reverse <a href="https://microservices.io/patterns/data/saga.html">[microservices.io: saga]</a>:</p>
+  <p>A <a href="../reference/glossary.html#saga">saga</a> replaces the global transaction with <strong>local transactions in sequence, each with a compensating action</strong>: a prepared "undo" (refund, release, cancel). Success path: each step commits locally and triggers the next (via events: 24). Failure at step k: run compensations for steps k−1…1, in reverse <a href="https://microservices.io/patterns/data/saga.html">[microservices.io: saga]</a>:</p>
   <div id="flow"></div>
-  <p>Two honest properties to state in interviews: the system is <strong>eventually consistent during the saga</strong> — there's a window where the card is charged but the hotel isn't booked (design reads to tolerate it, mark orders "pending"); and compensations are <em>business</em> undos, not database rollbacks — "refund" is a new action with its own failure modes (retry it with 22's trio; it must be idempotent).</p>
+  <p>Two honest properties to state in interviews: the system is <strong>eventually consistent during the saga</strong>: there's a window where the card is charged but the hotel isn't booked (design reads to tolerate it, mark orders "pending"); and compensations are <em>business</em> undos, not database rollbacks: "refund" is a new action with its own failure modes (retry it with 22's trio; it must be idempotent).</p>
 
   <h2>The outbox: making "commit + publish" atomic after all</h2>
-  <p>Sagas run on events — which exposes a sneaky dual-write bug: the service commits to its DB, then publishes "order_created" to the log… and crashes <em>between the two</em>. Database says yes; downstream never hears. The fix is elegant enough to memorize forever — the <a href="../reference/glossary.html#outbox">outbox pattern</a>:</p>
+  <p>Sagas run on events, which exposes a sneaky dual-write bug: the service commits to its DB, then publishes "order_created" to the log… and crashes <em>between the two</em>. Database says yes; downstream never hears. The fix is elegant enough to memorize forever: the <a href="../reference/glossary.html#outbox">outbox pattern</a>:</p>
   <pre><code>BEGIN;
   INSERT INTO orders (…);                 -- the business write
   INSERT INTO outbox (event_type, payload)  -- the event, AS A ROW
     VALUES ('order_created', …);
 COMMIT;                                    -- ← ONE atomic transaction (14!)
 
--- separately: a relay tails the outbox table (or CDC — 24)
+-- separately: a relay tails the outbox table (or CDC: 24)
 -- and publishes each row to the event log, at-least-once.</code></pre>
-  <p>The event becomes a row in the <em>same local transaction</em> — 14's atomicity, smuggled into messaging. The relay might publish twice (crash before marking sent), and that's fine: consumers dedupe (25). Chain complete: <strong>outbox → at-least-once → idempotent consumers → effectively-once sagas</strong>. That sentence is phase 3 in miniature.</p>
+  <p>The event becomes a row in the <em>same local transaction</em>: 14's atomicity, smuggled into messaging. The relay might publish twice (crash before marking sent), and that's fine: consumers dedupe (25). Chain complete: <strong>outbox → at-least-once → idempotent consumers → effectively-once sagas</strong>. That sentence is phase 3 in miniature.</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>An agent booking your trip IS a saga executor: each tool call is a local step (with 22's timeout/retry/idempotency), and when step 3 fails, something must run the compensations for steps 1–2. Durable-workflow engines (Temporal and kin) — increasingly the backbone of production agent infra — are exactly saga machines: they persist every step so crashes resume instead of restart. Today's pattern is tomorrow's agent runtime.</p>
+    <p>An agent booking your trip IS a saga executor: each tool call is a local step (with 22's timeout/retry/idempotency), and when step 3 fails, something must run the compensations for steps 1–2. Durable-workflow engines (Temporal and kin), increasingly the backbone of production agent infra, are exactly saga machines: they persist every step so crashes resume instead of restart. Today's pattern is tomorrow's agent runtime.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://microservices.io/patterns/data/saga.html">microservices.io — Saga pattern</a> + its sibling <a href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox</a> (20 min total; Chris Richardson's pattern catalog is the industry's shared reference for this material).</p>
+  <p>Primary source: <a href="https://microservices.io/patterns/data/saga.html">microservices.io - Saga pattern</a> + its sibling <a href="https://microservices.io/patterns/data/transactional-outbox.html">Transactional Outbox</a> (20 min total; Chris Richardson's pattern catalog is the industry's shared reference for this material).</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -78,17 +78,17 @@ renderFlow("flow", {
   links: [["orch","pay"], ["orch","inv"], ["orch","ship"]],
   steps: [
     { from: "orch", to: "pay", packet: "1. charge $90",
-      caption: "Step 1: Payments charges the card — a LOCAL transaction in its own database, committed. Its compensation ('refund $90') is defined before we ever run the step." },
+      caption: "Step 1: Payments charges the card: a LOCAL transaction in its own database, committed. Its compensation ('refund $90') is defined before we ever run the step." },
     { from: "orch", to: "inv", packet: "2. reserve item",
-      caption: "Step 2: Inventory reserves the item. Local commit. Order status: 'pending' — the system is knowingly, temporarily inconsistent (charged, not shipped). Reads must tolerate this window." },
+      caption: "Step 2: Inventory reserves the item. Local commit. Order status: 'pending': the system is knowingly, temporarily inconsistent (charged, not shipped). Reads must tolerate this window." },
     { from: "orch", to: "ship", packet: "3. book courier",
-      caption: "Step 3: Shipping tries to book… and fails hard — no couriers this week. A global transaction would ROLLBACK here. There is no global transaction. Instead:" },
+      caption: "Step 3: Shipping tries to book… and fails hard: no couriers this week. A global transaction would ROLLBACK here. There is no global transaction. Instead:" },
     { from: "orch", to: "inv", packet: "undo 2: release item",
-      caption: "Compensation, reverse order: Inventory releases the reservation. A new local transaction — a business undo, not a magic rollback." },
+      caption: "Compensation, reverse order: Inventory releases the reservation. A new local transaction: a business undo, not a magic rollback." },
     { from: "orch", to: "pay", packet: "undo 1: refund $90",
-      caption: "Payments refunds. Note: the refund itself can fail transiently! It gets 22's full treatment — retries, idempotency key — until it lands. Compensations must be as robust as actions." },
+      caption: "Payments refunds. Note: the refund itself can fail transiently! It gets 22's full treatment, retries, idempotency key, until it lands. Compensations must be as robust as actions." },
     { at: ["orch"],
-      caption: "Saga complete: system restored, order marked 'failed', money returned. Under the hood, each 'trigger the next step' was an event — made crash-proof by the outbox: event-as-row in the SAME local commit, relayed at-least-once, consumed idempotently. The whole phase-3 toolkit, load-bearing." },
+      caption: "Saga complete: system restored, order marked 'failed', money returned. Under the hood, each 'trigger the next step' was an event: made crash-proof by the outbox: event-as-row in the SAME local commit, relayed at-least-once, consumed idempotently. The whole phase-3 toolkit, load-bearing." },
   ],
 });
 
@@ -101,7 +101,7 @@ renderQuiz("quiz", [
       "its messages overwhelm the network",
     ],
     answer: 0,
-    explain: "Between phases everyone sits locked. A dead coordinator strands them — blocking unrelated transactions across every participant. Availability coupled to the flakiest node: the anti-pattern itself." },
+    explain: "Between phases everyone sits locked. A dead coordinator strands them: blocking unrelated transactions across every participant. Availability coupled to the flakiest node: the anti-pattern itself." },
   { prompt: "A compensating action is…",
     options: [
       "a business-level undo, separately executed",
@@ -110,7 +110,7 @@ renderQuiz("quiz", [
       "a backup restored from the log",
     ],
     answer: 0,
-    explain: "The step already committed locally — nothing can un-commit it. 'Refund', 'release', 'cancel' are new forward actions that semantically reverse it, with their own failure modes to engineer." },
+    explain: "The step already committed locally: nothing can un-commit it. 'Refund', 'release', 'cancel' are new forward actions that semantically reverse it, with their own failure modes to engineer." },
   { prompt: "The dual-write bug the outbox pattern eliminates:",
     options: [
       "committing locally but never publishing",
@@ -128,8 +128,8 @@ renderQuiz("quiz", [
       "report the charge as failed",
     ],
     answer: 0,
-    explain: "Sagas are eventually consistent BY DESIGN — the in-flight window is real and must be modeled ('pending'), not hidden. Declaring that state is the mature answer." },
-  { prompt: "Spaced review — Lesson 25: the outbox relay may publish an event twice. The system stays correct because…",
+    explain: "Sagas are eventually consistent BY DESIGN: the in-flight window is real and must be modeled ('pending'), not hidden. Declaring that state is the mature answer." },
+  { prompt: "Spaced review: Lesson 25: the outbox relay may publish an event twice. The system stays correct because…",
     options: [
       "consumers dedupe by event id",
       "the relay removes duplicate rows",

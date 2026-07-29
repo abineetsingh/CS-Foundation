@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 18 — Recursion II: Divide &amp; Conquer</title>
+<title>Lesson 18 - Recursion II: Divide &amp; Conquer</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 18 · Phase 2 · ~30 minutes</span>
   <h1>Recursion II: Divide &amp; Conquer</h1>
-  <p class="lede">Today's skill: solve a problem by splitting it in half, solving both halves by trust, and merging — and read the complexity off the recursion tree.</p>
+  <p class="lede">Today's skill: solve a problem by splitting it in half, solving both halves by trust, and merging, and read the complexity off the recursion tree.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Lesson 17's recursion shrank by one each call. Real power comes from shrinking by <em>half</em> and recursing on <strong>both</strong> halves. Merge sort is the canonical example — and the n log n you promised interviewers in Lesson 16 finally gets its proof.</p>
+    <p>Lesson 17's recursion shrank by one each call. Real power comes from shrinking by <em>half</em> and recursing on <strong>both</strong> halves. Merge sort is the canonical example, and the n log n you promised interviewers in Lesson 16 finally gets its proof.</p>
   </div>
 
   <h2>Merge sort, via the three checks</h2>
@@ -37,7 +37,7 @@ def merge(left, right):                  # two pointers (Lesson 06)!
     result.extend(left[i:])              # one side has leftovers
     result.extend(right[j:])
     return result</code></pre>
-  <p>The leap of faith is doing serious work here: you <em>cannot</em> trace two branching calls per level — 2 + 4 + 8… frames. You verify base, trust, combine — done. Note <code>merge</code> is Lesson 06's two-pointer walk and Lesson 13's "merge two sorted lists," resurfacing as a subroutine.</p>
+  <p>The leap of faith is doing serious work here: you <em>cannot</em> trace two branching calls per level: 2 + 4 + 8… frames. You verify base, trust, combine: done. Note <code>merge</code> is Lesson 06's two-pointer walk and Lesson 13's "merge two sorted lists," resurfacing as a subroutine.</p>
 
   <h2>Reading cost from the recursion tree</h2>
   <pre><code>level 0:            [8 elements]              → merge work: 8
@@ -46,10 +46,10 @@ level 2:     [2]   [2]     [2]   [2]          → merge work: 2×4 = 8
 level 3:   [1][1] [1][1] [1][1] [1][1]        → base cases</code></pre>
   <p>Two observations, and the bound falls out:</p>
   <ul>
-    <li><strong>Each level does O(n) total merge work</strong> — the pieces shrink but there are more of them; every element is merged once per level.</li>
-    <li><strong>There are log₂n levels</strong> — halving until size 1 (Lesson 01's log intuition).</li>
+    <li><strong>Each level does O(n) total merge work</strong>: the pieces shrink but there are more of them; every element is merged once per level.</li>
+    <li><strong>There are log₂n levels</strong>: halving until size 1 (Lesson 01's log intuition).</li>
   </ul>
-  <p>O(n) per level × O(log n) levels = <strong>O(n log n)</strong>. This "work per level × number of levels" technique prices any divide &amp; conquer — no formal recurrence-solving needed for interviews, though naming it (<em>T(n) = 2T(n/2) + O(n)</em>) earns points. Contrast: quicksort's partition can split badly (1 vs n−1), giving n levels → the O(n²) worst case from Lesson 16. Balance is where the log comes from.</p>
+  <p>O(n) per level × O(log n) levels = <strong>O(n log n)</strong>. This "work per level × number of levels" technique prices any divide &amp; conquer: no formal recurrence-solving needed for interviews, though naming it (<em>T(n) = 2T(n/2) + O(n)</em>) earns points. Contrast: quicksort's partition can split badly (1 vs n−1), giving n levels → the O(n²) worst case from Lesson 16. Balance is where the log comes from.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-mstree"></div>
@@ -68,17 +68,17 @@ level 3:   [1][1] [1][1] [1][1] [1][1]        → base cases</code></pre>
     const fr = [
       { note: "Node labels are slice SIZES: merge_sort on 8 elements splits into two 4s, four 2s, eight 1s. Now account for the merge work level by level." },
       { hl: hl(leaves, "good"),
-        note: "Bottom level: eight 1-element slices — base cases, already sorted. Free. Merging starts on the way back up." },
+        note: "Bottom level: eight 1-element slices: base cases, already sorted. Free. Merging starts on the way back up." },
       { hl: hl(["b0","b1","b2","b3"], "hl"), badge: { b0: "2", b1: "2", b2: "2", b3: "2" },
         note: "Four merges of size 2. Level work: 2+2+2+2 = <strong>8 = n</strong>." },
       { hl: hl(["a0","a1"], "hl"), badge: { a0: "4", a1: "4" },
-        note: "Two merges of size 4. Level work: 4+4 = <strong>8 = n</strong>. Bigger pieces, fewer of them — every level balances to n." },
+        note: "Two merges of size 4. Level work: 4+4 = <strong>8 = n</strong>. Bigger pieces, fewer of them: every level balances to n." },
       { hl: hl(["r"], "hl"), badge: { r: "8" },
         note: "One merge of size 8. Level work: <strong>8 = n</strong> again." },
       { hl: hl(["r","a0","a1","b0","b1","b2","b3"], "good"),
         note: "n work per level &#215; log&#8322;8 = 3 merge levels = <strong>O(n log n)</strong>. A quicksort with terrible pivots stretches this tree into a CHAIN: n levels &#215; n work = O(n&#178;). Balance is where the log lives." }
     ];
-    Viz.player("viz-mstree", { caption: "merge sort's recursion tree — n work per level, log n levels", view: view, frames: fr });
+    Viz.player("viz-mstree", { caption: "merge sort's recursion tree: n work per level, log n levels", view: view, frames: fr });
   })();
   </script>
 
@@ -87,12 +87,12 @@ level 3:   [1][1] [1][1] [1][1] [1][1]        → base cases</code></pre>
     <tr><th>Tell</th><th>Example</th></tr>
     <tr><td>Combining two solved halves is easy</td><td>merge sort; count inversions</td></tr>
     <tr><td>Halves are independent (no cross-talk needed)</td><td>maximum subarray (D&amp;C version)</td></tr>
-    <tr><td>The structure is already halved for you</td><td>trees — every node splits into subtrees (next lesson!)</td></tr>
+    <tr><td>The structure is already halved for you</td><td>trees: every node splits into subtrees (next lesson!)</td></tr>
   </table>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>"Split, solve independently, merge" is the shape of parallel ML: data-parallel training splits the batch across GPUs and merges gradients (all-reduce is literally a merge tree with log-depth levels); map-reduce is D&amp;C as infrastructure. The recursion-tree picture — total work per level × levels — is exactly how distributed-systems people budget communication costs.</p>
+    <p>"Split, solve independently, merge" is the shape of parallel ML: data-parallel training splits the batch across GPUs and merges gradients (all-reduce is literally a merge tree with log-depth levels); map-reduce is D&amp;C as infrastructure. The recursion-tree picture, total work per level × levels, is exactly how distributed-systems people budget communication costs.</p>
   </div>
 
   <h2>Practice</h2>
@@ -101,7 +101,7 @@ level 3:   [1][1] [1][1] [1][1] [1][1]        → base cases</code></pre>
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode DSA for Beginners → <a href="https://neetcode.io/courses/dsa-for-beginners/0">Merge Sort chapter</a>; for the full theory, the "Analysis" chapter of <a href="https://runestone.academy/ns/books/published/pythonds3/index.html">Miller &amp; Ranum</a>.</li>
-    <li>Drill: implement merge_sort from memory tomorrow (it's the single best recursion workout). Problem: "Sort List" (merge sort on a linked list — Lessons 13 + 18 combined).</li>
+    <li>Drill: implement merge_sort from memory tomorrow (it's the single best recursion workout). Problem: "Sort List" (merge sort on a linked list: Lessons 13 + 18 combined).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -139,7 +139,7 @@ renderQuiz("quiz", [
       "branching gives ~63 calls; the three checks (base, trust, combine) replace tracing",
       "Python hides recursive frames from the debugger; print statements replace tracing",
       "the slices change addresses per call; memoization replaces tracing",
-      "you can — it just takes patience"
+      "you can; it just takes patience"
     ],
     answer: 0,
     explain: "2 calls per call → 2^depth growth. Verification must be local: correct base + valid combine-assuming-halves-work = correct everywhere. That's Lesson 17's induction earning its keep."
@@ -148,10 +148,10 @@ renderQuiz("quiz", [
     code: "# inside merge(), after the while loop:\nresult.extend(left[i:])\nresult.extend(right[j:])",
     prompt: "Why are these lines needed?",
     options: [
-      "the while stops when ONE side empties — the other side's sorted remainder must be appended",
+      "the while stops when ONE side empties: the other side's sorted remainder must be appended",
       "they handle duplicate elements the while loop skips",
       "they re-sort any elements the merge misordered",
-      "defensive programming — they never actually execute"
+      "defensive programming; they never actually execute"
     ],
     answer: 0,
     explain: "The two-pointer walk exhausts one list first; the survivor's tail is already sorted and all ≥ everything placed. One extend is always empty, the other rarely is."
@@ -165,18 +165,18 @@ renderQuiz("quiz", [
       "the pivot must be searched for in O(n²)"
     ],
     answer: 0,
-    explain: "The log in n log n comes from BALANCED halving. Skewed partitions degrade the tree to a chain — n levels × O(n) work. (Random pivots make this astronomically unlikely.)"
+    explain: "The log in n log n comes from BALANCED halving. Skewed partitions degrade the tree to a chain: n levels × O(n) work. (Random pivots make this astronomically unlikely.)"
   },
   {
-    prompt: "Review from 17: in mystery(n) — print, recurse, print — the second print of each frame runs…",
+    prompt: "Review from 17: in mystery(n), print, recurse, print, the second print of each frame runs…",
     options: [
       "after ALL deeper frames finish, as the stack unwinds",
       "immediately after the first print",
-      "never — unreachable after a recursive call",
+      "never: unreachable after a recursive call",
       "in unpredictable order"
     ],
     answer: 0,
-    explain: "Post-call work waits for the entire subtree below it. Downward order 3,2,1; upward order 1,2,3. Hold onto this — it becomes pre-order vs post-order traversal in the next lesson."
+    explain: "Post-call work waits for the entire subtree below it. Downward order 3,2,1; upward order 1,2,3. Hold onto this; it becomes pre-order vs post-order traversal in the next lesson."
   }
 ]);
 </script>

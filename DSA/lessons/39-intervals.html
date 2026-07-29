@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 39 — Intervals</title>
+<title>Lesson 39 - Intervals</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 39 · Phase 4 · ~25 minutes</span>
   <h1>Intervals: Sort, Then Sweep</h1>
-  <p class="lede">Today's skill: the interval playbook — sort by start (or end), sweep once, and reason about exactly one thing: overlap.</p>
+  <p class="lede">Today's skill: the interval playbook: sort by start (or end), sweep once, and reason about exactly one thing: overlap.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Intervals are a small, closed world: five or so canonical problems cover nearly every interview appearance, all solved by one sorted sweep. Calendar systems, resource booking, and rate limiting are intervals in production — this pattern earns its keep beyond interviews faster than most.</p>
+    <p>Intervals are a small, closed world: five or so canonical problems cover nearly every interview appearance, all solved by one sorted sweep. Calendar systems, resource booking, and rate limiting are intervals in production; this pattern earns its keep beyond interviews faster than most.</p>
   </div>
 
   <h2>The one geometric fact</h2>
@@ -23,10 +23,10 @@
       ├────a────┤
            ├──────b───┤     equivalently, NOT (a ends before b starts
                                               OR b ends before a starts)</code></pre>
-  <p>Write this check without thinking. Off-by-one alert: decide early whether touching intervals ([1,5], [5,8]) count as overlapping — problems differ, and the ≤ vs &lt; follows from that decision.</p>
+  <p>Write this check without thinking. Off-by-one alert: decide early whether touching intervals ([1,5], [5,8]) count as overlapping: problems differ, and the ≤ vs &lt; follows from that decision.</p>
 
   <h2>Canonical problem 1: Merge Intervals</h2>
-  <p><em>Coalesce all overlapping intervals.</em> Sorting by start (Lesson 16's "buy structure") makes overlap purely a <em>neighbor</em> affair — each interval can only merge with the one growing block before it:</p>
+  <p><em>Coalesce all overlapping intervals.</em> Sorting by start (Lesson 16's "buy structure") makes overlap purely a <em>neighbor</em> affair: each interval can only merge with the one growing block before it:</p>
   <pre><code>def merge(intervals):
     intervals.sort(key=lambda iv: iv[0])          # by start
     result = [intervals[0]]
@@ -37,7 +37,7 @@
         else:
             result.append([start, end])           # gap: start a new block
     return result</code></pre>
-  <p>O(n log n) for the sort, O(n) sweep. The <code>max</code> guards against contained intervals ([1,10] then [2,3] — the block's end must not shrink). Without the sort, every pair must be compared: O(n²) and fiddly; with it, one look-back suffices. That's the entire playbook: <strong>sort so that only adjacent things interact, then sweep with O(1) state.</strong></p>
+  <p>O(n log n) for the sort, O(n) sweep. The <code>max</code> guards against contained intervals ([1,10] then [2,3]: the block's end must not shrink). Without the sort, every pair must be compared: O(n²) and fiddly; with it, one look-back suffices. That's the entire playbook: <strong>sort so that only adjacent things interact, then sweep with O(1) state.</strong></p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-mergeiv"></div>
@@ -60,17 +60,17 @@
       if (!last || x[0] > last[1]) {
         merged.push([x[0], x[1]]);
         fr.push({ min: 0, max: 15, rows: 6, bars: bars(i),
-          note: `[${x[0]},${x[1]}]: ${last ? `starts after the block ends (${x[0]} &gt; ${last[1]}) — GAP.` : "the first interval."} Start a new block.` });
+          note: `[${x[0]},${x[1]}]: ${last ? `starts after the block ends (${x[0]} &gt; ${last[1]}): GAP.` : "the first interval."} Start a new block.` });
       } else {
         const old = last[1];
         last[1] = Math.max(last[1], x[1]);
         fr.push({ min: 0, max: 15, rows: 6, bars: bars(i),
-          note: `[${x[0]},${x[1]}]: starts at ${x[0]} &#8804; block end ${old} — OVERLAP. Extend the block to max(${old}, ${x[1]}) = ${last[1]}.${x[1] < old ? " (Contained interval — the max just saved the block from SHRINKING.)" : ""}` });
+          note: `[${x[0]},${x[1]}]: starts at ${x[0]} &#8804; block end ${old}: OVERLAP. Extend the block to max(${old}, ${x[1]}) = ${last[1]}.${x[1] < old ? " (Contained interval: the max just saved the block from SHRINKING.)" : ""}` });
       }
     });
     fr.push({ min: 0, max: 15, rows: 6, bars: bars(iv.length),
-      note: "Merged: [1,5] [7,12] [13,14]. Sorting made overlap a strictly NEIGHBOR affair — one look-back per interval. O(n log n) sort + O(n) sweep." });
-    Viz.player("viz-mergeiv", { caption: "Merge Intervals on a timeline — extend the block, or start a new one", view: Viz.spans, frames: fr });
+      note: "Merged: [1,5] [7,12] [13,14]. Sorting made overlap a strictly NEIGHBOR affair: one look-back per interval. O(n log n) sort + O(n) sweep." });
+    Viz.player("viz-mergeiv", { caption: "Merge Intervals on a timeline: extend the block, or start a new one", view: Viz.spans, frames: fr });
   })();
   </script>
 
@@ -90,7 +90,7 @@
             e += 1
         best = max(best, rooms)
     return best</code></pre>
-  <p>Two pointers (Lesson 06) over two sorted streams — a k=2 merge (Lesson 24)! The alternative implementation keeps a min-heap of end times (push each meeting, pop all that ended); same O(n log n), and naming both is a flex. This <em>sweep-line</em> idea — walk time, +1 on start, −1 on end, track the running level — generalizes to skyline problems, CPU load, concurrent-users questions.</p>
+  <p>Two pointers (Lesson 06) over two sorted streams: a k=2 merge (Lesson 24)! The alternative implementation keeps a min-heap of end times (push each meeting, pop all that ended); same O(n log n), and naming both is a flex. This <em>sweep-line</em> idea, walk time, +1 on start, −1 on end, track the running level, generalizes to skyline problems, CPU load, concurrent-users questions.</p>
 
   <h2>The playbook, tabulated</h2>
   <table>
@@ -101,7 +101,7 @@
     <tr><td>Min intervals to remove</td><td>end</td><td>n − max non-overlapping</td></tr>
     <tr><td>Meeting rooms / max concurrency</td><td>starts &amp; ends separately</td><td>running +1/−1 level</td></tr>
   </table>
-  <p>Notice the split: <em>merging</em> questions sort by start; <em>selection</em> questions sort by end (Lesson 38's exchange argument). If you're unsure which, ask what the sweep must guarantee about the past — merging needs "blocks are complete," selection needs "maximum future room."</p>
+  <p>Notice the split: <em>merging</em> questions sort by start; <em>selection</em> questions sort by end (Lesson 38's exchange argument). If you're unsure which, ask what the sweep must guarantee about the past: merging needs "blocks are complete," selection needs "maximum future room."</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
@@ -111,11 +111,11 @@
   <h2>Practice</h2>
   <div id="quiz"></div>
 
-  <h2>After this lesson — Phase 4 milestone</h2>
+  <h2>After this lesson: Phase 4 milestone</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">Intervals section</a>.</li>
     <li>Problems: "Merge Intervals", "Insert Interval", "Non-overlapping Intervals", "Meeting Rooms II" (premium; free twin: "Minimum Number of Arrows to Burst Balloons").</li>
-    <li><strong>Milestone check</strong> (after 40): derive a DP recurrence for an unseen medium — try "Longest Increasing Subsequence" cold, four questions and all. Report to Claude Code.</li>
+    <li><strong>Milestone check</strong> (after 40): derive a DP recurrence for an unseen medium: try "Longest Increasing Subsequence" cold, four questions and all. Report to Claude Code.</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -139,28 +139,28 @@ renderQuiz("quiz", [
   {
     prompt: "Sorting by start makes merging a neighbors-only affair because…",
     options: [
-      "any interval overlapping the current one must start before it ends — and sorted order surfaces those adjacently, absorbed into the growing block",
+      "any interval overlapping the current one must start before it ends, and sorted order surfaces those adjacently, absorbed into the growing block",
       "sorted intervals cannot contain one another",
       "the longest interval always sorts first",
       "sorting removes duplicate intervals"
     ],
     answer: 0,
-    explain: "After sorting, if the next interval doesn't reach the current block, nothing later can either (they start even further right). One look-back suffices — O(n²) pair-checking collapses to O(n)."
+    explain: "After sorting, if the next interval doesn't reach the current block, nothing later can either (they start even further right). One look-back suffices: O(n²) pair-checking collapses to O(n)."
   },
   {
     code: "if start <= last[1]:\n    last[1] = end        # ← missing max()",
     prompt: "Which input exposes this bug?",
     options: [
-      "[[1,10], [2,3]] — the block's end shrinks from 10 to 3",
-      "[[1,2], [3,4]] — disjoint intervals get merged",
-      "[[1,5], [5,8]] — touching intervals crash",
-      "[[2,3], [1,10]] — unsorted input"
+      "[[1,10], [2,3]]: the block's end shrinks from 10 to 3",
+      "[[1,2], [3,4]]: disjoint intervals get merged",
+      "[[1,5], [5,8]]: touching intervals crash",
+      "[[2,3], [1,10]]: unsorted input"
     ],
     answer: 0,
     explain: "[2,3] is CONTAINED in [1,10]; overwriting the end truncates the block, corrupting every later merge decision. max(last[1], end) handles containment. Contained intervals are THE interval edge case."
   },
   {
-    prompt: "Meeting Rooms II's insight — min rooms = max simultaneous meetings — holds because…",
+    prompt: "Meeting Rooms II's insight, min rooms = max simultaneous meetings, holds because…",
     options: [
       "rooms are interchangeable: peak concurrency is both necessary (those meetings truly collide) and sufficient (reuse freed rooms greedily)",
       "meetings sorted by end time never overlap",
@@ -168,13 +168,13 @@ renderQuiz("quiz", [
       "the sum of durations divided by the day length gives the answer"
     ],
     answer: 0,
-    explain: "Necessity: at the peak moment, that many meetings physically coexist. Sufficiency: assign any freed room to the next meeting. Lower bound meets construction — the cleanest kind of proof."
+    explain: "Necessity: at the peak moment, that many meetings physically coexist. Sufficiency: assign any freed room to the next meeting. Lower bound meets construction: the cleanest kind of proof."
   },
   {
     code: "\"Remove the fewest intervals so the rest\ndon't overlap.\"",
     prompt: "The reduction is…",
     options: [
-      "n minus the maximum non-overlapping set — which is the sort-by-END greedy from Lesson 38",
+      "n minus the maximum non-overlapping set, which is the sort-by-END greedy from Lesson 38",
       "merge all intervals and count the blocks",
       "sort by length and remove the longest first",
       "a 2-D DP over interval pairs"
@@ -191,7 +191,7 @@ renderQuiz("quiz", [
       "compare its runtime against the DP version"
     ],
     answer: 0,
-    explain: "Attack, then justify, then fall back. Sample-passing proves nothing — the [1,15,25] greedy passes plenty of amounts before failing at 30."
+    explain: "Attack, then justify, then fall back. Sample-passing proves nothing: the [1,15,25] greedy passes plenty of amounts before failing at 30."
   }
 ]);
 </script>

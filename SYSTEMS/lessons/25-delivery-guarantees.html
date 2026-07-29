@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 25 — Delivery Guarantees</title>
+<title>Lesson 25 - Delivery Guarantees</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -16,16 +16,16 @@
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Does your queue deliver exactly once?" is a trap interviewers set deliberately — the confident wrong answer ("yes, we use Kafka") fails candidates who'd otherwise pass. The correct three-sentence answer is today's entire lesson, and it welds together everything from 22–24.</p>
+    <p>"Does your queue deliver exactly once?" is a trap interviewers set deliberately: the confident wrong answer ("yes, we use Kafka") fails candidates who'd otherwise pass. The correct three-sentence answer is today's entire lesson, and it welds together everything from 22–24.</p>
   </div>
 
   <h2>The three promises</h2>
-  <p>Any channel moving messages between machines makes exactly one of these promises — forced by the (a)/(b)/(c) ambiguity of lesson 22 (no response ≠ not delivered):</p>
+  <p>Any channel moving messages between machines makes exactly one of these promises: forced by the (a)/(b)/(c) ambiguity of lesson 22 (no response ≠ not delivered):</p>
   <table>
     <tr><th>Guarantee</th><th>Mechanism</th><th>Failure shape</th><th>Acceptable for</th></tr>
-    <tr><td><strong>At-most-once</strong></td><td>fire and forget — no ack, no retry</td><td>messages silently lost</td><td>metrics ticks, presence pings — losses vanish in aggregate</td></tr>
-    <tr><td><strong>At-least-once</strong></td><td>ack + retry until confirmed (22's trio; 23's ack-after-work)</td><td>messages duplicated</td><td>almost everything — <em>if</em> consumers handle duplicates</td></tr>
-    <tr><td>"Exactly-once"</td><td colspan="3">as a <em>delivery</em> promise over a network: impossible. The sender of an unacked message must choose — resend (dupe risk) or not (loss risk). There is no third option <a href="https://dataintensive.net/">[DDIA ch. 9]</a></td></tr>
+    <tr><td><strong>At-most-once</strong></td><td>fire and forget: no ack, no retry</td><td>messages silently lost</td><td>metrics ticks, presence pings: losses vanish in aggregate</td></tr>
+    <tr><td><strong>At-least-once</strong></td><td>ack + retry until confirmed (22's trio; 23's ack-after-work)</td><td>messages duplicated</td><td>almost everything: <em>if</em> consumers handle duplicates</td></tr>
+    <tr><td>"Exactly-once"</td><td colspan="3">as a <em>delivery</em> promise over a network: impossible. The sender of an unacked message must choose: resend (dupe risk) or not (loss risk). There is no third option <a href="https://dataintensive.net/">[DDIA ch. 9]</a></td></tr>
   </table>
   <div id="flow"></div>
 
@@ -33,21 +33,21 @@
   <p>What systems actually build is <strong>at-least-once delivery + idempotent processing = effectively-once <em>effects</em></strong>. The duplicate arrives; its <em>impact</em> doesn't. The standard dedupe toolkit:</p>
   <ul>
     <li><strong>Idempotency keys / event ids</strong> (22): processed-id set; repeats are recognized and replayed, not re-executed.</li>
-    <li><strong>Natural idempotency:</strong> make the operation an upsert — <code>SET status='shipped'</code> twice is harmless; <code>counter += 1</code> twice is not. Prefer absolute writes over relative ones where possible.</li>
-    <li><strong>Transactional dedupe:</strong> record the event-id <em>in the same database transaction</em> (14) as the effect — so "did the work" and "remembered doing it" can never disagree. This little move previews lesson 27's outbox pattern.</li>
+    <li><strong>Natural idempotency:</strong> make the operation an upsert: <code>SET status='shipped'</code> twice is harmless; <code>counter += 1</code> twice is not. Prefer absolute writes over relative ones where possible.</li>
+    <li><strong>Transactional dedupe:</strong> record the event-id <em>in the same database transaction</em> (14) as the effect, so "did the work" and "remembered doing it" can never disagree. This little move previews lesson 27's outbox pattern.</li>
   </ul>
-  <p>The interview-ready summary, three sentences: <em>"Exactly-once delivery is impossible over an unreliable network — an unacknowledged send forces a choice between possible loss and possible duplication. So we choose at-least-once and make processing idempotent, deduping by message id. Kafka's 'exactly-once semantics' is this same recipe packaged — idempotent producers plus transactional consumers — not a physics exemption."</em> <a href="https://kafka.apache.org/documentation/#semantics">[Kafka: message delivery semantics]</a></p>
+  <p>The interview-ready summary, three sentences: <em>"Exactly-once delivery is impossible over an unreliable network: an unacknowledged send forces a choice between possible loss and possible duplication. So we choose at-least-once and make processing idempotent, deduping by message id. Kafka's 'exactly-once semantics' is this same recipe packaged, idempotent producers plus transactional consumers, not a physics exemption."</em> <a href="https://kafka.apache.org/documentation/#semantics">[Kafka: message delivery semantics]</a></p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Usage metering at an LLM API is a delivery-guarantee decision with revenue attached: token-count events flow from inference servers to billing. At-most-once undercharges (lost events = free tokens); naive at-least-once <em>overcharges</em> (duplicate events = double-billed customers — trust-destroying). Real systems: at-least-once + event-id dedupe in the billing store. You now know why that design is forced, not chosen.</p>
+    <p>Usage metering at an LLM API is a delivery-guarantee decision with revenue attached: token-count events flow from inference servers to billing. At-most-once undercharges (lost events = free tokens); naive at-least-once <em>overcharges</em> (duplicate events = double-billed customers: trust-destroying). Real systems: at-least-once + event-id dedupe in the billing store. You now know why that design is forced, not chosen.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://kafka.apache.org/documentation/#semantics">Kafka docs — Message delivery semantics</a> (10 min): the most-cited real-world statement of these tradeoffs, including exactly what its "exactly-once" does and doesn't claim.</p>
+  <p>Primary source: <a href="https://kafka.apache.org/documentation/#semantics">Kafka docs - Message delivery semantics</a> (10 min): the most-cited real-world statement of these tradeoffs, including exactly what its "exactly-once" does and doesn't claim.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -78,13 +78,13 @@ renderFlow("flow", {
     { from: "producer", to: "consumer", packet: "event #42",
       caption: "Event #42 is delivered. The consumer processes it… and its ack back to the producer is lost. The 22 ambiguity, now on the messaging layer." },
     { at: "producer",
-      caption: "The producer must decide about the silence. Never resend → at-most-once (risk: #42 lost forever). Resend → at-least-once (risk: #42 arrives twice). 'Exactly once' would require knowing what happened — which is precisely what it can't." },
+      caption: "The producer must decide about the silence. Never resend → at-most-once (risk: #42 lost forever). Resend → at-least-once (risk: #42 arrives twice). 'Exactly once' would require knowing what happened, which is precisely what it can't." },
     { from: "producer", to: "consumer", packet: "event #42 (again)",
-      caption: "It chooses at-least-once and resends — the right default. Now the duplicate is the consumer's problem. Watch the dedupe:" },
+      caption: "It chooses at-least-once and resends: the right default. Now the duplicate is the consumer's problem. Watch the dedupe:" },
     { from: "consumer", to: "store", packet: "seen #42? → YES",
-      caption: "Before acting, the consumer checks its processed-ids. #42 is there — this is a replay, not news. It acks WITHOUT re-executing. The charge doesn't double; the counter doesn't re-increment." },
+      caption: "Before acting, the consumer checks its processed-ids. #42 is there; this is a replay, not news. It acks WITHOUT re-executing. The charge doesn't double; the counter doesn't re-increment." },
     { at: "store",
-      caption: "The subtle key: 'record #42 as done' and 'apply #42's effect' were written in ONE transaction (14). Crash between them is impossible — so the dedupe record can never lie about the effect." },
+      caption: "The subtle key: 'record #42 as done' and 'apply #42's effect' were written in ONE transaction (14). Crash between them is impossible, so the dedupe record can never lie about the effect." },
     { at: ["producer", "consumer", "store"],
       caption: "The complete recipe: at-least-once delivery + idempotent, transactionally-deduped processing = effectively-once EFFECTS. Delivery count stays fuzzy; impact count is exact. That's the whole trick behind every 'exactly-once' banner." },
   ],
@@ -99,7 +99,7 @@ renderQuiz("quiz", [
       "queues cannot store acknowledgment state",
     ],
     answer: 0,
-    explain: "The unacked-send dilemma: the sender can't distinguish 'lost' from 'delivered, ack lost'. Resend → maybe dupe. Don't → maybe loss. No protocol escapes it — only processing-side dedupe neutralizes it." },
+    explain: "The unacked-send dilemma: the sender can't distinguish 'lost' from 'delivered, ack lost'. Resend → maybe dupe. Don't → maybe loss. No protocol escapes it: only processing-side dedupe neutralizes it." },
   { prompt: "Which pairing is correctly matched?",
     options: [
       "metrics ping: at-most-once; payment: at-least-once deduped",
@@ -108,7 +108,7 @@ renderQuiz("quiz", [
       "both exactly-once, correctness demands it",
     ],
     answer: 0,
-    explain: "A lost metrics tick disappears into aggregates — retrying isn't worth machinery. A lost (or doubled) payment is unacceptable — at-least-once + idempotent processing." },
+    explain: "A lost metrics tick disappears into aggregates: retrying isn't worth machinery. A lost (or doubled) payment is unacceptable: at-least-once + idempotent processing." },
   { prompt: "The consumer runs 'counter += 1' per event, at-least-once delivery. The bug:",
     options: [
       "duplicates inflate the counter permanently",
@@ -117,8 +117,8 @@ renderQuiz("quiz", [
       "acks reset the count mid-stream",
     ],
     answer: 0,
-    explain: "Relative writes double-apply on redelivery. Fixes: dedupe by event-id before applying, or restructure to an absolute write. 'Is my handler safe to run twice?' — ask it always." },
-  { prompt: "Spaced review — Lesson 23: in queue terms, at-least-once delivery is implemented by…",
+    explain: "Relative writes double-apply on redelivery. Fixes: dedupe by event-id before applying, or restructure to an absolute write. 'Is my handler safe to run twice?': ask it always." },
+  { prompt: "Spaced review: Lesson 23: in queue terms, at-least-once delivery is implemented by…",
     options: [
       "ack-after-work plus visibility timeouts",
       "ack-before-work plus longer timeouts",
@@ -127,7 +127,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Take-invisibly → work → ack → delete. A crash before ack resurfaces the job. That mechanism IS the at-least-once promise (and the source of its duplicates)." },
-  { prompt: "Spaced review — Lesson 14: recording the event-id in the same transaction as its effect guarantees…",
+  { prompt: "Spaced review: Lesson 14: recording the event-id in the same transaction as its effect guarantees…",
     options: [
       "dedupe record and effect never disagree",
       "the event processes faster than average",
@@ -135,7 +135,7 @@ renderQuiz("quiz", [
       "the producer learns the outcome instantly",
     ],
     answer: 0,
-    explain: "Atomicity: both happen or neither. Separate writes allow 'effect applied, id unrecorded' (crash between) — and the redelivered event would re-apply. The transaction closes that door." },
+    explain: "Atomicity: both happen or neither. Separate writes allow 'effect applied, id unrecorded' (crash between), and the redelivered event would re-apply. The transaction closes that door." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

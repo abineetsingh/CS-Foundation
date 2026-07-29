@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 16 — Partitioning &amp; Sharding</title>
+<title>Lesson 16 - Partitioning &amp; Sharding</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,38 +12,38 @@
 <main>
   <span class="kicker">Lesson 16 · ~30 minutes · Systems Design · Phase 2</span>
   <h1>Partitioning &amp; Sharding</h1>
-  <p class="lede">One skill, learned today: split a too-big dataset across machines — choosing the key, the scheme, and surviving the day you add a shard.</p>
+  <p class="lede">One skill, learned today: split a too-big dataset across machines: choosing the key, the scheme, and surviving the day you add a shard.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Replication copies the whole dataset; it can't help when the dataset itself outgrows one machine — 100 TB doesn't fit anywhere. Sharding is the interview's favorite deep-dive ("how would you shard this?"), and consistent hashing is arguably the single most-asked concept in the genre.</p>
+    <p>Replication copies the whole dataset; it can't help when the dataset itself outgrows one machine: 100 TB doesn't fit anywhere. Sharding is the interview's favorite deep-dive ("how would you shard this?"), and consistent hashing is arguably the single most-asked concept in the genre.</p>
   </div>
 
   <h2>The idea, and the all-important key</h2>
-  <p><a href="../reference/glossary.html#sharding">Sharding</a> (= partitioning) splits rows across N databases, each holding a slice. Everything downstream follows from one decision: the <strong>shard key</strong> — which column decides where a row lives. The golden rule: <em>pick the key so your hottest query touches ONE shard.</em> For Twitter-lite, shard tweets by <code>user_id</code>: "all of Grace's tweets" lives together on one machine; timeline assembly reads a handful of shards instead of all of them. Queries that can't use the key must ask <em>every</em> shard (scatter-gather) — slow, and the thing you design to avoid <a href="https://dataintensive.net/">[DDIA ch. 7]</a>.</p>
+  <p><a href="../reference/glossary.html#sharding">Sharding</a> (= partitioning) splits rows across N databases, each holding a slice. Everything downstream follows from one decision: the <strong>shard key</strong>, which column decides where a row lives. The golden rule: <em>pick the key so your hottest query touches ONE shard.</em> For Twitter-lite, shard tweets by <code>user_id</code>: "all of Grace's tweets" lives together on one machine; timeline assembly reads a handful of shards instead of all of them. Queries that can't use the key must ask <em>every</em> shard (scatter-gather): slow, and the thing you design to avoid <a href="https://dataintensive.net/">[DDIA ch. 7]</a>.</p>
   <table>
     <tr><th>Scheme</th><th>How</th><th>Wins</th><th>Loses</th></tr>
-    <tr><td><strong>Range</strong></td><td>shard 1: A–F, shard 2: G–M…</td><td>range scans stay local ("March's data")</td><td>hot ranges — everyone writes "today" to the same shard</td></tr>
+    <tr><td><strong>Range</strong></td><td>shard 1: A–F, shard 2: G–M…</td><td>range scans stay local ("March's data")</td><td>hot ranges: everyone writes "today" to the same shard</td></tr>
     <tr><td><strong>Hash</strong></td><td><code>hash(key) % N</code> → shard</td><td>uniform spread, no hot ranges</td><td>range queries shatter; and <code>% N</code> hides a bomb ↓</td></tr>
   </table>
 
   <h2>Two famous failure modes</h2>
   <p><strong>1. The celebrity (hot key):</strong> hashing spreads <em>keys</em> evenly, not <em>load</em>. All of Beyoncé's data is still one key on one shard, which melts while its neighbors idle. Mitigations to name: cache the hot entity hard (09), or split the key itself (<code>beyonce#1…#16</code>) and fan back in at read time.</p>
-  <p><strong>2. Resharding with <code>% N</code>:</strong> grow 4 shards to 5 and <code>hash % N</code> changes for <em>80%</em> of all keys — a planet-sized data migration for one added machine. The fix is the interview classic:</p>
+  <p><strong>2. Resharding with <code>% N</code>:</strong> grow 4 shards to 5 and <code>hash % N</code> changes for <em>80%</em> of all keys: a planet-sized data migration for one added machine. The fix is the interview classic:</p>
   <div id="flow"></div>
-  <p><a href="../reference/glossary.html#consistent-hashing">Consistent hashing</a>: place shards <em>and</em> keys on a ring (hash both to positions 0–360°); each key belongs to the next shard clockwise. Adding a shard steals only the arc behind it — <strong>~1/N of keys move instead of ~all</strong>. Virtual nodes (each server appears at many ring positions) smooth the arcs. This is how Dynamo-style stores and distributed caches grow without stopping the world <a href="https://www.hellointerview.com/learn/system-design/deep-dives/consistent-hashing">[Hello Interview: consistent hashing]</a>.</p>
-  <p>Last piece: <em>someone must know the map.</em> A routing tier (or smart client library) holds "key → shard," and each shard is itself a replicated leader–follower set (15). Sharding × replication compose — that grid is what "the database" means at scale.</p>
+  <p><a href="../reference/glossary.html#consistent-hashing">Consistent hashing</a>: place shards <em>and</em> keys on a ring (hash both to positions 0–360°); each key belongs to the next shard clockwise. Adding a shard steals only the arc behind it: <strong>~1/N of keys move instead of ~all</strong>. Virtual nodes (each server appears at many ring positions) smooth the arcs. This is how Dynamo-style stores and distributed caches grow without stopping the world <a href="https://www.hellointerview.com/learn/system-design/deep-dives/consistent-hashing">[Hello Interview: consistent hashing]</a>.</p>
+  <p>Last piece: <em>someone must know the map.</em> A routing tier (or smart client library) holds "key → shard," and each shard is itself a replicated leader–follower set (15). Sharding × replication compose; that grid is what "the database" means at scale.</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Serving a model too big for one GPU is sharding with physics: tensor parallelism splits layers across GPUs the way hash sharding splits rows. And KV-cache-aware LLM routers use consistent hashing on conversation IDs so a session reliably lands on the replica already holding its cache — the ring, re-invented for GPUs.</p>
+    <p>Serving a model too big for one GPU is sharding with physics: tensor parallelism splits layers across GPUs the way hash sharding splits rows. And KV-cache-aware LLM routers use consistent hashing on conversation IDs so a session reliably lands on the replica already holding its cache: the ring, re-invented for GPUs.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/deep-dives/consistent-hashing">Hello Interview — Consistent Hashing deep-dive</a> (15 min, interview-calibrated). Then DDIA 2nd ed. ch. 7 for range vs hash and secondary-index sharding.</p>
+  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/deep-dives/consistent-hashing">Hello Interview - Consistent Hashing deep-dive</a> (15 min, interview-calibrated). Then DDIA 2nd ed. ch. 7 for range vs hash and secondary-index sharding.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -75,11 +75,11 @@ renderFlow("flow", {
     { from: "router", to: "s2", packet: "hash(grace)=143°",
       caption: "Consistent hashing: hash the key to a position on a 0–360° ring; the key belongs to the next shard clockwise. grace → 143° → Shard B owns 90–180°." },
     { from: "router", to: "s3", packet: "hash(ada)=200°",
-      caption: "ada hashes to 200° → Shard C. Every router/client computes the same ring — no central lookup per request needed." },
+      caption: "ada hashes to 200° → Shard C. Every router/client computes the same ring: no central lookup per request needed." },
     { at: "s3",
       caption: "Shard C's arc (180–360°) is huge and it's sweating. Time to add capacity. With % N hashing this would remap ~80% of ALL keys. Watch what the ring does instead:" },
     { at: ["s3"],
-      caption: "Add Shard D at position 270°. It claims only the arc 180–270° — the slice directly behind it. Shards A and B aren't touched at all." },
+      caption: "Add Shard D at position 270°. It claims only the arc 180–270°: the slice directly behind it. Shards A and B aren't touched at all." },
     { from: "s3", to: "s1", packet: "keys 180–270° → D",
       caption: "Only Shard C's front half migrates (~1/N of all data), streamed in the background while serving traffic. ada (200°) now belongs to D; grace (143°) never moved." },
     { at: ["s1", "s2", "s3"],
@@ -105,7 +105,7 @@ renderQuiz("quiz", [
       "the router cannot sort dates",
     ],
     answer: 0,
-    explain: "Everyone writes 'now' — the current range is one white-hot shard while history idles. Classic fix: compound key like (sensor_id, timestamp) to spread writes." },
+    explain: "Everyone writes 'now': the current range is one white-hot shard while history idles. Classic fix: compound key like (sensor_id, timestamp) to spread writes." },
   { prompt: "Consistent hashing's core promise when adding one shard to N:",
     options: [
       "only about one-Nth of keys move",
@@ -114,7 +114,7 @@ renderQuiz("quiz", [
       "every shard donates half its keys",
     ],
     answer: 0,
-    explain: "The new node steals only the arc behind its ring position — ~1/N of data — versus ~all keys under hash % N. That differential is the whole point." },
+    explain: "The new node steals only the arc behind its ring position, ~1/N of data, versus ~all keys under hash % N. That differential is the whole point." },
   { prompt: "Sharding by user_id, Beyoncé's shard is melting. Which move does NOT help?",
     options: [
       "adding more shards to the ring",
@@ -124,7 +124,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Hot KEY, not full cluster: her key still maps to one shard however many exist. Relief comes from caching above, splitting the key, or replicas of that shard." },
-  { prompt: "Spaced review — Lesson 15: inside each shard box in production you'd actually find…",
+  { prompt: "Spaced review: Lesson 15: inside each shard box in production you'd actually find…",
     options: [
       "a leader with its followers",
       "a single well-provisioned machine",

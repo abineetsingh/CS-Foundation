@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 35 — DP II: Tabulation</title>
+<title>Lesson 35 - DP II: Tabulation</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 35 · Phase 4 · ~25 minutes</span>
   <h1>Dynamic Programming II: Tabulation</h1>
-  <p class="lede">Today's skill: flip top-down memoization into a bottom-up table — then shrink the table to O(1) space with rolling variables.</p>
+  <p class="lede">Today's skill: flip top-down memoization into a bottom-up table: then shrink the table to O(1) space with rolling variables.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Same four questions, opposite direction: instead of recursing down from the goal and caching, fill answers up from the base cases. Interviewers often ask for both forms, then ask you to optimize space — this lesson is that exact sequence, rehearsed.</p>
+    <p>Same four questions, opposite direction: instead of recursing down from the goal and caching, fill answers up from the base cases. Interviewers often ask for both forms, then ask you to optimize space; this lesson is that exact sequence, rehearsed.</p>
   </div>
 
   <h2>The flip</h2>
@@ -25,7 +25,7 @@ def ways(i):                             dp[0], dp[1] = 1, 1        # bases firs
     if i in memo: ...                    for i in range(2, n + 1):  # build upward
     ...recurse on i-1, i-2...                dp[i] = dp[i-1] + dp[i-2]
                                          return dp[n]</code></pre>
-  <p>Identical state, transition, and bases — only the <em>evaluation order</em> changed: recursion discovers dependencies on demand; tabulation processes states in an order where <strong>dependencies are already filled</strong> (for 1-D problems: left to right). You've seen "process in dependency order" formalized before — it's topological sort (Lesson 30); a DP's states form a DAG, and tabulation walks it topologically.</p>
+  <p>Identical state, transition, and bases: only the <em>evaluation order</em> changed: recursion discovers dependencies on demand; tabulation processes states in an order where <strong>dependencies are already filled</strong> (for 1-D problems: left to right). You've seen "process in dependency order" formalized before; it's topological sort (Lesson 30); a DP's states form a DAG, and tabulation walks it topologically.</p>
   <table>
     <tr><th></th><th>Memoization</th><th>Tabulation</th></tr>
     <tr><td>pro</td><td>write it fast; computes only needed states</td><td>no recursion limit; enables space tricks; often faster constants</td></tr>
@@ -45,7 +45,7 @@ def ways(i):                             dp[0], dp[1] = 1, 1        # bases firs
         dp[i] = max(dp[i-1],                # skip house i
                     dp[i-2] + nums[i])      # rob house i
     return dp[n-1]</code></pre>
-  <p>O(n) time, O(n) space. The <code>max</code> is the only change from stair-counting — <em>counting sums branches; optimizing maxes them</em>. One template, two families of problems.</p>
+  <p>O(n) time, O(n) space. The <code>max</code> is the only change from stair-counting: <em>counting sums branches; optimizing maxes them</em>. One template, two families of problems.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-robber"></div>
@@ -61,36 +61,36 @@ def ways(i):                             dp[0], dp[1] = 1, 1        # bases firs
       ], note: note });
     }
     dp.push(nums[0]);
-    mk({ 0: "hl" }, { 0: "good" }, "Base: dp[0] = 2 — one house, rob it.");
+    mk({ 0: "hl" }, { 0: "good" }, "Base: dp[0] = 2: one house, rob it.");
     dp.push(Math.max(nums[0], nums[1]));
-    mk({ 1: "hl" }, { 1: "good" }, "Base: dp[1] = max(2, 7) = 7 — first two houses, take the better one.");
+    mk({ 1: "hl" }, { 1: "good" }, "Base: dp[1] = max(2, 7) = 7: first two houses, take the better one.");
     for (let i = 2; i < n; i++) {
       const skip = dp[i - 1], rob = dp[i - 2] + nums[i];
       dp.push(Math.max(skip, rob));
       const hd = {}; hd[i - 1] = "hl"; hd[i - 2] = "hl"; hd[i] = "good";
       const hn = {}; hn[i] = "hl";
       mk(hn, hd,
-        `dp[${i}] = max( skip = dp[${i - 1}] = ${skip},&nbsp; rob = dp[${i - 2}] + ${nums[i]} = ${rob} ) = <strong>${dp[i]}</strong>. The transition reads only the two highlighted cells — remember that.`);
+        `dp[${i}] = max( skip = dp[${i - 1}] = ${skip},&nbsp; rob = dp[${i - 2}] + ${nums[i]} = ${rob} ) = <strong>${dp[i]}</strong>. The transition reads only the two highlighted cells: remember that.`);
     }
     const fin = {}; fin[n - 1] = "good";
     mk(null, fin,
-      `Answer: dp[4] = ${dp[n - 1]} (rob houses 2, 9, 1). And because every cell read only dp[i&#8722;1] and dp[i&#8722;2], the whole table collapses to two rolling variables — O(1) space, the squeeze.`);
-    Viz.player("viz-robber", { caption: "House Robber on [2, 7, 9, 3, 1] — the table fills in dependency order", view: Viz.array, frames: fr });
+      `Answer: dp[4] = ${dp[n - 1]} (rob houses 2, 9, 1). And because every cell read only dp[i&#8722;1] and dp[i&#8722;2], the whole table collapses to two rolling variables: O(1) space, the squeeze.`);
+    Viz.player("viz-robber", { caption: "House Robber on [2, 7, 9, 3, 1]: the table fills in dependency order", view: Viz.array, frames: fr });
   })();
   </script>
 
   <h2>The space squeeze: rolling variables</h2>
-  <p>Look at the transition: <code>dp[i]</code> reads only <code>dp[i-1]</code> and <code>dp[i-2]</code>. The rest of the table is dead weight — keep two variables:</p>
+  <p>Look at the transition: <code>dp[i]</code> reads only <code>dp[i-1]</code> and <code>dp[i-2]</code>. The rest of the table is dead weight: keep two variables:</p>
   <pre><code>def rob(nums):
     prev2, prev1 = 0, 0                 # best up to i-2, i-1
     for x in nums:
         prev2, prev1 = prev1, max(prev1, prev2 + x)
     return prev1</code></pre>
-  <p><strong>O(n) time, O(1) space</strong> — and this squeeze is mechanical: <em>whenever the transition looks back a bounded distance, the table collapses to that many variables.</em> (2-D tables similarly collapse to one or two rows — Lesson 36.) Delivering the O(n)-table version, then squeezing it live when asked, is a rehearsed interview beat: rehearse it.</p>
+  <p><strong>O(n) time, O(1) space</strong>, and this squeeze is mechanical: <em>whenever the transition looks back a bounded distance, the table collapses to that many variables.</em> (2-D tables similarly collapse to one or two rows: Lesson 36.) Delivering the O(n)-table version, then squeezing it live when asked, is a rehearsed interview beat: rehearse it.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>An RNN is a rolling-variable DP: the hidden state carries exactly what the future needs from the entire past, in bounded space — <code>prev1/prev2</code> generalized to a learned vector. And the memoization↔tabulation duality mirrors eager vs. graph execution in ML frameworks: same computation, different evaluation order, different systems trade-offs.</p>
+    <p>An RNN is a rolling-variable DP: the hidden state carries exactly what the future needs from the entire past, in bounded space: <code>prev1/prev2</code> generalized to a learned vector. And the memoization↔tabulation duality mirrors eager vs. graph execution in ML frameworks: same computation, different evaluation order, different systems trade-offs.</p>
   </div>
 
   <h2>Practice</h2>
@@ -99,7 +99,7 @@ def ways(i):                             dp[0], dp[1] = 1, 1        # bases firs
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"House Robber" video</a>.</li>
-    <li>Problems: "House Robber", "House Robber II" (circular street — a clever reduction to two runs of today's function), "Maximum Product Subarray" (harder: the state needs BOTH max and min — why?).</li>
+    <li>Problems: "House Robber", "House Robber II" (circular street, a clever reduction to two runs of today's function), "Maximum Product Subarray" (harder: the state needs BOTH max and min, why?).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -123,13 +123,13 @@ renderQuiz("quiz", [
   {
     prompt: "Tabulation fills the table left-to-right (for 1-D DP) because…",
     options: [
-      "each state's dependencies (earlier indices) must be computed before it — a topological order of the state DAG",
+      "each state's dependencies (earlier indices) must be computed before it: a topological order of the state DAG",
       "Python lists append faster than they prepend",
       "the answer always lives at index 0",
       "left-to-right is required for the space squeeze"
     ],
     answer: 0,
-    explain: "dp[i] reads dp[i-1], dp[i-2] — they must exist first. 'Fill in dependency order' is Lesson 30's topological sort applied to DP states. (Some 2-D DPs fill right-to-left or diagonally — the dependencies decide.)"
+    explain: "dp[i] reads dp[i-1], dp[i-2]; they must exist first. 'Fill in dependency order' is Lesson 30's topological sort applied to DP states. (Some 2-D DPs fill right-to-left or diagonally: the dependencies decide.)"
   },
   {
     code: "dp[i] = max(dp[i-1], dp[i-2] + nums[i])",
@@ -141,7 +141,7 @@ renderQuiz("quiz", [
       "taking one house vs. taking two houses"
     ],
     answer: 0,
-    explain: "Every DP transition is a menu of last moves: don't-rob-i keeps dp[i-1]; rob-i pays nums[i] on top of dp[i-2] (the neighbor is out). Enumerate the last decision — that's how transitions are derived."
+    explain: "Every DP transition is a menu of last moves: don't-rob-i keeps dp[i-1]; rob-i pays nums[i] on top of dp[i-2] (the neighbor is out). Enumerate the last decision; that's how transitions are derived."
   },
   {
     prompt: "The O(n)-table → O(1)-variables squeeze is possible exactly when…",
@@ -174,7 +174,7 @@ renderQuiz("quiz", [
       "n < 1000 + integer weights"
     ],
     answer: 0,
-    explain: "Overlap makes caching profitable; single-value-per-state makes it possible. (Option 2 is answer-space binary search's signature — Lesson 15. Keeping signatures distinct IS pattern recognition.)"
+    explain: "Overlap makes caching profitable; single-value-per-state makes it possible. (Option 2 is answer-space binary search's signature: Lesson 15. Keeping signatures distinct IS pattern recognition.)"
   }
 ]);
 </script>

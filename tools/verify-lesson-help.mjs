@@ -22,6 +22,10 @@ for (const course of courses) {
     lessonCount += 1;
     const relativePath = `${course}/lessons/${filename}`;
     const html = fs.readFileSync(path.join(lessonDir, filename), "utf8");
+    check(
+      !html.includes("—") && !/&(?:mdash|#8212|#x2014);/i.test(html),
+      `${relativePath} still contains an em dash`,
+    );
     const helps = [
       ...html.matchAll(
         /<div class="note lesson-ai-help" data-generated="lesson-ai-help">([\s\S]*?)<\/div>/g,

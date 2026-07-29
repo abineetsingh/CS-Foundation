@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 42 — Drill: Chat System</title>
+<title>Lesson 42 - Drill: Chat System</title>
 <link rel="stylesheet" href="../assets/course.css">
 <style>
   details { margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 8px; padding: 0.8rem 1.1rem; background: #fdfdf4; }
@@ -16,47 +16,47 @@
 <main>
   <span class="kicker">Lesson 42 · ~50 minutes · Systems Design · drill · Phase 5</span>
   <h1>Drill: Chat System</h1>
-  <p class="lede">WhatsApp-lite under the timer: realtime delivery, message ordering, offline catch-up, group fan-out — phase 3's greatest hits wearing a product.</p>
+  <p class="lede">WhatsApp-lite under the timer: realtime delivery, message ordering, offline catch-up, group fan-out: phase 3's greatest hits wearing a product.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Chat is the standard mid-loop question: it forces WebSockets (29), wide-column storage (17), delivery guarantees (25), and fan-out — with no way to fake it synchronously. 45 minutes, timer, aloud, stages in order (40).</p>
+    <p>Chat is the standard mid-loop question: it forces WebSockets (29), wide-column storage (17), delivery guarantees (25), and fan-out: with no way to fake it synchronously. 45 minutes, timer, aloud, stages in order (40).</p>
   </div>
 
   <h2>The prompt</h2>
   <p><em>Design a messaging app: 1:1 and group chats (≤200 members), delivery when online, catch-up when offline, sent/delivered/read indicators. 50 M DAU, each sending 40 messages/day. Message ≤ 1 KB.</em></p>
 
-  <h3>Stage 1+2 — Requirements &amp; envelope (10 min)</h3>
+  <h3>Stage 1+2: Requirements &amp; envelope (10 min)</h3>
   <details><summary>Compare your answer</summary>
-    <p><strong>Functional:</strong> send/receive 1:1 and group; offline catch-up; indicators. Descope aloud: media (presigned-URL pattern exists — 19), E2E encryption ("changes storage design fundamentally — assume TLS-only unless you want E2E").
-    <strong>Non-functional:</strong> delivery latency &lt;500 ms online; <strong>no message loss, ever</strong> (durability outranks latency); <strong>per-conversation ordering</strong> (global ordering unnecessary — say so, it's a real insight); availability over consistency for presence/indicators (18 classification).
-    <strong>Envelope:</strong> 50M × 40 = 2×10⁹ msgs/day ≈ <strong>20k send/s</strong> (peak ~100k) — and each message delivers to ≥1 recipient: fan-out multiplies. Storage: 2 TB/day raw ≈ 700 TB/yr ×3 — <strong>sharded from day one</strong>, no deferring this time (contrast with 41 — the envelope DECIDED, both times: that's the method working).</p>
+    <p><strong>Functional:</strong> send/receive 1:1 and group; offline catch-up; indicators. Descope aloud: media (presigned-URL pattern exists, 19), E2E encryption ("changes storage design fundamentally, assume TLS-only unless you want E2E").
+    <strong>Non-functional:</strong> delivery latency &lt;500 ms online; <strong>no message loss, ever</strong> (durability outranks latency); <strong>per-conversation ordering</strong> (global ordering unnecessary: say so, it's a real insight); availability over consistency for presence/indicators (18 classification).
+    <strong>Envelope:</strong> 50M × 40 = 2×10⁹ msgs/day ≈ <strong>20k send/s</strong> (peak ~100k), and each message delivers to ≥1 recipient: fan-out multiplies. Storage: 2 TB/day raw ≈ 700 TB/yr ×3: <strong>sharded from day one</strong>, no deferring this time (contrast with 41: the envelope DECIDED, both times: that's the method working).</p>
   </details>
 
-  <h3>Stage 3 — API &amp; data model (5 min)</h3>
+  <h3>Stage 3: API &amp; data model (5 min)</h3>
   <details><summary>Compare your answer</summary>
     <pre><code>WebSocket: send{conv_id, client_msg_id, text} · recv{…} · ack{…}     (29)
 REST:      GET /convs/{id}/messages?after_seq=N     ← the catch-up path
 messages: (conv_id PARTITION KEY, seq SORT KEY, sender, text, ts)   → wide-column (17!)
 convs, members, receipts(conv_id, user_id, last_delivered_seq, last_read_seq)</code></pre>
-    <p>Two load-bearing choices: <strong>wide-column keyed by (conv_id, seq)</strong> — the textbook access pattern ("this conversation, in order") from 17, write-heavy at 20k/s which is Cassandra's home; and <strong>client_msg_id</strong> — the idempotency key (22) that makes send-retries safe over flaky mobile networks. <strong>Indicators as high-water marks</strong> (last_read_seq) not per-message rows — 200 members × per-message receipts would 200× your write load.</p>
+    <p>Two load-bearing choices: <strong>wide-column keyed by (conv_id, seq)</strong>: the textbook access pattern ("this conversation, in order") from 17, write-heavy at 20k/s which is Cassandra's home; and <strong>client_msg_id</strong>: the idempotency key (22) that makes send-retries safe over flaky mobile networks. <strong>Indicators as high-water marks</strong> (last_read_seq) not per-message rows: 200 members × per-message receipts would 200× your write load.</p>
   </details>
 
-  <h3>Stage 4 — High-level design (10 min)</h3>
+  <h3>Stage 4: High-level design (10 min)</h3>
   <details><summary>Compare your answer</summary>
-    <p>The 29 shape, verbatim: clients hold WebSockets to a <strong>gateway tier</strong>; registry (user→gateway) in Redis; stateless <strong>chat service</strong> behind it; message store (wide-column); <strong>pub/sub bus</strong> routing deliveries to the right gateways. Send path: gateway → chat svc → <em>persist FIRST</em> (assign seq, dedupe by client_msg_id) → ack sender → publish → recipient gateways push. Offline path: recipient reconnects → <code>GET after_seq=N</code> — <strong>push for speed, pull for truth</strong> (29's closing line, now your architecture).</p>
+    <p>The 29 shape, verbatim: clients hold WebSockets to a <strong>gateway tier</strong>; registry (user→gateway) in Redis; stateless <strong>chat service</strong> behind it; message store (wide-column); <strong>pub/sub bus</strong> routing deliveries to the right gateways. Send path: gateway → chat svc → <em>persist FIRST</em> (assign seq, dedupe by client_msg_id) → ack sender → publish → recipient gateways push. Offline path: recipient reconnects → <code>GET after_seq=N</code>: <strong>push for speed, pull for truth</strong> (29's closing line, now your architecture).</p>
   </details>
 
-  <h3>Stage 5 — Deep dives (15 min)</h3>
-  <p>Attempt first: <strong>(a)</strong> where does per-conversation ordering actually come from? <strong>(b)</strong> group fan-out: 200 members, one message — walk the multiplication; what about a 10,000-member channel? <strong>(c)</strong> exactly-once <em>appearance</em> to users: trace the guarantee end to end.</p>
+  <h3>Stage 5: Deep dives (15 min)</h3>
+  <p>Attempt first: <strong>(a)</strong> where does per-conversation ordering actually come from? <strong>(b)</strong> group fan-out: 200 members, one message: walk the multiplication; what about a 10,000-member channel? <strong>(c)</strong> exactly-once <em>appearance</em> to users: trace the guarantee end to end.</p>
   <details><summary>Compare: (a) ordering</summary>
-    <p>The <code>seq</code> must be assigned at <strong>one serialization point per conversation</strong> — the storage partition (or a per-conv counter) is that point; conv_id partitioning (16/24: order-within-partition) makes it scale. Clients render by seq, and gaps trigger a pull — so even out-of-order <em>delivery</em> can't produce out-of-order <em>display</em>. Wall-clock timestamps are explicitly not the answer (clocks skew — 22's world has no shared clock).</p>
+    <p>The <code>seq</code> must be assigned at <strong>one serialization point per conversation</strong>: the storage partition (or a per-conv counter) is that point; conv_id partitioning (16/24: order-within-partition) makes it scale. Clients render by seq, and gaps trigger a pull, so even out-of-order <em>delivery</em> can't produce out-of-order <em>display</em>. Wall-clock timestamps are explicitly not the answer (clocks skew: 22's world has no shared clock).</p>
   </details>
   <details><summary>Compare: (b) fan-out</summary>
-    <p>200 members: persist once, then 200 registry lookups → pushes to ~online members; offline ones catch up by pull — so the write amplification is bounded by <em>online</em> membership. At 10,000+ (a "channel"), per-member push breaks: switch to <strong>pull-dominant</strong> — notify lazily, fetch on open (the fan-out read/write frontier — full treatment next lesson, and saying "this is the same problem as Twitter's celebrity" is exactly the cross-connection interviewers love).</p>
+    <p>200 members: persist once, then 200 registry lookups → pushes to ~online members; offline ones catch up by pull, so the write amplification is bounded by <em>online</em> membership. At 10,000+ (a "channel"), per-member push breaks: switch to <strong>pull-dominant</strong>: notify lazily, fetch on open (the fan-out read/write frontier: full treatment next lesson, and saying "this is the same problem as Twitter's celebrity" is exactly the cross-connection interviewers love).</p>
   </details>
   <details><summary>Compare: (c) effectively-once to the eye</summary>
-    <p>Mobile network drops the send-ack → client retries with the same <code>client_msg_id</code> → server dedupes (25's recipe: the (conv_id, client_msg_id) check is transactional with the insert). Delivery side: push may duplicate (redelivery after reconnect) → client dedupes by (conv_id, seq) — trivially, since seq is the render key. At-least-once everywhere, idempotence at both edges, user sees each message once. Phase 3, end to end, in one product feature.</p>
+    <p>Mobile network drops the send-ack → client retries with the same <code>client_msg_id</code> → server dedupes (25's recipe: the (conv_id, client_msg_id) check is transactional with the insert). Delivery side: push may duplicate (redelivery after reconnect) → client dedupes by (conv_id, seq): trivially, since seq is the render key. At-least-once everywhere, idempotence at both edges, user sees each message once. Phase 3, end to end, in one product feature.</p>
   </details>
 
   <h2>Self-score</h2>
@@ -71,7 +71,7 @@ convs, members, receipts(conv_id, user_id, last_delivered_seq, last_read_seq)</c
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source (post-attempt): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp">Hello Interview — Design WhatsApp</a>, diffed against your attempt.</p>
+  <p>Primary source (post-attempt): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp">Hello Interview - Design WhatsApp</a>, diffed against your attempt.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -99,7 +99,7 @@ renderQuiz("quiz", [
       "sorting by arrival time at recipients",
     ],
     answer: 0,
-    explain: "A per-conversation seq assigned at the partition — one authority per conversation (16/24). Device clocks skew and networks reorder; seq survives both, and gaps even signal missed messages." },
+    explain: "A per-conversation seq assigned at the partition: one authority per conversation (16/24). Device clocks skew and networks reorder; seq survives both, and gaps even signal missed messages." },
   { prompt: "The server persists the message BEFORE acking the sender because…",
     options: [
       "an acked message must never vanish",
@@ -108,7 +108,7 @@ renderQuiz("quiz", [
       "the pub/sub bus requires stored input",
     ],
     answer: 0,
-    explain: "Ack = promise. Ack-then-persist + crash = a message the sender saw 'sent' that no one will ever receive — the unforgivable loss. Durability first, then promises (14's commit discipline, applied)." },
+    explain: "Ack = promise. Ack-then-persist + crash = a message the sender saw 'sent' that no one will ever receive: the unforgivable loss. Durability first, then promises (14's commit discipline, applied)." },
   { prompt: "Read receipts as last_read_seq high-water marks (not per-message rows) matter because…",
     options: [
       "group receipts would multiply writes 200-fold",
@@ -127,7 +127,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "client_msg_id is the idempotency key (22): the insert dedupes transactionally (25), the same seq is returned, and downstream sees one message. The whole phase-3 stack in one tap of 'send'." },
-  { prompt: "Spaced review — Lesson 29: a gateway holding 100k sockets dies. The correct client behavior is…",
+  { prompt: "Spaced review: Lesson 29: a gateway holding 100k sockets dies. The correct client behavior is…",
     options: [
       "jittered reconnect, then pull missed messages",
       "immediate reconnect to preserve message order",
@@ -135,7 +135,7 @@ renderQuiz("quiz", [
       "switching permanently to HTTP polling",
     ],
     answer: 0,
-    explain: "Jitter avoids the reconnection stampede (10/22); after reconnecting, GET after_seq=N fills the gap. Push for speed, pull for truth — the drill's whole offline story in one behavior." },
+    explain: "Jitter avoids the reconnection stampede (10/22); after reconnecting, GET after_seq=N fills the gap. Push for speed, pull for truth: the drill's whole offline story in one behavior." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

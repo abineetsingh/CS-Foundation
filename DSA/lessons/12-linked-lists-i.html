@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 12 — Linked Lists I</title>
+<title>Lesson 12 - Linked Lists I</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 12 · Phase 1 · ~25 minutes</span>
   <h1>Linked Lists I: Nodes, Traversal, and the Dummy Trick</h1>
-  <p class="lede">Today's skill: build and walk a chain of nodes confidently — pointers instead of indices.</p>
+  <p class="lede">Today's skill: build and walk a chain of nodes confidently: pointers instead of indices.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Linked lists are the simplest <em>pointer-based</em> structure — the training ground for the reference-juggling that trees and graphs demand. Interviews use them to check whether you can manipulate references without losing nodes. They're also half of the LRU cache (Lesson 43), a genuine systems structure.</p>
+    <p>Linked lists are the simplest <em>pointer-based</em> structure: the training ground for the reference-juggling that trees and graphs demand. Interviews use them to check whether you can manipulate references without losing nodes. They're also half of the LRU cache (Lesson 43), a genuine systems structure.</p>
   </div>
 
   <h2>The structure</h2>
@@ -30,21 +30,21 @@ head = ListNode(3, ListNode(1, ListNode(4)))</code></pre>
   <p>You hold only <code>head</code>. Everything else is reachable by following <code>.next</code>. The costs invert Lesson <a href="./03-arrays-and-python-lists.html">03</a>'s array table:</p>
   <table>
     <tr><th>Operation</th><th>Array (list)</th><th>Linked list</th></tr>
-    <tr><td>Access by index</td><td><code>O(1)</code></td><td><code>O(n)</code> — must walk</td></tr>
+    <tr><td>Access by index</td><td><code>O(1)</code></td><td><code>O(n)</code>: must walk</td></tr>
     <tr><td>Insert/delete at front</td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
-    <tr><td>Insert/delete after a node you hold</td><td><code>O(n)</code></td><td><code>O(1)</code> — rewire two pointers</td></tr>
+    <tr><td>Insert/delete after a node you hold</td><td><code>O(n)</code></td><td><code>O(1)</code>: rewire two pointers</td></tr>
     <tr><td>Find a value</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
     <tr><td>Memory layout</td><td>contiguous, cache-friendly</td><td>scattered, pointer-chasing</td></tr>
   </table>
 
   <h2>The two core moves</h2>
-  <h3>Traversal — the while loop you'll write 100 times</h3>
+  <h3>Traversal: the while loop you'll write 100 times</h3>
   <pre><code>current = head
 while current:                 # runs until current is None
     print(current.val)
     current = current.next     # THE step: move the pointer, don't index</code></pre>
 
-  <h3>Insertion/deletion — rewiring</h3>
+  <h3>Insertion/deletion: rewiring</h3>
   <pre><code># insert new_node AFTER node:            # delete the node AFTER node:
 new_node.next = node.next                 # node.next = node.next.next
 node.next = new_node</code></pre>
@@ -59,17 +59,17 @@ node.next = new_node</code></pre>
       edges: [], directed: true, width: 360, height: 180 };
     const fr = [
       { edges: [["3", "1"], ["1", "4"]], hl: { "7": "dim" },
-        note: "The list 3 &#8594; 1 &#8594; 4. Goal: insert 7 after node 1 — O(1), by rewiring exactly two pointers." },
+        note: "The list 3 &#8594; 1 &#8594; 4. Goal: insert 7 after node 1: O(1), by rewiring exactly two pointers." },
       { edges: [["3", "1"], ["1", "4"]], hl: { "7": "hl" },
         note: "Node 7 is created. It floats: nothing points at it, it points at nothing. The chain is untouched so far." },
       { edges: [["3", "1"], ["1", "4"], ["7", "4"]], ehl: { "7-4": "good" }, hl: { "7": "hl" },
-        note: "Step 1 — <code>new_node.next = node.next</code>: point 7 at the rest of the chain FIRST, while node 1 still remembers where it is." },
+        note: "Step 1: <code>new_node.next = node.next</code>: point 7 at the rest of the chain FIRST, while node 1 still remembers where it is." },
       { edges: [["3", "1"], ["1", "7"], ["7", "4"]], ehl: { "1-7": "good", "7-4": "good" }, hl: { "7": "good" },
-        note: "Step 2 — <code>node.next = new_node</code>. Done: 3 &#8594; 1 &#8594; 7 &#8594; 4. Two pointer writes, O(1), nothing lost." },
+        note: "Step 2: <code>node.next = new_node</code>. Done: 3 &#8594; 1 &#8594; 7 &#8594; 4. Two pointer writes, O(1), nothing lost." },
       { edges: [["3", "1"], ["1", "7"]], hl: { "4": "bad", "7": "bad" }, ehl: { "1-7": "bad" },
-        note: "THE BUG, replayed with the lines swapped: <code>node.next = new_node</code> ran first — now NOBODY remembers node 4. The next line reads 7's own address (self-loop), and 4 is orphaned forever." }
+        note: "THE BUG, replayed with the lines swapped: <code>node.next = new_node</code> ran first: now NOBODY remembers node 4. The next line reads 7's own address (self-loop), and 4 is orphaned forever." }
     ];
-    Viz.player("viz-rewire", { caption: "insert-after rewiring — why the order of two lines matters", view: Viz.graph(cfg), frames: fr });
+    Viz.player("viz-rewire", { caption: "insert-after rewiring: why the order of two lines matters", view: Viz.graph(cfg), frames: fr });
   })();
   </script>
 
@@ -80,15 +80,15 @@ node.next = new_node</code></pre>
     node = dummy
     while node.next:
         if node.next.val == val:
-            node.next = node.next.next   # unlink — works even for the head
+            node.next = node.next.next   # unlink: works even for the head
         else:
             node = node.next
     return dummy.next                  # the (possibly new) real head</code></pre>
-  <p>Like prefix[0] = 0 in Lesson 09, the dummy is <strong>off-by-one armor</strong> — one line that deletes an entire class of edge-case bugs. Use it whenever the head might change.</p>
+  <p>Like prefix[0] = 0 in Lesson 09, the dummy is <strong>off-by-one armor</strong>: one line that deletes an entire class of edge-case bugs. Use it whenever the head might change.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>The array-vs-linked-list trade-off — <em>contiguity is fast to scan, pointers are fast to restructure</em> — is a hardware truth that shapes ML systems: tensors are contiguous precisely because GPUs hate pointer-chasing. When you meet PagedAttention (vLLM), you'll recognize it instantly: KV-cache memory managed in linked blocks, accepting pointer indirection to avoid O(n) reallocation. Same trade, billion-dollar setting.</p>
+    <p>The array-vs-linked-list trade-off: <em>contiguity is fast to scan, pointers are fast to restructure</em>: is a hardware truth that shapes ML systems: tensors are contiguous precisely because GPUs hate pointer-chasing. When you meet PagedAttention (vLLM), you'll recognize it instantly: KV-cache memory managed in linked blocks, accepting pointer indirection to avoid O(n) reallocation. Same trade, billion-dollar setting.</p>
   </div>
 
   <h2>Practice</h2>
@@ -97,12 +97,12 @@ node.next = new_node</code></pre>
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode DSA for Beginners → <a href="https://neetcode.io/courses/dsa-for-beginners/0">Singly Linked Lists chapter</a>.</li>
-    <li>Problems: "Design Linked List" (build it yourself once — it forces every edge case), "Remove Linked List Elements".</li>
+    <li>Problems: "Design Linked List" (build it yourself once; it forces every edge case), "Remove Linked List Elements".</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Draw boxes and arrows on paper for every problem this week — no exceptions. Pointer bugs are visual bugs. Ask your LLM of choice for ASCII diagrams any time a rewiring step is unclear.</p>
+    <p class="lesson-ai-context">Draw boxes and arrows on paper for every problem this week: no exceptions. Pointer bugs are visual bugs. Ask your LLM of choice for ASCII diagrams any time a rewiring step is unclear.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Linked Lists I: Nodes, Traversal, and the Dummy Trick. Focus on this skill: build and walk a chain of nodes confidently. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -121,7 +121,7 @@ renderQuiz("quiz", [
   {
     prompt: "Why is reading the 500th element O(n) in a linked list but O(1) in an array?",
     options: [
-      "nodes are scattered in memory — only .next knows where the next one is",
+      "nodes are scattered in memory: only .next knows where the next one is",
       "linked lists store elements in reverse order",
       "arrays cache their most recent accesses",
       "Python implements node access with a hidden scan of a list"
@@ -130,28 +130,28 @@ renderQuiz("quiz", [
     explain: "No contiguity → no address arithmetic. The only route to node 500 is 500 hops of pointer-following."
   },
   {
-    code: "# insert new_node after node — spot the bug:\nnode.next = new_node\nnew_node.next = node.next",
+    code: "# insert new_node after node: spot the bug:\nnode.next = new_node\nnew_node.next = node.next",
     prompt: "What goes wrong?",
     options: [
-      "new_node.next becomes new_node itself — the rest of the chain is lost",
-      "nothing — both orders produce the same result",
+      "new_node.next becomes new_node itself: the rest of the chain is lost",
+      "nothing: both orders produce the same result",
       "node is deleted from the chain",
       "it raises an AttributeError on the second line"
     ],
     answer: 0,
-    explain: "Line 1 overwrites node.next before line 2 reads it — so new_node.next = new_node (a self-loop), and everything after node is orphaned. Rewire the new node FIRST."
+    explain: "Line 1 overwrites node.next before line 2 reads it, so new_node.next = new_node (a self-loop), and everything after node is orphaned. Rewire the new node FIRST."
   },
   {
     code: "node.next = node.next.next",
     prompt: "This line, run where node.next is the target, performs…",
     options: [
       "O(1) deletion of the node after node",
-      "O(n) deletion — the chain must be re-linked",
+      "O(n) deletion: the chain must be re-linked",
       "insertion of a duplicate node",
       "a swap of two adjacent nodes"
     ],
     answer: 0,
-    explain: "Bypass the target and it's unreachable — deleted. Two pointer reads, one write: O(1). (Contrast: array deletion shifts n elements.)"
+    explain: "Bypass the target and it's unreachable: deleted. Two pointer reads, one write: O(1). (Contrast: array deletion shifts n elements.)"
   },
   {
     prompt: "The dummy node exists to…",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 02 — HTTP &amp; API Design</title>
+<title>Lesson 02 - HTTP &amp; API Design</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,52 +12,52 @@
 <main>
   <span class="kicker">Lesson 02 · ~25 minutes · Systems Design</span>
   <h1>HTTP &amp; API Design</h1>
-  <p class="lede">One skill, learned today: given a feature, name the endpoints — the right method, the right path, the right status codes.</p>
+  <p class="lede">One skill, learned today: given a feature, name the endpoints: the right method, the right path, the right status codes.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Design the API" is an explicit early step in nearly every system design interview — usually the first thing you write after requirements. And in real work, the API is the contract everything else hangs off. This vocabulary must be automatic before we build anything.</p>
+    <p>"Design the API" is an explicit early step in nearly every system design interview: usually the first thing you write after requirements. And in real work, the API is the contract everything else hangs off. This vocabulary must be automatic before we build anything.</p>
   </div>
 
   <h2>Methods: verbs with promises</h2>
-  <p>Lesson <a href="01-the-life-of-a-request.html">01</a> showed a request = method + path. The method isn't decoration — each one carries a <em>promise</em> the client and server rely on <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">[MDN: HTTP methods]</a>:</p>
+  <p>Lesson <a href="01-the-life-of-a-request.html">01</a> showed a request = method + path. The method isn't decoration: each one carries a <em>promise</em> the client and server rely on <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">[MDN: HTTP methods]</a>:</p>
   <table>
     <tr><th>Method</th><th>Meaning</th><th>Promise</th></tr>
     <tr><td><code>GET</code></td><td>read a resource</td><td><strong>safe</strong>: changes nothing, can be cached or retried freely</td></tr>
-    <tr><td><code>POST</code></td><td>create / do something</td><td>no promise — repeating it may create <em>two</em> things</td></tr>
+    <tr><td><code>POST</code></td><td>create / do something</td><td>no promise: repeating it may create <em>two</em> things</td></tr>
     <tr><td><code>PUT</code></td><td>replace a resource entirely</td><td><strong>idempotent</strong>: doing it twice = doing it once</td></tr>
     <tr><td><code>PATCH</code></td><td>update part of a resource</td><td>partial update; idempotency depends on the patch</td></tr>
     <tr><td><code>DELETE</code></td><td>remove a resource</td><td><strong>idempotent</strong>: deleting twice still leaves it deleted</td></tr>
   </table>
-  <p><a href="../reference/glossary.html#idempotent">Idempotent</a> is a word you'll use in every later phase — retries, queues, and payments all hinge on it. File it carefully: <em>safe to repeat, same end state</em>.</p>
+  <p><a href="../reference/glossary.html#idempotent">Idempotent</a> is a word you'll use in every later phase: retries, queues, and payments all hinge on it. File it carefully: <em>safe to repeat, same end state</em>.</p>
 
   <h2>Paths: nouns, not verbs</h2>
-  <p>The REST convention: paths name <strong>resources</strong> (nouns, usually plural); the method supplies the verb. Predictability is the whole point — a caller should be able to <em>guess</em> your API:</p>
+  <p>The REST convention: paths name <strong>resources</strong> (nouns, usually plural); the method supplies the verb. Predictability is the whole point: a caller should be able to <em>guess</em> your API:</p>
   <pre><code>GET    /notes            list notes        (query params filter: /notes?author=42&amp;limit=20)
 POST   /notes            create a note     (body carries the JSON)
 GET    /notes/17         read note 17
 PATCH  /notes/17         edit note 17
 DELETE /notes/17         delete note 17
 GET    /users/42/notes   notes belonging to user 42 (nesting, one level max)</code></pre>
-  <p>Anti-patterns to never emit: verbs in paths (<code>/createNote</code>, <code>/getNotes</code>), state changes via <code>GET</code> (<code>/notes/17/delete</code>), and unbounded lists — always paginate with <code>?limit=</code> and a cursor or offset, because "return all rows" is a future outage <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction">[Hello Interview]</a>.</p>
+  <p>Anti-patterns to never emit: verbs in paths (<code>/createNote</code>, <code>/getNotes</code>), state changes via <code>GET</code> (<code>/notes/17/delete</code>), and unbounded lists: always paginate with <code>?limit=</code> and a cursor or offset, because "return all rows" is a future outage <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction">[Hello Interview]</a>.</p>
 
   <h2>Status codes: the three families that matter</h2>
   <p>You met 200/404/500 in lesson 01. The full working set is small <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">[MDN: status codes]</a>:</p>
   <table>
     <tr><th>Code</th><th>Use it when</th></tr>
     <tr><td><code>200 OK</code> / <code>201 Created</code> / <code>204 No Content</code></td><td>success: read / created (with a <code>Location</code> header) / succeeded, nothing to return (e.g. DELETE)</td></tr>
-    <tr><td><code>400</code> / <code>401</code> / <code>403</code> / <code>404</code> / <code>409</code> / <code>429</code></td><td>client's fault: malformed / not logged in / logged in but not allowed / doesn't exist / conflict (duplicate) / too many requests (rate limited — lesson 28)</td></tr>
+    <tr><td><code>400</code> / <code>401</code> / <code>403</code> / <code>404</code> / <code>409</code> / <code>429</code></td><td>client's fault: malformed / not logged in / logged in but not allowed / doesn't exist / conflict (duplicate) / too many requests (rate limited: lesson 28)</td></tr>
     <tr><td><code>500</code> / <code>503</code></td><td>server's fault: unhandled failure / temporarily overloaded or down for deploy</td></tr>
   </table>
   <p>The 401-vs-403 pair is a favorite quick interview probe: 401 = "who are you?" (authentication), 403 = "I know who you are, and no" (authorization). More in lesson 37.</p>
 
   <h2>Watch a resource get created</h2>
-  <p>A <code>POST</code> followed by reads and a delete — notice how methods, codes, and headers cooperate:</p>
+  <p>A <code>POST</code> followed by reads and a delete: notice how methods, codes, and headers cooperate:</p>
   <div id="flow"></div>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Open the <a href="https://docs.claude.com/en/api/messages">Anthropic Messages API</a> with today's eyes: <code>POST /v1/messages</code> — a POST, because each call creates a new completion (repeating it bills you twice: not idempotent!). <code>401</code> when your API key is missing, <code>429</code> when you exceed rate limits. Every API you'll ever integrate speaks this dialect.</p>
+    <p>Open the <a href="https://docs.claude.com/en/api/messages">Anthropic Messages API</a> with today's eyes: <code>POST /v1/messages</code>: a POST, because each call creates a new completion (repeating it bills you twice: not idempotent!). <code>401</code> when your API key is missing, <code>429</code> when you exceed rate limits. Every API you'll ever integrate speaks this dialect.</p>
   </div>
 
   <h2>Check yourself</h2>
@@ -65,7 +65,7 @@ GET    /users/42/notes   notes belonging to user 42 (nesting, one level max)</co
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">MDN — An overview of HTTP</a> (15 min). Skim the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">methods reference</a> once; you'll return to it constantly.</p>
+  <p>Primary source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">MDN - An overview of HTTP</a> (15 min). Skim the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">methods reference</a> once; you'll return to it constantly.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -94,15 +94,15 @@ renderFlow("flow", {
     { from: "client", to: "server", packet: "POST /notes {text:…}",
       caption: "Create: POST to the collection path. The JSON body carries the new note. Note the Content-Type: application/json header telling the server how to parse it." },
     { from: "server", to: "client", packet: "201 + Location: /notes/17",
-      caption: "201 Created — and the Location header tells the client where its new resource now lives. The server chose the id, not the client." },
+      caption: "201 Created, and the Location header tells the client where its new resource now lives. The server chose the id, not the client." },
     { from: "client", to: "server", packet: "GET /notes/17",
-      caption: "Read it back. GET is safe: no matter how many times this runs, nothing changes server-side — which is what makes caching it legal later." },
+      caption: "Read it back. GET is safe: no matter how many times this runs, nothing changes server-side, which is what makes caching it legal later." },
     { from: "server", to: "client", packet: "200 + JSON body",
       caption: "200 OK with the note as JSON." },
     { from: "client", to: "server", packet: "DELETE /notes/17",
-      caption: "Delete it. DELETE is idempotent: if the network flakes and the client retries, the second delete changes nothing — same end state." },
+      caption: "Delete it. DELETE is idempotent: if the network flakes and the client retries, the second delete changes nothing: same end state." },
     { from: "server", to: "client", packet: "204 No Content",
-      caption: "204: success with nothing to say. (A retried DELETE may get 404 — still fine: the goal state 'note gone' holds either way.)" },
+      caption: "204: success with nothing to say. (A retried DELETE may get 404: still fine: the goal state 'note gone' holds either way.)" },
   ],
 });
 
@@ -134,7 +134,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "We know who they are (so not 401); the request is well-formed (not 400); the note exists (not 404). They're simply not permitted: 403." },
-  { prompt: "Spaced review — Lesson 01: before any request can be sent to api.example.com, the client must…",
+  { prompt: "Spaced review: Lesson 01: before any request can be sent to api.example.com, the client must…",
     options: [
       "resolve the name via DNS",
       "authenticate with the server first",
@@ -151,7 +151,7 @@ renderQuiz("quiz", [
       "POST requires a Location header",
     ],
     answer: 0,
-    explain: "A retried POST may perform the action twice — two completions, two charges. (Some APIs fix this with idempotency keys; that trick arrives in lesson 22.)" },
+    explain: "A retried POST may perform the action twice: two completions, two charges. (Some APIs fix this with idempotency keys; that trick arrives in lesson 22.)" },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

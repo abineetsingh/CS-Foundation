@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 08 — Sliding Window (Variable Size)</title>
+<title>Lesson 08 - Sliding Window (Variable Size)</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 08 · Phase 1 · ~25 minutes</span>
   <h1>Sliding Window, Variable Size</h1>
-  <p class="lede">Today's skill: find the longest (or shortest) contiguous stretch satisfying a condition — grow the right edge, shrink the left edge, never look back.</p>
+  <p class="lede">Today's skill: find the longest (or shortest) contiguous stretch satisfying a condition: grow the right edge, shrink the left edge, never look back.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>"Longest substring/subarray such that…" is one of the most common medium-difficulty question shapes. It's also your first taste of <strong>invariant-driven</strong> code — the style of reasoning that separates pattern-matching from actually understanding, and that interviews at research labs probe hard.</p>
+    <p>"Longest substring/subarray such that…" is one of the most common medium-difficulty question shapes. It's also your first taste of <strong>invariant-driven</strong> code: the style of reasoning that separates pattern-matching from actually understanding, and that interviews at research labs probe hard.</p>
   </div>
 
   <h2>The shape</h2>
@@ -27,7 +27,7 @@ for right in range(len(s)):        # grow: admit s[right]
         # ... remove s[left] from window state ...
         left += 1
     best = max(best, right - left + 1)   # window [left..right] is valid</code></pre>
-  <p>The <strong>invariant</strong>: after the inner while, the window is always valid. Since <code>right</code> advances n times and <code>left</code> only ever advances (at most n times total, across the whole run), the total work is <strong>O(n)</strong> — even though there's a loop inside a loop. This surprises everyone once: nesting isn't automatically O(n²) (Lesson 01's rule 2 assumes the inner loop restarts; here it never does).</p>
+  <p>The <strong>invariant</strong>: after the inner while, the window is always valid. Since <code>right</code> advances n times and <code>left</code> only ever advances (at most n times total, across the whole run), the total work is <strong>O(n)</strong>, even though there's a loop inside a loop. This surprises everyone once: nesting isn't automatically O(n²) (Lesson 01's rule 2 assumes the inner loop restarts; here it never does).</p>
 
   <h2>Worked example: Longest Substring Without Repeating Characters</h2>
   <pre><code>def longest_unique(s):
@@ -66,7 +66,7 @@ for right in range(len(s)):        # grow: admit s[right]
     for (let r = 0; r < s.length; r++) {
       while (seen.has(s[r])) {
         fr.push({ arr: { cells: cellsF(r, l, null), win: [l, r - 1], ptrs: { [l]: "L", [r]: "R" } }, set: setF(),
-          note: `'${s[r]}' is already in the window — INVALID. Shrink: evict '${s[l]}' from the left, advance L. (L never moves backward — that's the O(n) guarantee.)` });
+          note: `'${s[r]}' is already in the window: INVALID. Shrink: evict '${s[l]}' from the left, advance L. (L never moves backward; that's the O(n) guarantee.)` });
         seen.delete(s[l]); l++;
       }
       seen.add(s[r]);
@@ -76,8 +76,8 @@ for right in range(len(s)):        # grow: admit s[right]
     }
     fr.push({ arr: { cells: s.split("").map((ch, j) => (j <= 2) ? { v: ch, cls: "good" } : { v: ch, cls: "dim" }) },
       set: { label: "seen", pairs: [] },
-      note: 'Answer: 3 ("abc"). Despite the nested while, every character entered the window once and left at most once — total work O(n).' });
-    Viz.player("viz-vwin", { caption: 'longest unique substring of "abcabcbb" — grow right, evict left', view: view, frames: fr });
+      note: 'Answer: 3 ("abc"). Despite the nested while, every character entered the window once and left at most once: total work O(n).' });
+    Viz.player("viz-vwin", { caption: 'longest unique substring of "abcabcbb": grow right, evict left', view: view, frames: fr });
   })();
   </script>
 
@@ -99,13 +99,13 @@ for right in range(len(s)):        # grow: admit s[right]
 
   <h2>After this lesson</h2>
   <ul>
-    <li><strong>Primary source</strong>: NeetCode's <a href="https://neetcode.io/roadmap">"Longest Substring Without Repeating Characters" video</a> — watch after attempting it yourself.</li>
-    <li>Problems: "Longest Substring Without Repeating Characters", "Longest Repeating Character Replacement" (harder — the invariant is subtler; wrestle before peeking).</li>
+    <li><strong>Primary source</strong>: NeetCode's <a href="https://neetcode.io/roadmap">"Longest Substring Without Repeating Characters" video</a>: watch after attempting it yourself.</li>
+    <li>Problems: "Longest Substring Without Repeating Characters", "Longest Repeating Character Replacement" (harder: the invariant is subtler; wrestle before peeking).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">The amortized "left only moves forward" argument is worth being able to reproduce. Ask your LLM of choice to quiz you on it cold, tomorrow — spaced retrieval on the proof, not just the code.</p>
+    <p class="lesson-ai-context">The amortized "left only moves forward" argument is worth being able to reproduce. Ask your LLM of choice to quiz you on it cold, tomorrow: spaced retrieval on the proof, not just the code.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Sliding Window, Variable Size. Focus on this skill: find the longest (or shortest) contiguous stretch satisfying a condition. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -124,7 +124,7 @@ renderQuiz("quiz", [
   {
     prompt: "A while-loop nested in a for-loop, yet O(n) total. Why?",
     options: [
-      "left never resets — its total movement across the entire run is at most n",
+      "left never resets: its total movement across the entire run is at most n",
       "the while condition is O(1), which cancels the nesting",
       "Python optimizes nested loops over the same variable",
       "the window size is bounded by a constant"
@@ -154,7 +154,7 @@ renderQuiz("quiz", [
       "two converging pointers from the ends"
     ],
     answer: 0,
-    explain: "For 'shortest valid', overshoot then tighten. Positivity guarantees shrinking only decreases the sum — that monotonicity is what licenses the window at all."
+    explain: "For 'shortest valid', overshoot then tighten. Positivity guarantees shrinking only decreases the sum; that monotonicity is what licenses the window at all."
   },
   {
     prompt: "Review from 07: which window summary supports O(1) enter AND leave updates?",
@@ -165,14 +165,14 @@ renderQuiz("quiz", [
       "the mode requiring a full recount"
     ],
     answer: 0,
-    explain: "Counts increment and decrement in O(1). Median and sortedness can't absorb departures cheaply — they need heaps or trees."
+    explain: "Counts increment and decrement in O(1). Median and sortedness can't absorb departures cheaply; they need heaps or trees."
   },
   {
     code: "seen = set()\nleft = 0\nfor right in range(len(s)):\n    while s[right] in seen:\n        seen.remove(s[left]); left += 1\n    seen.add(s[right])",
     prompt: "Worst-case auxiliary space, for a string of n distinct characters?",
     options: ["O(n)", "O(1)", "O(log n)", "O(n²)"],
     answer: 0,
-    explain: "All n distinct chars can be in the window at once. With a bounded alphabet (26 lowercase letters) you may argue O(1) — say which assumption you're making."
+    explain: "All n distinct chars can be in the window at once. With a bounded alphabet (26 lowercase letters) you may argue O(1): say which assumption you're making."
   }
 ]);
 </script>

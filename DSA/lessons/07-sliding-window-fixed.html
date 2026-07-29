@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 07 — Sliding Window (Fixed Size)</title>
+<title>Lesson 07 - Sliding Window (Fixed Size)</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,7 +11,7 @@
 <main>
   <span class="kicker">Lesson 07 · Phase 1 · ~20 minutes</span>
   <h1>Sliding Window, Fixed Size</h1>
-  <p class="lede">Today's skill: compute something over every length-k window of an array in O(n), not O(n·k) — by updating instead of recomputing.</p>
+  <p class="lede">Today's skill: compute something over every length-k window of an array in O(n), not O(n·k): by updating instead of recomputing.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
@@ -25,7 +25,7 @@
     for i in range(len(arr) - k + 1):
         best = max(best, sum(arr[i:i+k]))   # O(k) work, n times
     return best</code></pre>
-  <p>Each window is summed from scratch: <strong>O(n·k)</strong>. But adjacent windows share k−1 elements — recomputing them is pure waste.</p>
+  <p>Each window is summed from scratch: <strong>O(n·k)</strong>. But adjacent windows share k−1 elements: recomputing them is pure waste.</p>
 
   <h2>The window update</h2>
   <p>When the window slides one step right, exactly one element enters and one leaves:</p>
@@ -47,17 +47,17 @@
     const a = [2, 1, 5, 1, 3, 2], k = 3, fr = [];
     let w = a.slice(0, k).reduce((x, y) => x + y, 0), best = w;
     fr.push({ cells: a.slice(), win: [0, k - 1],
-      note: `First window summed from scratch — the ONLY full sum we ever do. window = ${w}, best = ${w}.` });
+      note: `First window summed from scratch: the ONLY full sum we ever do. window = ${w}, best = ${w}.` });
     for (let i = k; i < a.length; i++) {
       w += a[i] - a[i - k];
       const nb = w > best; best = Math.max(best, w);
       fr.push({ cells: a.map((v, j) => j === i ? { v: v, cls: "good" } : (j === i - k ? { v: v, cls: "bad" } : v)),
         win: [i - k + 1, i],
-        note: `Slide: <span style="color:#1a7f37">+${a[i]} enters</span>, <span style="color:#b42318">&#8722;${a[i - k]} leaves</span> — two O(1) updates, zero re-summing. window = ${w}, best = ${best}${nb ? " (new best!)" : ""}.` });
+        note: `Slide: <span style="color:#1a7f37">+${a[i]} enters</span>, <span style="color:#b42318">&#8722;${a[i - k]} leaves</span>: two O(1) updates, zero re-summing. window = ${w}, best = ${best}${nb ? " (new best!)" : ""}.` });
     }
     fr.push({ cells: a.map((v, j) => (j >= 2 && j <= 4) ? { v: v, cls: "good" } : { v: v, cls: "dim" }),
-      note: "Answer: 9, window [5,1,3]. n&#8722;k slides &#215; O(1) each = O(n) — versus O(n&#183;k) for recomputing every window from scratch." });
-    Viz.player("viz-window", { caption: "max sum of any k=3 window — update, don't recompute", view: Viz.array, frames: fr });
+      note: "Answer: 9, window [5,1,3]. n&#8722;k slides &#215; O(1) each = O(n): versus O(n&#183;k) for recomputing every window from scratch." });
+    Viz.player("viz-window", { caption: "max sum of any k=3 window: update, don't recompute", view: Viz.array, frames: fr });
   })();
   </script>
 
@@ -68,11 +68,11 @@
     <tr><td>Counts (dict)</td><td>increment / decrement</td><td>Anagram-in-string detection</td></tr>
     <tr><td>Max (needs a deque)</td><td>Lesson 11 preview</td><td>Sliding window maximum</td></tr>
   </table>
-  <p>Note what does <em>not</em> slide in O(1): the median, or "is the window sorted" — some summaries can't absorb a departure cheaply. Recognizing which is which is the skill.</p>
+  <p>Note what does <em>not</em> slide in O(1): the median, or "is the window sorted": some summaries can't absorb a departure cheaply. Recognizing which is which is the skill.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>A 1-D <strong>convolution</strong> is literally a fixed-size window sliding over a signal, and the same recompute-vs-update economics govern fast conv implementations. <strong>Sliding-window attention</strong> (Mistral, Longformer) restricts each token to attend to a fixed-size window — turning the O(n²) attention of Lesson 01 into O(n·k). Your interview pattern is a frontier-model architecture decision.</p>
+    <p>A 1-D <strong>convolution</strong> is literally a fixed-size window sliding over a signal, and the same recompute-vs-update economics govern fast conv implementations. <strong>Sliding-window attention</strong> (Mistral, Longformer) restricts each token to attend to a fixed-size window: turning the O(n²) attention of Lesson 01 into O(n·k). Your interview pattern is a frontier-model architecture decision.</p>
   </div>
 
   <h2>Practice</h2>
@@ -86,7 +86,7 @@
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Ask your LLM of choice: "give me three window summaries and I'll say which slide in O(1)" — a two-minute drill that cements the concept.</p>
+    <p class="lesson-ai-context">Ask your LLM of choice: "give me three window summaries and I'll say which slide in O(1)": a two-minute drill that cements the concept.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Sliding Window, Fixed Size. Focus on this skill: compute something over every length-k window of an array in O(n), not O(n·k). Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -111,7 +111,7 @@ renderQuiz("quiz", [
       "sorting the array first makes every window's sum available"
     ],
     answer: 0,
-    explain: "window += arr[i]; window -= arr[i-k]. Two O(1) updates replace an O(k) recompute — that's the whole pattern."
+    explain: "window += arr[i]; window -= arr[i-k]. Two O(1) updates replace an O(k) recompute; that's the whole pattern."
   },
   {
     code: "window = sum(arr[:k])\nfor i in range(k, len(arr)):\n    window += arr[i] - arr[i - k]\n    best = max(best, window)",
@@ -129,7 +129,7 @@ renderQuiz("quiz", [
       "The number of zeros in the window"
     ],
     answer: 0,
-    explain: "Sum, counts, and zero-count all absorb ±1 updates. The median may shift to any nearby value when one element leaves — it needs heavier machinery (two heaps, Lesson 24)."
+    explain: "Sum, counts, and zero-count all absorb ±1 updates. The median may shift to any nearby value when one element leaves; it needs heavier machinery (two heaps, Lesson 24)."
   },
   {
     code: "\"Given a string s and string p, find all start indices\nof p's anagrams in s.\"",

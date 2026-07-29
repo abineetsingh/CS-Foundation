@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 23 — Heaps &amp; Priority Queues</title>
+<title>Lesson 23 - Heaps &amp; Priority Queues</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,16 +11,16 @@
 <main>
   <span class="kicker">Lesson 23 · Phase 2 · ~30 minutes</span>
   <h1>Heaps &amp; Priority Queues</h1>
-  <p class="lede">Today's skill: maintain "the best element so far" under constant insertion — O(log n) per operation — and own the top-K pattern.</p>
+  <p class="lede">Today's skill: maintain "the best element so far" under constant insertion, O(log n) per operation, and own the top-K pattern.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>A heap answers one question relentlessly fast: <em>what's the minimum right now?</em> That single capability powers top-K problems, Dijkstra (Lesson 32), task schedulers — and beam search, the algorithm decoding every LLM response you've ever read.</p>
+    <p>A heap answers one question relentlessly fast: <em>what's the minimum right now?</em> That single capability powers top-K problems, Dijkstra (Lesson 32), task schedulers, and beam search, the algorithm decoding every LLM response you've ever read.</p>
   </div>
 
   <h2>The structure: a tree that lives in an array</h2>
-  <p>A (min-)heap is a <em>complete</em> binary tree — every level full, last level packed left — with one rule: <strong>parent ≤ children</strong>. Weaker than the BST invariant (no left/right ordering — siblings are strangers), and that weakness is the point: less order costs less to maintain.</p>
-  <p>Completeness means no pointers are needed — the tree packs into an array (Lesson 03), read level by level:</p>
+  <p>A (min-)heap is a <em>complete</em> binary tree, every level full, last level packed left, with one rule: <strong>parent ≤ children</strong>. Weaker than the BST invariant (no left/right ordering: siblings are strangers), and that weakness is the point: less order costs less to maintain.</p>
+  <p>Completeness means no pointers are needed: the tree packs into an array (Lesson 03), read level by level:</p>
   <pre><code>heap = [1, 3, 2, 8, 5, 4]         1          parent of i:  (i − 1) // 2
                                  / \         children of i: 2i + 1, 2i + 2
 index:  0  1  2  3  4  5        3   2
@@ -28,8 +28,8 @@ index:  0  1  2  3  4  5        3   2
                               8  5 4</code></pre>
   <h3>The two repairs</h3>
   <ul>
-    <li><strong>push</strong>: append at the end (keeps completeness), then <em>sift up</em> — swap with parent while smaller. Path length ≤ height = <strong>O(log n)</strong> (complete trees are always balanced — the log is guaranteed, unlike BSTs).</li>
-    <li><strong>pop-min</strong>: take <code>heap[0]</code>, move the last element to the root, then <em>sift down</em> — swap with the smaller child while larger. <strong>O(log n)</strong>.</li>
+    <li><strong>push</strong>: append at the end (keeps completeness), then <em>sift up</em>: swap with parent while smaller. Path length ≤ height = <strong>O(log n)</strong> (complete trees are always balanced: the log is guaranteed, unlike BSTs).</li>
+    <li><strong>pop-min</strong>: take <code>heap[0]</code>, move the last element to the root, then <em>sift down</em>: swap with the smaller child while larger. <strong>O(log n)</strong>.</li>
   </ul>
 
   <link rel="stylesheet" href="../assets/viz.css">
@@ -45,24 +45,24 @@ index:  0  1  2  3  4  5        3   2
       h.push(x);
       let i = h.length - 1;
       const m0 = {}; m0[i] = "good";
-      snap(m0, `push(${x}): append at index ${i} — completeness kept, the tree stays packed. Now sift UP while smaller than the parent.`);
+      snap(m0, `push(${x}): append at index ${i}: completeness kept, the tree stays packed. Now sift UP while smaller than the parent.`);
       while (i > 0) {
         const p = (i - 1) >> 1;
         if (h[p] <= h[i]) {
           const m = {}; m[i] = "hl"; m[p] = "hl";
-          snap(m, `parent h[${p}] = ${h[p]} &#8804; ${h[i]} — heap property holds; stop. (parent of i lives at (i&#8722;1)//2 — the formula IS the tree.)`);
+          snap(m, `parent h[${p}] = ${h[p]} &#8804; ${h[i]}: heap property holds; stop. (parent of i lives at (i&#8722;1)//2: the formula IS the tree.)`);
           break;
         }
         const m = {}; m[i] = "bad"; m[p] = "bad";
-        snap(m, `h[${i}] = ${h[i]} &lt; parent h[${p}] = ${h[p]} — SWAP upward.`);
+        snap(m, `h[${i}] = ${h[i]} &lt; parent h[${p}] = ${h[p]}: SWAP upward.`);
         const t = h[i]; h[i] = h[p]; h[p] = t; i = p;
-        if (i === 0) { const m2 = {}; m2[0] = "good"; snap(m2, "Reached the root — the new minimum sits at index 0."); }
+        if (i === 0) { const m2 = {}; m2[0] = "good"; snap(m2, "Reached the root: the new minimum sits at index 0."); }
       }
     }
     [5, 1, 4, 8].forEach(push);
-    snap({ 0: "good" }, `Heap built: [${h.join(", ")}]. The min is at h[0], ALWAYS — O(1) peek. Now pop it.`);
+    snap({ 0: "good" }, `Heap built: [${h.join(", ")}]. The min is at h[0], ALWAYS: O(1) peek. Now pop it.`);
     h[0] = h.pop();
-    snap({ 0: "bad" }, `pop(): the min (1) leaves; the LAST element (${h[0]}) moves to the root to keep completeness. It's too big — sift DOWN.`);
+    snap({ 0: "bad" }, `pop(): the min (1) leaves; the LAST element (${h[0]}) moves to the root to keep completeness. It's too big: sift DOWN.`);
     let i = 0;
     while (true) {
       const l = 2 * i + 1, r = 2 * i + 2;
@@ -71,14 +71,14 @@ index:  0  1  2  3  4  5        3   2
       if (r < h.length && h[r] < h[s]) s = r;
       if (s === i) {
         const m = {}; m[i] = "hl";
-        snap(m, "No smaller child — heap repaired. Both repairs walk ONE root-to-leaf path of a complete (always-balanced) tree: O(log n), guaranteed.");
+        snap(m, "No smaller child: heap repaired. Both repairs walk ONE root-to-leaf path of a complete (always-balanced) tree: O(log n), guaranteed.");
         break;
       }
       const m = {}; m[i] = "bad"; m[s] = "bad";
-      snap(m, `h[${i}] = ${h[i]} &gt; smaller child h[${s}] = ${h[s]} — SWAP down. (children of i: 2i+1, 2i+2.)`);
+      snap(m, `h[${i}] = ${h[i]} &gt; smaller child h[${s}] = ${h[s]}: SWAP down. (children of i: 2i+1, 2i+2.)`);
       const t = h[i]; h[i] = h[s]; h[s] = t; i = s;
     }
-    Viz.player("viz-heap", { caption: "heapq mechanics, in the raw array — push 5, 1, 4, 8, then pop the min", view: Viz.array, frames: fr });
+    Viz.player("viz-heap", { caption: "heapq mechanics, in the raw array: push 5, 1, 4, 8, then pop the min", view: Viz.array, frames: fr });
   })();
   </script>
 
@@ -97,23 +97,23 @@ heapq.heapify(arr)            # existing list → heap, O(n) (!in place, faster 
 heapq.heappush(h, -score)
 best = -heapq.heappop(h)
 
-# Non-numbers: push tuples — compared elementwise (Lesson 16)
+# Non-numbers: push tuples: compared elementwise (Lesson 16)
 heapq.heappush(h, (priority, task_id, task))</code></pre>
 
   <h2>The signature pattern: top-K</h2>
-  <p><em>Find the k largest of n elements.</em> Full sort: O(n log n). Better: keep a <strong>min-heap of size k</strong> — the doorman only needs to know the <em>weakest current member</em>:</p>
+  <p><em>Find the k largest of n elements.</em> Full sort: O(n log n). Better: keep a <strong>min-heap of size k</strong>: the doorman only needs to know the <em>weakest current member</em>:</p>
   <pre><code>def k_largest(nums, k):
     heap = nums[:k]
     heapq.heapify(heap)                  # O(k)
     for x in nums[k:]:
         if x &gt; heap[0]:                  # beats the weakest of the elite?
-            heapq.heapreplace(heap, x)   # evict weakest, admit x — O(log k)
+            heapq.heapreplace(heap, x)   # evict weakest, admit x: O(log k)
     return heap</code></pre>
-  <p><strong>O(n log k)</strong> time, <strong>O(k)</strong> space. The counterintuitive detail interviewers probe: k <em>largest</em> uses a <em>min</em>-heap — the root is the eviction candidate. Streaming-friendly too: n never needs to fit in memory. (Also know: <code>heapq.nlargest(k, nums)</code> does this in one call; "kth largest" has an O(n)-average quickselect alternative — name it, offer the heap.)</p>
+  <p><strong>O(n log k)</strong> time, <strong>O(k)</strong> space. The counterintuitive detail interviewers probe: k <em>largest</em> uses a <em>min</em>-heap: the root is the eviction candidate. Streaming-friendly too: n never needs to fit in memory. (Also know: <code>heapq.nlargest(k, nums)</code> does this in one call; "kth largest" has an O(n)-average quickselect alternative: name it, offer the heap.)</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p><strong>Beam search</strong> is top-K as a decoding strategy: at each step, expand candidate sequences, score them, and keep only the k best in exactly this heap pattern — BFS (Lesson 20) with a bouncer. Top-k sampling does it over logits every single token. And vector-database retrieval returns "k nearest neighbors" maintained with — a size-k heap over similarity scores. This lesson is running in production every time you talk to a model.</p>
+    <p><strong>Beam search</strong> is top-K as a decoding strategy: at each step, expand candidate sequences, score them, and keep only the k best in exactly this heap pattern: BFS (Lesson 20) with a bouncer. Top-k sampling does it over logits every single token. And vector-database retrieval returns "k nearest neighbors" maintained with: a size-k heap over similarity scores. This lesson is running in production every time you talk to a model.</p>
   </div>
 
   <h2>Practice</h2>
@@ -127,7 +127,7 @@ heapq.heappush(h, (priority, task_id, task))</code></pre>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">heapify's O(n) — beating n pushes' O(n log n) — has a slick proof (most nodes sit near the bottom with short sift-downs). Ask your LLM of choice for it; it's a favorite follow-up question.</p>
+    <p class="lesson-ai-context">heapify's O(n), beating n pushes' O(n log n), has a slick proof (most nodes sit near the bottom with short sift-downs). Ask your LLM of choice for it; it's a favorite follow-up question.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Heaps &amp; Priority Queues. Focus on this skill: maintain &quot;the best element so far&quot; under constant insertion. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -146,25 +146,25 @@ renderQuiz("quiz", [
   {
     prompt: "Why does finding the k LARGEST elements use a MIN-heap?",
     options: [
-      "the root exposes the weakest current member — the only one a newcomer needs to beat",
+      "the root exposes the weakest current member: the only one a newcomer needs to beat",
       "min-heaps are faster than max-heaps in Python",
-      "it doesn't — a max-heap of size k is equivalent here",
+      "it doesn't: a max-heap of size k is equivalent here",
       "the min-heap keeps the k elements in sorted order"
     ],
     answer: 0,
-    explain: "The eviction decision is 'does x beat the worst of the elite?' — the worst must be O(1) accessible. A max-heap of size k would hide the eviction candidate at a leaf."
+    explain: "The eviction decision is 'does x beat the worst of the elite?': the worst must be O(1) accessible. A max-heap of size k would hide the eviction candidate at a leaf."
   },
   {
     code: "heap = [1, 3, 2, 8, 5, 4]\n# index:  0  1  2  3  4  5",
     prompt: "The children of the element at index 1 (value 3) are at indices…",
     options: ["3 and 4 (values 8, 5)", "2 and 3 (values 2, 8)", "4 and 5 (values 5, 4)", "0 and 2 (values 1, 2)"],
     answer: 0,
-    explain: "children of i = 2i+1, 2i+2 → 3 and 4. The formula IS the tree — no pointers exist. Check the invariant: 3 ≤ 8 and 3 ≤ 5 ✓."
+    explain: "children of i = 2i+1, 2i+2 → 3 and 4. The formula IS the tree: no pointers exist. Check the invariant: 3 ≤ 8 and 3 ≤ 5 ✓."
   },
   {
     prompt: "A heap differs from a BST in that…",
     options: [
-      "heaps order only parent-vs-descendants; BSTs also order left-vs-right — so heaps can't search, BSTs can",
+      "heaps order only parent-vs-descendants; BSTs also order left-vs-right, so heaps can't search, BSTs can",
       "heaps are always O(n) to insert into",
       "BSTs fit in arrays; heaps require pointers",
       "heaps store only numbers"

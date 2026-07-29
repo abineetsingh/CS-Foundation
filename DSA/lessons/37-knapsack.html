@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 37 — DP IV: Knapsack Patterns</title>
+<title>Lesson 37 - DP IV: Knapsack Patterns</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,15 +11,15 @@
 <main>
   <span class="kicker">Lesson 37 · Phase 4 · ~30 minutes</span>
   <h1>Dynamic Programming IV: Knapsack</h1>
-  <p class="lede">Today's skill: recognize "choose items under a budget" problems — 0/1 vs unbounded — and the state that solves them all.</p>
+  <p class="lede">Today's skill: recognize "choose items under a budget" problems, 0/1 vs unbounded, and the state that solves them all.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Knapsack is DP's most-disguised family: "Partition Equal Subset Sum," "Coin Change," and "Target Sum" look unrelated until you see the costume — items, a capacity, take-or-skip decisions. Learn the two canonical forms and the disguises fall away.</p>
+    <p>Knapsack is DP's most-disguised family: "Partition Equal Subset Sum," "Coin Change," and "Target Sum" look unrelated until you see the costume: items, a capacity, take-or-skip decisions. Learn the two canonical forms and the disguises fall away.</p>
   </div>
 
   <h2>0/1 knapsack: each item once</h2>
-  <p><em>Items with weights and values; capacity W; maximize value.</em> State: <code>dp[i][w]</code> = best value using the first i items within capacity w. Transition: item i's last-move menu — skip it, or (if it fits) take it:</p>
+  <p><em>Items with weights and values; capacity W; maximize value.</em> State: <code>dp[i][w]</code> = best value using the first i items within capacity w. Transition: item i's last-move menu: skip it, or (if it fits) take it:</p>
   <pre><code>def knapsack(weights, values, W):
     n = len(weights)
     dp = [[0] * (W + 1) for _ in range(n + 1)]
@@ -30,10 +30,10 @@
                 dp[i][w] = max(dp[i][w],
                                dp[i-1][w - weights[i-1]] + values[i-1])
     return dp[n][W]</code></pre>
-  <p><strong>O(n·W)</strong> — and pause on that: W is a <em>number</em>, not a count. This is called <em>pseudo-polynomial</em>: fine for W = 10,000, hopeless for W = 10¹⁸. Mentioning that distinction unprompted is a strong signal. Note the crucial index in the take-branch: <code>dp[i-1][…]</code> — the <em>previous</em> row — is what enforces "each item once."</p>
+  <p><strong>O(n·W)</strong>, and pause on that: W is a <em>number</em>, not a count. This is called <em>pseudo-polynomial</em>: fine for W = 10,000, hopeless for W = 10¹⁸. Mentioning that distinction unprompted is a strong signal. Note the crucial index in the take-branch: <code>dp[i-1][…]</code>: the <em>previous</em> row: is what enforces "each item once."</p>
 
-  <h2>Unbounded knapsack: items reusable — Coin Change</h2>
-  <p><em>Fewest coins (reusable denominations) summing to amount.</em> Reuse = the take-branch stays in the <em>same</em> row — which collapses naturally to 1-D:</p>
+  <h2>Unbounded knapsack: items reusable: Coin Change</h2>
+  <p><em>Fewest coins (reusable denominations) summing to amount.</em> Reuse = the take-branch stays in the <em>same</em> row, which collapses naturally to 1-D:</p>
   <pre><code>def coin_change(coins, amount):
     dp = [float("inf")] * (amount + 1)     # dp[a] = fewest coins making a
     dp[0] = 0                              # zero coins make zero
@@ -42,7 +42,7 @@
             if c &lt;= a and dp[a - c] + 1 &lt; dp[a]:
                 dp[a] = dp[a - c] + 1      # last coin was c
     return dp[amount] if dp[amount] != float("inf") else -1</code></pre>
-  <p>O(amount × len(coins)). The <code>inf</code> sentinel marks unreachable amounts — arithmetic-safe and checkable at the end (compare −1-style sentinels, which poison <code>min</code>).</p>
+  <p>O(amount × len(coins)). The <code>inf</code> sentinel marks unreachable amounts: arithmetic-safe and checkable at the end (compare −1-style sentinels, which poison <code>min</code>).</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-coins"></div>
@@ -61,17 +61,17 @@
       });
     }
     fr.push({ cells: cells(0),
-      note: "dp[a] = fewest coins totaling a; dp[0] = 0. Coins {1, 15, 25} — the exact system where greedy fails at 30. Scroll right as the strip fills; press play." });
+      note: "dp[a] = fewest coins totaling a; dp[0] = 0. Coins {1, 15, 25}: the exact system where greedy fails at 30. Scroll right as the strip fills; press play." });
     for (let a = 1; a <= A; a++) {
       let best = Infinity, bc = null;
       coins.forEach(c => { if (c <= a && dp[a - c] + 1 < best) { best = dp[a - c] + 1; bc = c; } });
       dp.push(best);
       fr.push({ cells: cells(a, bc !== null ? [a - bc] : []),
-        note: `dp[${a}]: try each coin as the LAST one — best is coin ${bc}: dp[${a - bc}] + 1 = <strong>${best}</strong>.` });
+        note: `dp[${a}]: try each coin as the LAST one: best is coin ${bc}: dp[${a - bc}] + 1 = <strong>${best}</strong>.` });
     }
     fr.push({ cells: cells(null, [30]),
-      note: "dp[30] = <strong>2</strong> (15 + 15). Greedy grabbed 25 first and needed 6 coins. The DP considered every possible last coin at every amount — what greedy missed, tabulation grinds out. O(amount &#215; coins)." });
-    Viz.player("viz-coins", { caption: "Coin Change: coins [1, 15, 25], amount 30 — where greedy fails, DP grinds", view: Viz.array, frames: fr, ms: 420 });
+      note: "dp[30] = <strong>2</strong> (15 + 15). Greedy grabbed 25 first and needed 6 coins. The DP considered every possible last coin at every amount: what greedy missed, tabulation grinds out. O(amount &#215; coins)." });
+    Viz.player("viz-coins", { caption: "Coin Change: coins [1, 15, 25], amount 30, where greedy fails, DP grinds", view: Viz.array, frames: fr, ms: 420 });
   })();
   </script>
 
@@ -83,11 +83,11 @@
     <tr><td>"Assign +/− signs to hit a target"</td><td>algebra first: positives must sum to (total+target)/2 → 0/1 count</td></tr>
     <tr><td>"Can you form the string from dictionary words?" (Word Break)</td><td>unbounded knapsack where 'capacity' is the string prefix</td></tr>
   </table>
-  <p>The recognition cue: <strong>a budget/target/capacity + items that consume it + take-or-skip choices.</strong> Then one question routes you: <em>can items repeat?</em> No → 0/1 (previous row). Yes → unbounded (same row). That index difference is the entire fork between the two forms — respect it, it's where knapsack bugs live.</p>
+  <p>The recognition cue: <strong>a budget/target/capacity + items that consume it + take-or-skip choices.</strong> Then one question routes you: <em>can items repeat?</em> No → 0/1 (previous row). Yes → unbounded (same row). That index difference is the entire fork between the two forms: respect it, it's where knapsack bugs live.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Resource allocation under budgets is ML-infrastructure daily life: packing training jobs into GPU-hours, selecting the best set of fine-tuning examples under a token budget, scheduling inference batches under a memory cap — knapsack relaxations everywhere. (True optimal is NP-hard, hence the pseudo-polynomial caveat and the greedy/approximate solutions production actually ships — Lesson 38's territory.)</p>
+    <p>Resource allocation under budgets is ML-infrastructure daily life: packing training jobs into GPU-hours, selecting the best set of fine-tuning examples under a token budget, scheduling inference batches under a memory cap: knapsack relaxations everywhere. (True optimal is NP-hard, hence the pseudo-polynomial caveat and the greedy/approximate solutions production actually ships: Lesson 38's territory.)</p>
   </div>
 
   <h2>Practice</h2>
@@ -101,7 +101,7 @@
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Explain to your LLM of choice — in words, no code — why the 0/1 take-branch reads the previous row but unbounded reads the current row. If the explanation takes more than three sentences, the fork isn't solid yet; drill it before Target Sum.</p>
+    <p class="lesson-ai-context">Explain to your LLM of choice, in words, no code, why the 0/1 take-branch reads the previous row but unbounded reads the current row. If the explanation takes more than three sentences, the fork isn't solid yet; drill it before Target Sum.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Dynamic Programming IV: Knapsack. Focus on this skill: recognize &quot;choose items under a budget&quot; problems. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -120,24 +120,24 @@ renderQuiz("quiz", [
   {
     prompt: "In 0/1 knapsack, the take-branch reads dp[i-1][w - weight] (previous row) because…",
     options: [
-      "having taken item i, the remaining capacity may only be filled with EARLIER items — i is spent",
+      "having taken item i, the remaining capacity may only be filled with EARLIER items; i is spent",
       "the previous row holds larger values",
       "rows must alternate to save memory",
       "item i's weight was subtracted in the previous iteration"
     ],
     answer: 0,
-    explain: "Row i−1 = 'worlds where item i was never available.' Landing there after taking i enforces once-only. Same row would allow taking i again — which is exactly what UNBOUNDED wants. One index, two algorithms."
+    explain: "Row i−1 = 'worlds where item i was never available.' Landing there after taking i enforces once-only. Same row would allow taking i again, which is exactly what UNBOUNDED wants. One index, two algorithms."
   },
   {
     prompt: "O(n·W) knapsack is 'pseudo-polynomial' because…",
     options: [
-      "W is a numeric VALUE from the input, not an input size — it can be exponentially large in the input's bit-length",
+      "W is a numeric VALUE from the input, not an input size; it can be exponentially large in the input's bit-length",
       "the constant factors are unusually large",
       "it only works for integer weights",
       "the table is two-dimensional"
     ],
     answer: 0,
-    explain: "Writing W takes log W bits, so W itself can dwarf the input length. n·W is polynomial in the VALUE, not the SIZE — fine for small budgets, useless for 10¹⁸. This nuance is a strong-candidate marker."
+    explain: "Writing W takes log W bits, so W itself can dwarf the input length. n·W is polynomial in the VALUE, not the SIZE: fine for small budgets, useless for 10¹⁸. This nuance is a strong-candidate marker."
   },
   {
     code: "\"Can nums = [1, 5, 11, 5] be split into\ntwo subsets of equal sum?\"",
@@ -161,7 +161,7 @@ renderQuiz("quiz", [
       "any large number works identically, including −1"
     ],
     answer: 0,
-    explain: "min(x, inf) = x — unreachable states never win, no special-casing. A −1 sentinel would poison every min() with bogus 'cheapness.' Sentinel choice is small but load-bearing."
+    explain: "min(x, inf) = x: unreachable states never win, no special-casing. A −1 sentinel would poison every min() with bogus 'cheapness.' Sentinel choice is small but load-bearing."
   },
   {
     prompt: "Review from 36: dp[i][j] for two-string problems means…",
@@ -172,7 +172,7 @@ renderQuiz("quiz", [
       "the number of edits made so far"
     ],
     answer: 0,
-    explain: "Prefix-pair states — with the +1 empty-prefix row/column as off-by-one armor (the prefix-sums convention from 09, third appearance). LCS, edit distance, and knapsack all share this skeleton."
+    explain: "Prefix-pair states: with the +1 empty-prefix row/column as off-by-one armor (the prefix-sums convention from 09, third appearance). LCS, edit distance, and knapsack all share this skeleton."
   }
 ]);
 </script>

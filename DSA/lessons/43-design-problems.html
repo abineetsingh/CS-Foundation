@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 43 — Design Problems</title>
+<title>Lesson 43 - Design Problems</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 43 · Phase 5 · ~30 minutes</span>
   <h1>Design Problems: Composing Structures to Hit Complexity Targets</h1>
-  <p class="lede">Today's skill: the "design a class where every operation must be O(…)" genre — solved by composing two structures that cover each other's weaknesses.</p>
+  <p class="lede">Today's skill: the "design a class where every operation must be O(…)" genre: solved by composing two structures that cover each other's weaknesses.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Design questions are the closest LeetCode gets to real engineering, which is why AI labs favor them — LRU Cache is quite possibly the single most-asked interview question at infrastructure-heavy companies. The skill is new: not finding an algorithm, but <em>composing data structures</em> so every required operation hits its complexity budget.</p>
+    <p>Design questions are the closest LeetCode gets to real engineering, which is why AI labs favor them: LRU Cache is quite possibly the single most-asked interview question at infrastructure-heavy companies. The skill is new: not finding an algorithm, but <em>composing data structures</em> so every required operation hits its complexity budget.</p>
   </div>
 
   <h2>The genre's one insight</h2>
@@ -23,7 +23,7 @@
 
   <h2>Worked: LRU Cache (the boss question)</h2>
   <p><em>Fixed capacity; <code>get(key)</code> and <code>put(key, value)</code> both O(1); on overflow, evict the least-recently-used item.</em></p>
-  <p>Requirements → structures: O(1) key lookup screams <em>hash map</em> (05); "recency order with O(1) move-to-front and evict-from-back" screams <em>doubly linked list</em> (12, plus prev pointers). Neither alone suffices; wired together they do — <strong>the map's values are pointers to list nodes</strong>:</p>
+  <p>Requirements → structures: O(1) key lookup screams <em>hash map</em> (05); "recency order with O(1) move-to-front and evict-from-back" screams <em>doubly linked list</em> (12, plus prev pointers). Neither alone suffices; wired together they do: <strong>the map's values are pointers to list nodes</strong>:</p>
   <pre><code>class Node:
     def __init__(self, key, val):
         self.key, self.val = key, val
@@ -62,7 +62,7 @@ class LRUCache:
             lru = self.tail.prev                # least-recent lives at the back
             self._unlink(lru)
             del self.map[lru.key]               # node stores key for THIS line</code></pre>
-  <p>Every operation: a dict op + a few pointer rewires — all O(1). Three design details worth narrating in an interview: <em>why doubly</em> linked (unlinking needs the predecessor in O(1)); <em>why nodes store keys</em> (eviction must delete from the map); <em>why two dummies</em> (no head/tail special cases — Lesson 12's trick, doubled). In production you'd say <code>OrderedDict</code> or <code>functools.lru_cache</code> — name them, then build it anyway; the building is the question.</p>
+  <p>Every operation: a dict op + a few pointer rewires: all O(1). Three design details worth narrating in an interview: <em>why doubly</em> linked (unlinking needs the predecessor in O(1)); <em>why nodes store keys</em> (eviction must delete from the map); <em>why two dummies</em> (no head/tail special cases: Lesson 12's trick, doubled). In production you'd say <code>OrderedDict</code> or <code>functools.lru_cache</code>: name them, then build it anyway; the building is the question.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-lru"></div>
@@ -79,32 +79,32 @@ class LRUCache:
     }
     const fr = [
       { lane: L([]), map: M([]),
-        note: "LRUCache(capacity = 2). The list lane tracks recency (most-recent on the LEFT); the map teleports to any node in O(1). Two structures, one gap each — wired together." },
+        note: "LRUCache(capacity = 2). The list lane tracks recency (most-recent on the LEFT); the map teleports to any node in O(1). Two structures, one gap each: wired together." },
       { lane: L(["a:1"], 0), map: M([{ k: "a", v: "&#8226;" }], "a"),
-        note: "put(a, 1): create the node, push_front, map[a] &#8594; node. BOTH structures updated — the sync discipline starts here." },
+        note: "put(a, 1): create the node, push_front, map[a] &#8594; node. BOTH structures updated: the sync discipline starts here." },
       { lane: L(["b:2", "a:1"], 0), map: M([{ k: "a", v: "&#8226;" }, { k: "b", v: "&#8226;" }], "b"),
-        note: "put(b, 2): b enters most-recent. Size 2 = capacity — the cache is full; the next insert must evict." },
+        note: "put(b, 2): b enters most-recent. Size 2 = capacity: the cache is full; the next insert must evict." },
       { lane: L(["a:1", "b:2"], 0), map: M([{ k: "a", v: "&#8226;" }, { k: "b", v: "&#8226;" }], "a"),
-        note: "get(a): the map jumps straight to a's node; unlink + push_front — touching REFRESHES. Note the quiet consequence: b just became least-recent." },
+        note: "get(a): the map jumps straight to a's node; unlink + push_front: touching REFRESHES. Note the quiet consequence: b just became least-recent." },
       { lane: L(["a:1", "b:2"], 1), map: M([{ k: "a", v: "&#8226;" }, { k: "b", v: "&#8226;" }], "b"),
-        note: "put(c, 3) — over capacity. Evict tail.prev = b's node. The node CARRIES its key, so <code>del map[b]</code> is O(1) — the sync detail everyone forgets." },
+        note: "put(c, 3): over capacity. Evict tail.prev = b's node. The node CARRIES its key, so <code>del map[b]</code> is O(1): the sync detail everyone forgets." },
       { lane: L(["c:3", "a:1"], 0), map: M([{ k: "a", v: "&#8226;" }, { k: "c", v: "&#8226;" }], "c"),
-        note: "b is gone from BOTH structures; c enters at the front. a survived the eviction because get(a) refreshed it — recency in action. Every op was a dict hop + pointer rewires: O(1)." }
+        note: "b is gone from BOTH structures; c enters at the front. a survived the eviction because get(a) refreshed it: recency in action. Every op was a dict hop + pointer rewires: O(1)." }
     ];
-    Viz.player("viz-lru", { caption: "LRU cache (capacity 2): put a, put b, get a, put c — watch the eviction choose", view: view, frames: fr });
+    Viz.player("viz-lru", { caption: "LRU cache (capacity 2): put a, put b, get a, put c: watch the eviction choose", view: view, frames: fr });
   })();
   </script>
 
   <h2>The same insight, twice more (recognition level)</h2>
   <ul>
-    <li><strong>Min Stack</strong> — O(1) push/pop/min: a stack, plus a <em>parallel stack of running minimums</em>. Two structures moving in lockstep; the second answers the query the first can't.</li>
-    <li><strong>Insert/Delete/GetRandom O(1)</strong> — dict + list: dict maps value→index; random picks from the list; deletion swaps the target with the <em>last</em> element then pops (O(1) — the swap-with-last trick, worth knowing by name).</li>
+    <li><strong>Min Stack</strong>: O(1) push/pop/min: a stack, plus a <em>parallel stack of running minimums</em>. Two structures moving in lockstep; the second answers the query the first can't.</li>
+    <li><strong>Insert/Delete/GetRandom O(1)</strong>: dict + list: dict maps value→index; random picks from the list; deletion swaps the target with the <em>last</em> element then pops (O(1): the swap-with-last trick, worth knowing by name).</li>
   </ul>
-  <p>The interview procedure: <em>write each required operation with its budget → pick a structure per requirement → define what "in sync" means → walk every operation proving both structures stay in sync and on budget.</em> Sync discipline is where bugs live (e.g., forgetting the map-delete on eviction) — state it explicitly.</p>
+  <p>The interview procedure: <em>write each required operation with its budget → pick a structure per requirement → define what "in sync" means → walk every operation proving both structures stay in sync and on budget.</em> Sync discipline is where bugs live (e.g., forgetting the map-delete on eviction): state it explicitly.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>LRU is not an exercise — it's THE cache policy: CPU caches, OS page tables, CDN edges, and yes, LLM inference: prefix/prompt caches evict least-recently-used entries, and vLLM's KV-cache block manager is an LRU-flavored allocator (Lesson 12's PagedAttention thread, completed). You will build or debug a cache in your first year at any infra-adjacent AI job. This lesson is that, miniaturized.</p>
+    <p>LRU is not an exercise; it's THE cache policy: CPU caches, OS page tables, CDN edges, and yes, LLM inference: prefix/prompt caches evict least-recently-used entries, and vLLM's KV-cache block manager is an LRU-flavored allocator (Lesson 12's PagedAttention thread, completed). You will build or debug a cache in your first year at any infra-adjacent AI job. This lesson is that, miniaturized.</p>
   </div>
 
   <h2>Practice</h2>
@@ -112,13 +112,13 @@ class LRUCache:
 
   <h2>After this lesson</h2>
   <ul>
-    <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"LRU Cache" video</a> — after building it yourself from this lesson's skeleton.</li>
-    <li>Problems: "Min Stack", "LRU Cache" (from scratch, twice this week — it must become automatic), "Insert Delete GetRandom O(1)".</li>
+    <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"LRU Cache" video</a>: after building it yourself from this lesson's skeleton.</li>
+    <li>Problems: "Min Stack", "LRU Cache" (from scratch, twice this week; it must become automatic), "Insert Delete GetRandom O(1)".</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Rebuild LRU from a blank file tomorrow, narrating the three design details. Your LLM of choice can inject the classic bugs (missing map-delete, single dummy, unlink-order mistakes) into a working version for you to find — debugging drills build the same muscle faster.</p>
+    <p class="lesson-ai-context">Rebuild LRU from a blank file tomorrow, narrating the three design details. Your LLM of choice can inject the classic bugs (missing map-delete, single dummy, unlink-order mistakes) into a working version for you to find: debugging drills build the same muscle faster.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Design Problems: Composing Structures to Hit Complexity Targets. Focus on this skill: the &quot;design a class where every operation must be O(…)&quot; genre. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -137,7 +137,7 @@ renderQuiz("quiz", [
   {
     prompt: "LRU Cache needs BOTH a hash map and a doubly linked list because…",
     options: [
-      "the map gives O(1) lookup but no order; the list gives O(1) reordering but no lookup — each covers the other's gap",
+      "the map gives O(1) lookup but no order; the list gives O(1) reordering but no lookup: each covers the other's gap",
       "two structures provide redundancy if one corrupts",
       "the list stores values too large for the map",
       "Python dicts cannot hold more than capacity entries"
@@ -148,7 +148,7 @@ renderQuiz("quiz", [
   {
     prompt: "Why must the linked list be DOUBLY linked?",
     options: [
-      "unlinking an arbitrary node in O(1) requires its predecessor — singly linked would need an O(n) walk to find it",
+      "unlinking an arbitrary node in O(1) requires its predecessor: singly linked would need an O(n) walk to find it",
       "doubly linked lists use less memory",
       "eviction happens at both ends simultaneously",
       "get() traverses backward"
@@ -159,13 +159,13 @@ renderQuiz("quiz", [
   {
     prompt: "Why does each Node store its key, not just its value?",
     options: [
-      "eviction finds the LRU node via the LIST — deleting it from the MAP requires knowing its key",
+      "eviction finds the LRU node via the LIST: deleting it from the MAP requires knowing its key",
       "keys make the nodes hashable",
       "duplicate values would collide otherwise",
-      "it's stylistic — the key is recoverable from the map"
+      "it's stylistic: the key is recoverable from the map"
     ],
     answer: 0,
-    explain: "The eviction path runs list-first (tail.prev), map-second (del map[lru.key]). Without the key on the node, you'd scan the map for the node — O(n), budget blown. Sync discipline, concretely."
+    explain: "The eviction path runs list-first (tail.prev), map-second (del map[lru.key]). Without the key on the node, you'd scan the map for the node: O(n), budget blown. Sync discipline, concretely."
   },
   {
     code: "\"Design a stack with O(1) push, pop, and getMin.\"",
@@ -177,18 +177,18 @@ renderQuiz("quiz", [
       "a stack that stores (value, global_min) recomputed on pop"
     ],
     answer: 0,
-    explain: "Push min(x, min_stack[-1]) alongside; pop both together — the min BELOW any point never changes, so it can be frozen per level. The heap fails: popping an arbitrary departed element isn't O(1)."
+    explain: "Push min(x, min_stack[-1]) alongside; pop both together: the min BELOW any point never changes, so it can be frozen per level. The heap fails: popping an arbitrary departed element isn't O(1)."
   },
   {
     prompt: "Review from 42: initializing that parallel structure as [[0] * cols] * rows would be a bug because…",
     options: [
-      "the outer * copies row REFERENCES — all rows alias one list",
+      "the outer * copies row REFERENCES: all rows alias one list",
       "multiplication doesn't work on nested lists",
       "the rows would be immutable",
       "it allocates rows lazily, causing IndexError"
     ],
     answer: 0,
-    explain: "Writes through one 'row' appear in all. [[0]*cols for _ in range(rows)] creates fresh rows. Third sighting of this gotcha — it should be reflexive now."
+    explain: "Writes through one 'row' appear in all. [[0]*cols for _ in range(rows)] creates fresh rows. Third sighting of this gotcha; it should be reflexive now."
   }
 ]);
 </script>

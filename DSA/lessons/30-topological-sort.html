@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 30 — Topological Sort</title>
+<title>Lesson 30 - Topological Sort</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,18 +11,18 @@
 <main>
   <span class="kicker">Lesson 30 · Phase 3 · ~30 minutes</span>
   <h1>Topological Sort: Ordering by Dependency</h1>
-  <p class="lede">Today's skill: order the nodes of a directed graph so every edge points forward — and detect when no such order exists (a cycle).</p>
+  <p class="lede">Today's skill: order the nodes of a directed graph so every edge points forward, and detect when no such order exists (a cycle).</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>"Course Schedule" — can you finish courses given prerequisites? — is a top-tier interview question, and it's topological sort verbatim. For your research ambitions this is the big one: <strong>autograd executes computation graphs in topological order</strong>. Understanding this lesson is understanding how PyTorch schedules your model.</p>
+    <p>"Course Schedule": can you finish courses given prerequisites?: is a top-tier interview question, and it's topological sort verbatim. For your research ambitions this is the big one: <strong>autograd executes computation graphs in topological order</strong>. Understanding this lesson is understanding how PyTorch schedules your model.</p>
   </div>
 
   <h2>The problem</h2>
   <p>A directed edge u → v means "u must come before v" (prerequisite, dependency, import). A <strong>topological order</strong> lists all nodes so every edge points left-to-right. Two facts anchor everything:</p>
   <ul>
-    <li>An order exists <strong>if and only if the graph has no directed cycle</strong> (a cycle means "a before b before … before a" — absurd). Cycle-free directed graphs are called <strong>DAGs</strong>.</li>
-    <li>Orders are generally not unique — any valid one is accepted.</li>
+    <li>An order exists <strong>if and only if the graph has no directed cycle</strong> (a cycle means "a before b before … before a": absurd). Cycle-free directed graphs are called <strong>DAGs</strong>.</li>
+    <li>Orders are generally not unique: any valid one is accepted.</li>
   </ul>
 
   <h2>Kahn's algorithm: peel the free nodes</h2>
@@ -47,7 +47,7 @@ def topo_sort(n, edges):                    # edges: (u, v) = u before v
                 q.append(nb)
 
     return order if len(order) == n else []   # leftovers ⇔ a cycle</code></pre>
-  <p><strong>O(V + E)</strong> — build, then each node enqueued once, each edge decremented once. The last line is the elegant part: nodes trapped in a cycle never reach in-degree 0, so they never enter <code>order</code>. <em>Counting</em> the output doubles as <em>cycle detection</em> — "Course Schedule" (can you finish?) is exactly <code>len(order) == n</code>, and "Course Schedule II" (give an order) is <code>order</code> itself.</p>
+  <p><strong>O(V + E)</strong>: build, then each node enqueued once, each edge decremented once. The last line is the elegant part: nodes trapped in a cycle never reach in-degree 0, so they never enter <code>order</code>. <em>Counting</em> the output doubles as <em>cycle detection</em>: "Course Schedule" (can you finish?) is exactly <code>len(order) == n</code>, and "Course Schedule II" (give an order) is <code>order</code> itself.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-kahn"></div>
@@ -62,7 +62,7 @@ def topo_sort(n, edges):                    # edges: (u, v) = u before v
     let q = ["0"];
     const lab = () => Object.fromEntries(Object.keys(indeg).map(k => [k, "in:" + indeg[k]]));
     fr.push({ nlabel: lab(), hl: { "0": "hl" },
-      note: "Labels = in-degree (unmet prerequisites). Only node 0 sits at in:0 — free to schedule right now. queue = [0]." });
+      note: "Labels = in-degree (unmet prerequisites). Only node 0 sits at in:0: free to schedule right now. queue = [0]." });
     while (q.length) {
       const n = q.shift();
       done[n] = "good"; order.push(n);
@@ -73,8 +73,8 @@ def topo_sort(n, edges):                    # edges: (u, v) = u before v
         note: `Schedule <strong>${n}</strong> &#8594; order = [${order.join(", ")}]. Its obligations are met: ${adj[n].length ? adj[n].map(m => m + " drops to in:" + indeg[m]).join(", ") : "no outgoing edges"}. ${freed.length ? "FREED: " + freed.join(", ") + " enter the queue. " : ""}queue = [${q.join(", ") || "empty"}].` });
     }
     fr.push({ nlabel: lab(), hl: Object.assign({}, done),
-      note: `order = [${order.join(", ")}] — all 4 nodes emitted &#8658; no cycle. (Add an edge 3&#8594;0 and every node starves above in:0 — detection for free.) This is literally autograd's forward-pass schedule; backprop runs it in reverse.` });
-    Viz.player("viz-kahn", { caption: "Kahn's algorithm on 0&#8594;1, 0&#8594;2, 1&#8594;3, 2&#8594;3 — peel the free nodes", view: Viz.graph(cfg), frames: fr });
+      note: `order = [${order.join(", ")}]: all 4 nodes emitted &#8658; no cycle. (Add an edge 3&#8594;0 and every node starves above in:0: detection for free.) This is literally autograd's forward-pass schedule; backprop runs it in reverse.` });
+    Viz.player("viz-kahn", { caption: "Kahn's algorithm on 0&#8594;1, 0&#8594;2, 1&#8594;3, 2&#8594;3: peel the free nodes", view: Viz.graph(cfg), frames: fr });
   })();
   </script>
 
@@ -86,11 +86,11 @@ def topo_sort(n, edges):                    # edges: (u, v) = u before v
     <tr><td>"in what order?" (dependencies given)</td><td>return the order</td></tr>
     <tr><td>"alien dictionary" (derive letter order from sorted words)</td><td>build the constraint edges yourself, then topo-sort</td></tr>
   </table>
-  <p>The DFS alternative (post-order, reversed — every node emits after everything it points to) is worth knowing exists; Kahn's is easier to get right under pressure and its "process when in-degree hits zero" logic <em>is</em> how real schedulers work. One tool, well understood, beats two half-known.</p>
+  <p>The DFS alternative (post-order, reversed: every node emits after everything it points to) is worth knowing exists; Kahn's is easier to get right under pressure and its "process when in-degree hits zero" logic <em>is</em> how real schedulers work. One tool, well understood, beats two half-known.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>This is the closest an interview topic comes to your research goal. A model's forward pass must run ops in topological order (inputs before the ops consuming them); backprop runs the <em>reverse</em> topological order — that's the entire scheduling story of autograd. Same algorithm builds your software: <code>make</code>, package managers resolving install order, Airflow DAGs orchestrating training pipelines. "It's a DAG" is engineering shorthand you'll now never misparse.</p>
+    <p>This is the closest an interview topic comes to your research goal. A model's forward pass must run ops in topological order (inputs before the ops consuming them); backprop runs the <em>reverse</em> topological order; that's the entire scheduling story of autograd. Same algorithm builds your software: <code>make</code>, package managers resolving install order, Airflow DAGs orchestrating training pipelines. "It's a DAG" is engineering shorthand you'll now never misparse.</p>
   </div>
 
   <h2>Practice</h2>
@@ -99,7 +99,7 @@ def topo_sort(n, edges):                    # edges: (u, v) = u before v
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"Course Schedule", "Course Schedule II" videos</a>.</li>
-    <li>Problems: "Course Schedule", "Course Schedule II"; stretch: "Alien Dictionary" (premium/hard — the modeling step is the lesson).</li>
+    <li>Problems: "Course Schedule", "Course Schedule II"; stretch: "Alien Dictionary" (premium/hard: the modeling step is the lesson).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -129,42 +129,42 @@ renderQuiz("quiz", [
       "has more nodes than edges"
     ],
     answer: 0,
-    explain: "A cycle is a circular 'before' chain — unsatisfiable. Everything else is orderable. Connectivity is irrelevant: disconnected DAGs order fine."
+    explain: "A cycle is a circular 'before' chain: unsatisfiable. Everything else is orderable. Connectivity is irrelevant: disconnected DAGs order fine."
   },
   {
     code: "return order if len(order) == n else []",
     prompt: "Why do leftover nodes prove a cycle?",
     options: [
-      "nodes in a cycle wait on each other — none ever reaches in-degree 0",
+      "nodes in a cycle wait on each other: none ever reaches in-degree 0",
       "the queue drops nodes when it grows past n",
       "leftover nodes must have negative in-degree",
       "duplicate edges inflate the count past n"
     ],
     answer: 0,
-    explain: "Every member of a cycle has an in-edge from within the cycle; freeing any requires first freeing another — deadlock. They starve outside the queue forever. Detection for free."
+    explain: "Every member of a cycle has an in-edge from within the cycle; freeing any requires first freeing another: deadlock. They starve outside the queue forever. Detection for free."
   },
   {
     code: "courses: 0→1, 0→2, 1→3, 2→3\n(u→v means u is a prerequisite of v)",
     prompt: "Which is a valid topological order?",
     options: ["0, 2, 1, 3", "3, 1, 2, 0", "0, 3, 1, 2", "1, 0, 2, 3"],
     answer: 0,
-    explain: "0 first (no prereqs); 1 and 2 in either order after 0; 3 last (needs both). '0,2,1,3' ✓. Multiple valid orders exist — 0,1,2,3 also works; the wrong options each break an edge."
+    explain: "0 first (no prereqs); 1 and 2 in either order after 0; 3 last (needs both). '0,2,1,3' ✓. Multiple valid orders exist: 0,1,2,3 also works; the wrong options each break an edge."
   },
   {
     prompt: "Backprop visits computation-graph nodes in reverse topological order because…",
     options: [
-      "a node's gradient needs the gradients of every node that CONSUMES its output — its dependents must go first",
+      "a node's gradient needs the gradients of every node that CONSUMES its output: its dependents must go first",
       "reverse order visits the cheapest operations first",
       "gradients are stored in a stack, which reverses naturally",
       "forward and backward orders are independent choices"
     ],
     answer: 0,
-    explain: "Chain rule: dL/dx sums contributions through every consumer of x. Consumers must be resolved first — dependency edges flipped — hence reverse topo order. Your interview topic IS autograd's scheduler."
+    explain: "Chain rule: dL/dx sums contributions through every consumer of x. Consumers must be resolved first, dependency edges flipped, hence reverse topo order. Your interview topic IS autograd's scheduler."
   },
   {
     prompt: "Review from 29: 'minimum minutes for rot to spread everywhere' used which technique?",
     options: [
-      "multi-source BFS with the level-size trick — levels are time-steps",
+      "multi-source BFS with the level-size trick: levels are time-steps",
       "DFS from each rotten orange, taking the max depth",
       "topological sort of the fresh oranges",
       "binary search on the number of minutes"

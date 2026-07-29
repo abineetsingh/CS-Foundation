@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 15 — Binary Search II</title>
+<title>Lesson 15 - Binary Search II</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,7 +11,7 @@
 <main>
   <span class="kicker">Lesson 15 · Phase 1 · ~25 minutes</span>
   <h1>Binary Search II: Searching the Answer Space</h1>
-  <p class="lede">Today's skill: binary search where there is no array at all — searching over possible <em>answers</em>.</p>
+  <p class="lede">Today's skill: binary search where there is no array at all: searching over possible <em>answers</em>.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
@@ -32,7 +32,7 @@ feasible(x): no   no   no   yes  yes  yes  yes
 
   <h2>Worked example: Koko Eating Bananas</h2>
   <p><em>Koko has piles of bananas and h hours; eating speed k means each pile takes ⌈pile/k⌉ hours. Find the minimum k to finish in time.</em></p>
-  <p>Model it: candidates are speeds 1..max(piles). The question "can Koko finish at speed k?" is monotonic — faster never hurts. So:</p>
+  <p>Model it: candidates are speeds 1..max(piles). The question "can Koko finish at speed k?" is monotonic: faster never hurts. So:</p>
   <pre><code>import math
 
 def min_eating_speed(piles, h):
@@ -43,11 +43,11 @@ def min_eating_speed(piles, h):
     while lo &lt; hi:
         mid = (lo + hi) // 2
         if feasible(mid):
-            hi = mid                       # mid works — try smaller, keep mid
+            hi = mid                       # mid works: try smaller, keep mid
         else:
-            lo = mid + 1                   # mid fails — everything ≤ mid fails
+            lo = mid + 1                   # mid fails: everything ≤ mid fails
     return lo</code></pre>
-  <p>Cost: O(n) per feasibility check × O(log(max_pile)) checks = <strong>O(n log M)</strong>. Note this is the <em>leftmost</em> template from Lesson 14 — "first k where feasible is yes" is literally <code>bisect_left</code> over an invisible boolean array.</p>
+  <p>Cost: O(n) per feasibility check × O(log(max_pile)) checks = <strong>O(n log M)</strong>. Note this is the <em>leftmost</em> template from Lesson 14: "first k where feasible is yes" is literally <code>bisect_left</code> over an invisible boolean array.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-koko"></div>
@@ -69,22 +69,22 @@ def min_eating_speed(piles, h):
     }
     let lo = 1, hi = K;
     fr.push({ cells: cells(), noIdx: true,
-      note: "Candidate speeds 1..11 — the invisible boolean array. Somewhere in here sits the boundary no|no|…|yes|yes. Find it without testing them all." });
+      note: "Candidate speeds 1..11: the invisible boolean array. Somewhere in here sits the boundary no|no|…|yes|yes. Find it without testing them all." });
     while (lo < hi) {
       const mid = (lo + hi) >> 1, hrs = hoursAt(mid), ok = hrs <= h;
       known[mid] = ok;
       fr.push({ cells: cells(mid, ok ? "good" : "bad"), noIdx: true,
         ptrs: pt(pt(pt({}, lo - 1, "lo"), hi - 1, "hi"), mid - 1, "mid"),
         note: `feasible(${mid})? hours = ${hrs} ${ok
-          ? "&#8804; 8 &#10003; — mid works, and every FASTER speed is now pointless. hi = mid (mid stays: it might BE the minimum)."
-          : "&gt; 8 &#10007; — too slow, and everything slower fails too (monotonicity!). lo = mid + 1."}` });
+          ? "&#8804; 8 &#10003;: mid works, and every FASTER speed is now pointless. hi = mid (mid stays: it might BE the minimum)."
+          : "&gt; 8 &#10007;: too slow, and everything slower fails too (monotonicity!). lo = mid + 1."}` });
       if (ok) { for (let k2 = mid + 1; k2 <= hi; k2++) dim.add(k2); hi = mid; }
       else { for (let k2 = lo; k2 <= mid; k2++) dim.add(k2); lo = mid + 1; }
     }
     fr.push({ cells: Array.from({ length: K }, (_, i) => i + 1 === lo ? { v: i + 1, cls: "good" } :
         { v: known[i + 1] === undefined ? i + 1 : (known[i + 1] ? "&#10003;" : "&#10007;"), cls: "dim" }), noIdx: true,
-      note: `Answer: speed ${lo} — found with ${Object.keys(known).length} feasibility checks instead of 11. Total: O(n log M), and most candidates were never tested at all.` });
-    Viz.player("viz-koko", { caption: "Koko (piles [3,6,7,11], h = 8) — binary searching an ANSWER SPACE", view: Viz.array, frames: fr });
+      note: `Answer: speed ${lo}: found with ${Object.keys(known).length} feasibility checks instead of 11. Total: O(n log M), and most candidates were never tested at all.` });
+    Viz.player("viz-koko", { caption: "Koko (piles [3,6,7,11], h = 8): binary searching an ANSWER SPACE", view: Viz.array, frames: fr });
   })();
   </script>
 
@@ -98,25 +98,25 @@ def min_eating_speed(piles, h):
   <p>The interview script: <em>"The answer lies in [lo, hi]. Feasibility is monotonic because ___. So I'll binary search the answer and write an O(n) checker."</em> Three sentences, and the hard problem is two easy ones.</p>
 
   <h3>Also in this family: rotated sorted arrays</h3>
-  <p>"Search in Rotated Sorted Array" keeps the array but bends the rule: after computing mid, <em>one half is always still sorted</em> — decide which, check if the target's in it, discard accordingly. Same elimination logic, locally applied. Try it after the main problems.</p>
+  <p>"Search in Rotated Sorted Array" keeps the array but bends the rule: after computing mid, <em>one half is always still sorted</em>: decide which, check if the target's in it, discard accordingly. Same elimination logic, locally applied. Try it after the main problems.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>"Find the largest batch size that doesn't OOM" and "find the highest learning rate that doesn't diverge" are answer-space binary searches every ML engineer runs, sometimes by hand without noticing. Monotonic feasibility is also the shape of scaling-law sweeps: bigger compute budget, monotonically better loss — search the boundary you can afford.</p>
+    <p>"Find the largest batch size that doesn't OOM" and "find the highest learning rate that doesn't diverge" are answer-space binary searches every ML engineer runs, sometimes by hand without noticing. Monotonic feasibility is also the shape of scaling-law sweeps: bigger compute budget, monotonically better loss: search the boundary you can afford.</p>
   </div>
 
   <h2>Practice</h2>
   <div id="quiz"></div>
 
-  <h2>After this lesson — pause point</h2>
+  <h2>After this lesson: pause point</h2>
   <ul>
-    <li><strong>Primary source</strong>: NeetCode's <a href="https://neetcode.io/roadmap">"Koko Eating Bananas" video</a> — after attempting it.</li>
-    <li>Problems: "Koko Eating Bananas", "Search in Rotated Sorted Array". These are true mediums — expect a fight; report how it went.</li>
+    <li><strong>Primary source</strong>: NeetCode's <a href="https://neetcode.io/roadmap">"Koko Eating Bananas" video</a>: after attempting it.</li>
+    <li>Problems: "Koko Eating Bananas", "Search in Rotated Sorted Array". These are true mediums: expect a fight; report how it went.</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">If "monotonic feasibility" clicks, you've crossed a real threshold — this is the first pattern that's about modeling, not code. Tell your LLM of choice how the two problems went; it recalibrates everything after this.</p>
+    <p class="lesson-ai-context">If "monotonic feasibility" clicks, you've crossed a real threshold; this is the first pattern that's about modeling, not code. Tell your LLM of choice how the two problems went; it recalibrates everything after this.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Binary Search II: Searching the Answer Space. Focus on this skill: binary search where there is no array at all. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -141,7 +141,7 @@ renderQuiz("quiz", [
       "the range [lo, hi] must contain exactly one 'yes'"
     ],
     answer: 0,
-    explain: "Elimination is only sound if one test speaks for an entire half. Monotonicity is to answer-space search what sortedness is to array search — same theorem, new costume."
+    explain: "Elimination is only sound if one test speaks for an entire half. Monotonicity is to answer-space search what sortedness is to array search: same theorem, new costume."
   },
   {
     code: "\"Ship packages (weights given, order fixed) within D days.\nFind the minimum ship capacity.\"",
@@ -153,19 +153,19 @@ renderQuiz("quiz", [
       "indices [0, n−1]; check: weights[mid] fits on the ship"
     ],
     answer: 0,
-    explain: "lo = max(weights) (the biggest single package must fit); hi = sum (one day ships all). Greedily simulate loading to count days — O(n) — and binary search capacity."
+    explain: "lo = max(weights) (the biggest single package must fit); hi = sum (one day ships all). Greedily simulate loading to count days, O(n), and binary search capacity."
   },
   {
     code: "if feasible(mid):\n    hi = mid\nelse:\n    lo = mid + 1",
     prompt: "Why hi = mid rather than hi = mid − 1?",
     options: [
-      "mid works and might BE the minimal answer — it must stay a candidate",
+      "mid works and might BE the minimal answer; it must stay a candidate",
       "mid − 1 could underflow below zero",
       "it makes the loop run one iteration fewer",
       "feasible(mid) will be re-checked to confirm"
     ],
     answer: 0,
-    explain: "We're hunting the boundary 'first yes.' A yes at mid doesn't rule mid out — it rules out everything ABOVE mid. Contrast the else: a no rules mid itself out, hence +1. Pure invariant reasoning."
+    explain: "We're hunting the boundary 'first yes.' A yes at mid doesn't rule mid out; it rules out everything ABOVE mid. Contrast the else: a no rules mid itself out, hence +1. Pure invariant reasoning."
   },
   {
     prompt: "min_eating_speed does O(n) work per check over a range of size M. Total time?",
@@ -176,13 +176,13 @@ renderQuiz("quiz", [
   {
     prompt: "Review from 14: the loop lo <= hi with updates mid ± 1 corresponds to which range convention?",
     options: [
-      "inclusive [lo, hi] — empty exactly when lo > hi",
-      "half-open [lo, hi) — empty exactly when lo == hi",
-      "exclusive (lo, hi) — empty when hi − lo ≤ 1",
-      "any convention — the three parts are independent"
+      "inclusive [lo, hi]: empty exactly when lo > hi",
+      "half-open [lo, hi): empty exactly when lo == hi",
+      "exclusive (lo, hi): empty when hi − lo ≤ 1",
+      "any convention: the three parts are independent"
     ],
     answer: 0,
-    explain: "The three parts (init, condition, updates) come as a matched set per convention. Mixing sets — e.g., <= with hi = mid — is where infinite loops are born."
+    explain: "The three parts (init, condition, updates) come as a matched set per convention. Mixing sets: e.g., <= with hi = mid: is where infinite loops are born."
   }
 ]);
 </script>

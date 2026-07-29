@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 01 — Big-O: Reading the Cost of Code</title>
+<title>Lesson 01 - Big-O: Reading the Cost of Code</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -15,17 +15,17 @@
 
   <div class="mission">
     <span class="callout-label">Why this, first</span>
-    <p>Every interview answer you ever give ends with the question <em>“what's the complexity?”</em> — at AI labs especially, where efficiency at scale is the whole business. Big-O is the lens through which all other DSA topics are seen, so it comes before any data structure.</p>
+    <p>Every interview answer you ever give ends with the question <em>“what's the complexity?”</em>: at AI labs especially, where efficiency at scale is the whole business. Big-O is the lens through which all other DSA topics are seen, so it comes before any data structure.</p>
   </div>
 
   <h2>What Big-O actually measures</h2>
   <p>Big-O does <strong>not</strong> measure seconds. It measures <strong>how the amount of work grows as the input grows</strong>. If you double the input:</p>
   <ul>
-    <li><code>O(1)</code> — work stays the same (<em>constant</em>)</li>
-    <li><code>O(log n)</code> — work grows by one step (<em>logarithmic</em>)</li>
-    <li><code>O(n)</code> — work doubles (<em>linear</em>)</li>
-    <li><code>O(n log n)</code> — work slightly more than doubles (<em>the cost of sorting</em>)</li>
-    <li><code>O(n²)</code> — work quadruples (<em>quadratic</em>)</li>
+    <li><code>O(1)</code>: work stays the same (<em>constant</em>)</li>
+    <li><code>O(log n)</code>: work grows by one step (<em>logarithmic</em>)</li>
+    <li><code>O(n)</code>: work doubles (<em>linear</em>)</li>
+    <li><code>O(n log n)</code>: work slightly more than doubles (<em>the cost of sorting</em>)</li>
+    <li><code>O(n²)</code>: work quadruples (<em>quadratic</em>)</li>
   </ul>
   <p>That's the entire vocabulary you need for now. These five classes cover the overwhelming majority of interview answers.</p>
 
@@ -37,55 +37,55 @@
   <h2>The four reading rules</h2>
   <p>To find a snippet's Big-O, apply these mechanically:</p>
   <ol>
-    <li><strong>Sequential blocks add — keep only the biggest.</strong> Two loops in a row is still <code>O(n)</code>.</li>
+    <li><strong>Sequential blocks add: keep only the biggest.</strong> Two loops in a row is still <code>O(n)</code>.</li>
     <li><strong>Nested blocks multiply.</strong> A loop inside a loop over the same input is <code>O(n·n) = O(n²)</code>.</li>
-    <li><strong>Drop constants.</strong> Three operations per element is still <code>O(n)</code> — growth is what matters, not the multiplier.</li>
+    <li><strong>Drop constants.</strong> Three operations per element is still <code>O(n)</code>: growth is what matters, not the multiplier.</li>
     <li><strong>Drop lower-order terms.</strong> <code>n² + n</code> is just <code>O(n²)</code>; for n = 1,000,000 the <code>n</code> part is a rounding error.</li>
   </ol>
 
   <h2>Three worked examples</h2>
 
-  <h3>Example 1 — constant: O(1)</h3>
+  <h3>Example 1: constant: O(1)</h3>
   <pre><code>def first_item(arr):
     return arr[0]</code></pre>
   <p>Whether <code>arr</code> has ten elements or ten billion, this is one index lookup. Python lists are arrays underneath, so <code>arr[0]</code> jumps straight to the answer. <strong>O(1)</strong>.</p>
 
-  <h3>Example 2 — linear: O(n)</h3>
+  <h3>Example 2: linear: O(n)</h3>
   <pre><code>def total(arr):
     result = 0
     for x in arr:        # runs n times
         result += x      # O(1) work each time
     return result</code></pre>
-  <p>One pass, constant work per element: <code>n × O(1)</code> = <strong>O(n)</strong>. (The <code>result = 0</code> line is O(1) — rule 1 says the loop dominates.)</p>
+  <p>One pass, constant work per element: <code>n × O(1)</code> = <strong>O(n)</strong>. (The <code>result = 0</code> line is O(1): rule 1 says the loop dominates.)</p>
 
-  <h3>Example 3 — quadratic: O(n²)</h3>
+  <h3>Example 3: quadratic: O(n²)</h3>
   <pre><code>def has_duplicate(arr):
     for i in range(len(arr)):          # n times
         for j in range(i + 1, len(arr)):   # up to n times each
             if arr[i] == arr[j]:
                 return True
     return False</code></pre>
-  <p>A loop inside a loop, both over the input — rule 2 says multiply: <strong>O(n²)</strong>. (The inner loop averages n/2 iterations, but rule 3 drops the ½.) In a few lessons you'll learn how a hash set turns this exact problem into O(n) — that upgrade is the single most common interview move.</p>
+  <p>A loop inside a loop, both over the input: rule 2 says multiply: <strong>O(n²)</strong>. (The inner loop averages n/2 iterations, but rule 3 drops the ½.) In a few lessons you'll learn how a hash set turns this exact problem into O(n); that upgrade is the single most common interview move.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Transformer attention compares every token with every other token — the same all-pairs shape as Example 3. That's why attention is <strong>O(n²)</strong> in sequence length, why long context windows are expensive, and why so much research (FlashAttention, sparse attention, state-space models) attacks exactly this term. You can now read that sentence in any paper and know precisely what it means.</p>
+    <p>Transformer attention compares every token with every other token: the same all-pairs shape as Example 3. That's why attention is <strong>O(n²)</strong> in sequence length, why long context windows are expensive, and why so much research (FlashAttention, sparse attention, state-space models) attacks exactly this term. You can now read that sentence in any paper and know precisely what it means.</p>
   </div>
 
   <h2>Practice: name the complexity</h2>
-  <p>Answer from memory — no scrolling back up. Getting one wrong and reading why is where the learning happens.</p>
+  <p>Answer from memory: no scrolling back up. Getting one wrong and reading why is where the learning happens.</p>
   <div id="quiz"></div>
 
   <h2>After this lesson</h2>
   <ul>
-    <li><strong>Primary source</strong>: watch the first two chapters ("Introduction" and "RAM &amp; Big-O") of <a href="https://neetcode.io/courses/dsa-for-beginners/0">NeetCode — DSA for Beginners</a> (free). It's the spine of this whole curriculum.</li>
+    <li><strong>Primary source</strong>: watch the first two chapters ("Introduction" and "RAM &amp; Big-O") of <a href="https://neetcode.io/courses/dsa-for-beginners/0">NeetCode - DSA for Beginners</a> (free). It's the spine of this whole curriculum.</li>
     <li>Going deeper: the "Analysis" chapter of <a href="https://runestone.academy/ns/books/published/pythonds3/index.html">Miller &amp; Ranum's free interactive textbook</a> derives all of this properly.</li>
-    <li>Keep the <a href="../reference/big-o-cheatsheet.html">Big-O cheat sheet</a> handy — it also has the costs of Python built-ins (some will surprise you: <code>x in list</code> is O(n)!).</li>
+    <li>Keep the <a href="../reference/big-o-cheatsheet.html">Big-O cheat sheet</a> handy; it also has the costs of Python built-ins (some will surprise you: <code>x in list</code> is O(n)!).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">If anything here is unclear — why log n means "halving," why constants get dropped, anything — go back to your LLM of choice and ask. Follow-up questions are the point, not an interruption. When you're done, say so: the next lesson (arrays &amp; what Python lists really do) builds directly on this one.</p>
+    <p class="lesson-ai-context">If anything here is unclear, why log n means "halving," why constants get dropped, anything, go back to your LLM of choice and ask. Follow-up questions are the point, not an interruption. When you're done, say so: the next lesson (arrays &amp; what Python lists really do) builds directly on this one.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Big-O: Reading the Cost of Code. Focus on this skill: look at a short piece of Python and name how its cost grows as the input grows. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -127,21 +127,21 @@ renderQuiz("quiz", [
     prompt: "Time complexity?",
     options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
     answer: 1,
-    explain: "The problem halves every iteration — the signature of O(log n). Even n = 1,000,000 takes only ~20 steps. Binary search works this way."
+    explain: "The problem halves every iteration: the signature of O(log n). Even n = 1,000,000 takes only ~20 steps. Binary search works this way."
   },
   {
     code: "def stats(arr):\n    total = 0\n    for x in arr:\n        total += x\n    count = 0\n    for x in arr:\n        if x > 0:\n            count += 1\n    return total, count",
     prompt: "Time complexity?",
     options: ["O(n)", "O(2n)", "O(n²)", "O(n log n)"],
     answer: 0,
-    explain: "The loops are sequential, not nested — they add, giving 2n, and rule 3 drops the constant: O(n). “O(2n)” is never the right final answer."
+    explain: "The loops are sequential, not nested; they add, giving 2n, and rule 3 drops the constant: O(n). “O(2n)” is never the right final answer."
   },
   {
     code: "def closest_pair(arr):\n    arr.sort()\n    best = None\n    for i in range(len(arr) - 1):\n        gap = arr[i + 1] - arr[i]\n        if best is None or gap < best:\n            best = gap\n    return best",
     prompt: "Time complexity?",
     options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
     answer: 1,
-    explain: "Sort is O(n log n), the loop after it is O(n). Sequential blocks: keep the biggest — O(n log n). “Sort first” almost always makes the sort the dominant term."
+    explain: "Sort is O(n log n), the loop after it is O(n). Sequential blocks: keep the biggest: O(n log n). “Sort first” almost always makes the sort the dominant term."
   }
 ]);
 </script>

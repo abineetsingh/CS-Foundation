@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 11 — The v1 Architecture</title>
+<title>Lesson 11 - The v1 Architecture</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <style>
@@ -17,35 +17,35 @@
 <main>
   <span class="kicker">Lesson 11 · ~35 minutes · Systems Design · drill</span>
   <h1>The v1 Architecture</h1>
-  <p class="lede">One skill, learned today: draw the standard scalable web architecture from memory, narrating every box — then wield it in your first design drill.</p>
+  <p class="lede">One skill, learned today: draw the standard scalable web architecture from memory, narrating every box: then wield it in your first design drill.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>This diagram is the opening move of nearly every system design answer — the shared canvas onto which specifics get added. Ten lessons built it box by box; today it becomes one picture you own. This is the phase 1 milestone.</p>
+    <p>This diagram is the opening move of nearly every system design answer: the shared canvas onto which specifics get added. Ten lessons built it box by box; today it becomes one picture you own. This is the phase 1 milestone.</p>
   </div>
 
   <h2>The assembly</h2>
-  <p>Every box below earned its place in a previous lesson. Watch a single read request cross the whole thing, then <strong>close your eyes and redraw it</strong> — that retrieval is the actual exercise:</p>
+  <p>Every box below earned its place in a previous lesson. Watch a single read request cross the whole thing, then <strong>close your eyes and redraw it</strong>; that retrieval is the actual exercise:</p>
   <div id="flow"></div>
-  <p>Two honest gaps in v1, flagged so you know the map isn't finished: the database is still a single box (replication and sharding are phase 2), and everything here is synchronous — no queues, no background work (phase 3). Interviewers respect hearing you name the limits of your own diagram.</p>
+  <p>Two honest gaps in v1, flagged so you know the map isn't finished: the database is still a single box (replication and sharding are phase 2), and everything here is synchronous: no queues, no background work (phase 3). Interviewers respect hearing you name the limits of your own diagram.</p>
 
   <h2>Drill: Twitter-lite, for real this time</h2>
-  <p>Paper and pen — the medium matters; interviews happen on whiteboards, not in editors. Work each step <em>before</em> opening its answer. Design: <em>a text-only Twitter clone — post tweets, follow users, read a home timeline.</em></p>
+  <p>Paper and pen: the medium matters; interviews happen on whiteboards, not in editors. Work each step <em>before</em> opening its answer. Design: <em>a text-only Twitter clone: post tweets, follow users, read a home timeline.</em></p>
 
-  <h3>Step 1 — Requirements (3 minutes)</h3>
+  <h3>Step 1: Requirements (3 minutes)</h3>
   <p>List functional requirements (what it does) and non-functional ones (how well). Aim for 3–4 of each.</p>
   <details><summary>Compare your answer</summary>
     <p><strong>Functional:</strong> post a tweet (≤280 chars) · follow/unfollow · home timeline of followees' tweets, newest first · view a user's tweets.
-    <strong>Non-functional:</strong> 10 M DAU scale · reads dominate ~100:1 · timeline should feel instant (&lt;200 ms) · seconds-stale timelines acceptable — availability over freshness. That last sentence is a tradeoff <em>declaration</em>; interviewers reward it.</p>
+    <strong>Non-functional:</strong> 10 M DAU scale · reads dominate ~100:1 · timeline should feel instant (&lt;200 ms) · seconds-stale timelines acceptable: availability over freshness. That last sentence is a tradeoff <em>declaration</em>; interviewers reward it.</p>
   </details>
 
-  <h3>Step 2 — Envelope (3 minutes)</h3>
-  <p>10 M DAU, 100 timeline reads/day each, 1 tweet/day each, tweet ≈ 0.5 KB. Compute read QPS, write QPS, storage/year. (Lesson 06 method — no peeking at it.)</p>
+  <h3>Step 2: Envelope (3 minutes)</h3>
+  <p>10 M DAU, 100 timeline reads/day each, 1 tweet/day each, tweet ≈ 0.5 KB. Compute read QPS, write QPS, storage/year. (Lesson 06 method: no peeking at it.)</p>
   <details><summary>Compare your answer</summary>
     <p>Reads: 10⁹/day ÷ 10⁵ ≈ <strong>10,000 QPS</strong> (peak ~50k). Writes: 10⁷ ÷ 10⁵ ≈ <strong>100 QPS</strong>. Storage: 5 GB/day ≈ <strong>1.8 TB/yr</strong> ×3 replicas. Conclusion to say out loud: writes trivial, storage modest, <em>reads are the entire problem</em> → cache hard.</p>
   </details>
 
-  <h3>Step 3 — API (3 minutes)</h3>
+  <h3>Step 3: API (3 minutes)</h3>
   <p>Write the endpoints, lesson-02 style.</p>
   <details><summary>Compare your answer</summary>
     <pre><code>POST /tweets                     create (body: text)
@@ -53,22 +53,22 @@ GET  /timeline?limit=20&amp;cursor=…  home timeline, paginated
 POST /users/42/follow            follow user 42
 DELETE /users/42/follow          unfollow
 GET  /users/42/tweets?limit=20   a user's page</code></pre>
-    <p>Nouns, pagination, and a cursor (not offset) for the timeline — infinite scroll over shifting data.</p>
+    <p>Nouns, pagination, and a cursor (not offset) for the timeline: infinite scroll over shifting data.</p>
   </details>
 
-  <h3>Step 4 — Draw the architecture (10 minutes)</h3>
+  <h3>Step 4: Draw the architecture (10 minutes)</h3>
   <p>Place: clients, DNS, CDN, LB, app servers, cache, database. Draw the read path and the write path as separate arrows. Annotate each box with one phrase saying <em>why it's there</em>, tied to the numbers from step 2.</p>
   <details><summary>Compare your answer</summary>
     <p>Client → DNS → <strong>CDN</strong> (avatars/static; API passes through) → <strong>LB</strong> (health-checked, least-connections fine) → <strong>stateless app fleet</strong> (scale with read load) → <strong>Redis</strong> (timelines + hot tweets, TTL ~60s + delete-on-write; target h ≥ 99% so the DB sees ≤100 read QPS) → <strong>DB</strong> (single primary handles 100 write QPS comfortably... for now).
     Write path: app → DB insert → delete affected cached timelines.
-    Bonus points: noting the <em>celebrity problem</em> (1 tweet invalidates 10 M timelines) — real answer in lesson 43.</p>
+    Bonus points: noting the <em>celebrity problem</em> (1 tweet invalidates 10 M timelines): real answer in lesson 43.</p>
   </details>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: the <a href="https://github.com/donnemartin/system-design-primer#system-design-topics-start-here">System Design Primer — "start here" sequence</a>: you've now built everything it lists up through caching. Reading it after these lessons should feel like <em>review</em> — a good self-test of the phase 1 milestone.</p>
+  <p>Primary source: the <a href="https://github.com/donnemartin/system-design-primer#system-design-topics-start-here">System Design Primer - "start here" sequence</a>: you've now built everything it lists up through caching. Reading it after these lessons should feel like <em>review</em>: a good self-test of the phase 1 milestone.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -100,21 +100,21 @@ renderFlow("flow", {
   links: [["client","cdn"], ["cdn","lb"], ["lb","app"], ["app","cache"], ["app","db"]],
   steps: [
     { from: "client", to: "cdn", packet: "GET timeline",
-      caption: "DNS (resolved before this frame — lesson 01) points at the CDN. Static assets end here, ~10 ms from the user (10). API calls pass through to the origin." },
+      caption: "DNS (resolved before this frame: lesson 01) points at the CDN. Static assets end here, ~10 ms from the user (10). API calls pass through to the origin." },
     { from: "cdn", to: "lb", packet: "forward to origin",
       caption: "The LB presents one address for the whole fleet and only routes to backends passing health checks (08)." },
     { from: "lb", to: "app", packet: "→ least connections",
-      caption: "Any server can take it — they're stateless; sessions live in shared storage, not process memory (07). This is what lets the fleet be × N." },
+      caption: "Any server can take it; they're stateless; sessions live in shared storage, not process memory (07). This is what lets the fleet be × N." },
     { from: "app", to: "cache", packet: "GET timeline:42",
       caption: "Cache-aside (09): check Redis first. At h = 99%, this line absorbs almost the entire 10,000 read QPS." },
     { from: "cache", to: "app", packet: "HIT (1% go →DB)",
       caption: "Hit: ~1 ms. The 1% of misses continue to the database, refill with jittered TTLs, coalesced per key (10)." },
     { from: "app", to: "client", packet: "200 + JSON (~30 ms)",
-      caption: "Response returns through LB and CDN. Well under the 200 ms budget — the WAN hop (05) dominates what's left." },
+      caption: "Response returns through LB and CDN. Well under the 200 ms budget: the WAN hop (05) dominates what's left." },
     { at: "db",
-      caption: "Honest gap #1: this is still ONE box — one disk to lose, ~100 write QPS is fine but reads would crush it without the cache. Phase 2 opens this box: replication, sharding, real SQL." },
+      caption: "Honest gap #1: this is still ONE box: one disk to lose, ~100 write QPS is fine but reads would crush it without the cache. Phase 2 opens this box: replication, sharding, real SQL." },
     { at: ["app"],
-      caption: "Honest gap #2: everything is synchronous — the client waits for every step. Background work, queues, and 'answer now, work later' arrive in phase 3. You can now draw — and defend — v1. Milestone reached." },
+      caption: "Honest gap #2: everything is synchronous: the client waits for every step. Background work, queues, and 'answer now, work later' arrive in phase 3. You can now draw, and defend, v1. Milestone reached." },
   ],
 });
 
@@ -136,7 +136,7 @@ renderQuiz("quiz", [
       "twenty servers fit our QPS math",
     ],
     answer: 0,
-    explain: "Identical code and LB capacity are table stakes; the enabling PROPERTY is statelessness — any request, any server, nothing lost when one dies." },
+    explain: "Identical code and LB capacity are table stakes; the enabling PROPERTY is statelessness: any request, any server, nothing lost when one dies." },
   { prompt: "Which requirement pair is 'functional vs non-functional', correctly labeled?",
     options: [
       "post tweets vs 200 ms timelines",
@@ -146,7 +146,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Functional = what it does (post tweets); non-functional = how well (latency, scale, availability). Interviews want both lists, explicitly." },
-  { prompt: "Spaced review — Lesson 10: your cached timelines are 60 seconds stale. In THIS design that's…",
+  { prompt: "Spaced review: Lesson 10: your cached timelines are 60 seconds stale. In THIS design that's…",
     options: [
       "a declared, acceptable tradeoff choice",
       "a correctness bug demanding write-through",
@@ -154,8 +154,8 @@ renderQuiz("quiz", [
       "a reason to remove the cache",
     ],
     answer: 0,
-    explain: "Step 1 declared: seconds-stale timelines acceptable, availability over freshness. Staleness isn't inherently wrong — UNdeclared staleness is." },
-  { prompt: "Spaced review — Lesson 01: before the CDN sees anything, the client must first…",
+    explain: "Step 1 declared: seconds-stale timelines acceptable, availability over freshness. Staleness isn't inherently wrong: UNdeclared staleness is." },
+  { prompt: "Spaced review: Lesson 01: before the CDN sees anything, the client must first…",
     options: [
       "resolve the domain through DNS",
       "open a session with the origin",
@@ -163,7 +163,7 @@ renderQuiz("quiz", [
       "authenticate against the load balancer",
     ],
     answer: 0,
-    explain: "Still true, always true: names become IPs before anything travels. (CDNs actually use DNS to steer you to the nearest edge — the trick is called GeoDNS.)" },
+    explain: "Still true, always true: names become IPs before anything travels. (CDNs actually use DNS to steer you to the nearest edge: the trick is called GeoDNS.)" },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

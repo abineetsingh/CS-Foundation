@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 44 — AI Systems I: LLM Serving</title>
+<title>Lesson 44 - AI Systems I: LLM Serving</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,18 +12,18 @@
 <main>
   <span class="kicker">Lesson 44 · ~30 minutes · Systems Design · Phase 5</span>
   <h1>AI Systems I: LLM Serving</h1>
-  <p class="lede">One skill, learned today: design an LLM inference API — continuous batching, KV-cache economics, model routing — using the systems toolkit you already own.</p>
+  <p class="lede">One skill, learned today: design an LLM inference API, continuous batching, KV-cache economics, model routing, using the systems toolkit you already own.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>This is the mission's home turf: AI-lab interviews increasingly ask "design ChatGPT's backend" or "serve a 70B model at scale" — and the punchline of this lesson is that <em>you already know 80% of the answer</em>. The GPU adds new physics; the architecture around it is lessons 01–43 wearing a lab coat.</p>
+    <p>This is the mission's home turf: AI-lab interviews increasingly ask "design ChatGPT's backend" or "serve a 70B model at scale", and the punchline of this lesson is that <em>you already know 80% of the answer</em>. The GPU adds new physics; the architecture around it is lessons 01–43 wearing a lab coat.</p>
   </div>
 
   <h2>The new physics, in three facts</h2>
   <ul>
-    <li><strong>Inference is memory-bound and stateful-ish.</strong> Generating each token requires streaming the model's weights through the GPU (the 05 tie-in: HBM bandwidth is the wall), and attention needs the <strong>KV-cache</strong> — per-conversation attention state that grows with context length, gigabytes for long chats. It's your 09 cache concept, except <em>losing it means expensive recomputation of the whole prefix</em>, not a cheap DB refill.</li>
-    <li><strong>Requests are wildly heterogeneous.</strong> One request: 50 tokens in, 10 out (100 ms). Another: 100k in, 4,000 out (minutes). This is 08's "least connections" argument at its extreme — round robin is malpractice here.</li>
-    <li><strong>The unit of efficiency is the batch.</strong> A GPU serving one request at a time idles its compute; <strong>continuous batching</strong> (vLLM's contribution) admits and retires requests <em>per token step</em>, keeping the batch full as requests finish — 2–10× throughput over naive batching <a href="https://docs.vllm.ai/en/latest/">[vLLM docs]</a>.</li>
+    <li><strong>Inference is memory-bound and stateful-ish.</strong> Generating each token requires streaming the model's weights through the GPU (the 05 tie-in: HBM bandwidth is the wall), and attention needs the <strong>KV-cache</strong>: per-conversation attention state that grows with context length, gigabytes for long chats. It's your 09 cache concept, except <em>losing it means expensive recomputation of the whole prefix</em>, not a cheap DB refill.</li>
+    <li><strong>Requests are wildly heterogeneous.</strong> One request: 50 tokens in, 10 out (100 ms). Another: 100k in, 4,000 out (minutes). This is 08's "least connections" argument at its extreme: round robin is malpractice here.</li>
+    <li><strong>The unit of efficiency is the batch.</strong> A GPU serving one request at a time idles its compute; <strong>continuous batching</strong> (vLLM's contribution) admits and retires requests <em>per token step</em>, keeping the batch full as requests finish: 2–10× throughput over naive batching <a href="https://docs.vllm.ai/en/latest/">[vLLM docs]</a>.</li>
   </ul>
 
   <h2>The architecture: everything you know, re-cast</h2>
@@ -31,24 +31,24 @@
   <table>
     <tr><th>Layer</th><th>It is literally…</th></tr>
     <tr><td>Gateway: auth, <em>token-based</em> rate limits, priority</td><td>28/37 (buckets debited per token, not per request)</td></tr>
-    <tr><td>Router → replica selection by queue depth + KV-cache affinity</td><td>08 least-connections + 16 consistent hashing on conversation id (hit a replica already holding your prefix's KV-cache — sticky sessions with an honest justification)</td></tr>
+    <tr><td>Router → replica selection by queue depth + KV-cache affinity</td><td>08 least-connections + 16 consistent hashing on conversation id (hit a replica already holding your prefix's KV-cache: sticky sessions with an honest justification)</td></tr>
     <tr><td>Per-replica admission queues, priority-tiered; batch jobs → a real queue</td><td>23 (queue depth = the autoscaling and shedding signal; interactive vs batch = priority shedding, 28)</td></tr>
     <tr><td>Token streaming to clients</td><td>SSE (29, verbatim)</td></tr>
     <tr><td>Metrics: <strong>time-to-first-token p99</strong>, tokens/sec, GPU util, KV-cache hit rate; eval-gated canary model rollouts</td><td>35 + 34 with new nouns</td></tr>
     <tr><td>Usage events → billing via log + idempotent consumers</td><td>24/25 (the metering example from 25, now yours to design)</td></tr>
   </table>
-  <p>The genuinely new design tensions worth naming in interviews: <strong>latency vs throughput is a dial</strong> (bigger batches = better GPU economics = worse time-to-first-token; interactive and batch traffic want different dial settings — hence separate pools); <strong>prefill vs decode</strong> (ingesting the prompt is compute-heavy, generating is memory-heavy — big shops disaggregate them onto different GPU pools); and <strong>prompt caching as product</strong> (shared system-prompt prefixes = KV-cache reuse across requests = the 10× cheaper cached-input pricing you've seen on real price sheets — 09 hit-ratio economics, billed to customers).</p>
+  <p>The genuinely new design tensions worth naming in interviews: <strong>latency vs throughput is a dial</strong> (bigger batches = better GPU economics = worse time-to-first-token; interactive and batch traffic want different dial settings: hence separate pools); <strong>prefill vs decode</strong> (ingesting the prompt is compute-heavy, generating is memory-heavy: big shops disaggregate them onto different GPU pools); and <strong>prompt caching as product</strong> (shared system-prompt prefixes = KV-cache reuse across requests = the 10× cheaper cached-input pricing you've seen on real price sheets: 09 hit-ratio economics, billed to customers).</p>
 
   <div class="ml-link">
     <span class="callout-label">Interview framing</span>
-    <p>Asked to "design an LLM API," run the 40 algorithm unchanged — requirements (latency tiers! streaming!), envelope (tokens/sec, not QPS: 10k concurrent users × 20 tok/s each = 200k tok/s ÷ ~2k tok/s per GPU ≈ 100 GPUs before batching efficiencies), API (<code>POST /v1/messages</code>, SSE), HLD (the diagram above), deep dives (batching, KV-affinity routing, priority shedding). The examiner is watching whether GPU exotica breaks your process. It shouldn't — it's capacity math with pricier boxes.</p>
+    <p>Asked to "design an LLM API," run the 40 algorithm unchanged: requirements (latency tiers! streaming!), envelope (tokens/sec, not QPS: 10k concurrent users × 20 tok/s each = 200k tok/s ÷ ~2k tok/s per GPU ≈ 100 GPUs before batching efficiencies), API (<code>POST /v1/messages</code>, SSE), HLD (the diagram above), deep dives (batching, KV-affinity routing, priority shedding). The examiner is watching whether GPU exotica breaks your process. It shouldn't; it's capacity math with pricier boxes.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://docs.vllm.ai/en/latest/design/arch_overview.html">vLLM — architecture overview</a> (20 min) for continuous batching and PagedAttention (KV-cache memory management that is <em>literally</em> virtual-memory paging applied to attention — the systems-ideas-recur theme in one feature). Alex Xu's ByteByteGo has a strong "Design ChatGPT" case study for the interview-shaped version.</p>
+  <p>Primary source: <a href="https://docs.vllm.ai/en/latest/design/arch_overview.html">vLLM - architecture overview</a> (20 min) for continuous batching and PagedAttention (KV-cache memory management that is <em>literally</em> virtual-memory paging applied to attention: the systems-ideas-recur theme in one feature). Alex Xu's ByteByteGo has a strong "Design ChatGPT" case study for the interview-shaped version.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -80,17 +80,17 @@ renderFlow("flow", {
   links: [["client","gw"], ["gw","router"], ["router","g1"], ["router","g2"], ["g1","log"], ["g2","log"]],
   steps: [
     { from: "client", to: "gw", packet: "POST /v1/messages",
-      caption: "Request arrives: auth (37), then rate limiting in TOKENS per minute (28's bucket, debited by cost — a 100k-token prompt debits 100k). Priority tier attached: interactive." },
+      caption: "Request arrives: auth (37), then rate limiting in TOKENS per minute (28's bucket, debited by cost: a 100k-token prompt debits 100k). Priority tier attached: interactive." },
     { from: "gw", to: "router", packet: "conv 7f3a, ~5k tokens",
-      caption: "The router chooses a replica — NOT round robin (08's lesson at its extreme: requests vary 1000× in cost). Signals: per-replica queue depth (23), and KV-cache affinity…" },
+      caption: "The router chooses a replica, NOT round robin (08's lesson at its extreme: requests vary 1000× in cost). Signals: per-replica queue depth (23), and KV-cache affinity…" },
     { from: "router", to: "g1", packet: "→ replica 1 (KV hit!)",
-      caption: "…conversation 7f3a hashed here before (16's ring) — replica 1 still holds its KV-cache. The 5k-token prefix needs NO recompute: prefill skipped, time-to-first-token collapses. Sticky routing with an honest reason." },
+      caption: "…conversation 7f3a hashed here before (16's ring): replica 1 still holds its KV-cache. The 5k-token prefix needs NO recompute: prefill skipped, time-to-first-token collapses. Sticky routing with an honest reason." },
     { at: "g1",
       caption: "Continuous batching: 14 sequences decode in lockstep, one token step at a time; finished sequences exit and queued ones join MID-FLIGHT. The GPU's memory bandwidth is always earning. This is the throughput trick that made vLLM famous." },
     { from: "g1", to: "client", packet: "SSE: tok · tok · tok",
-      caption: "Tokens stream back via SSE (29, verbatim) as they're generated. Metrics record time-to-first-token and tokens/sec per request (35) — TTFT p99 is THE user-feel number." },
+      caption: "Tokens stream back via SSE (29, verbatim) as they're generated. Metrics record time-to-first-token and tokens/sec per request (35): TTFT p99 is THE user-feel number." },
     { from: "g1", to: "log", packet: "usage event (idempotent)",
-      caption: "Completion → usage event to the log (24); billing consumes with event-id dedupe (25 — never double-charge). Meanwhile: queue depth drives autoscaling (33), overload sheds batch tier before interactive (28), model rollouts canary behind eval metrics (34). Every arrow: a lesson you own." },
+      caption: "Completion → usage event to the log (24); billing consumes with event-id dedupe (25: never double-charge). Meanwhile: queue depth drives autoscaling (33), overload sheds batch tier before interactive (28), model rollouts canary behind eval metrics (34). Every arrow: a lesson you own." },
   ],
 });
 
@@ -112,7 +112,7 @@ renderQuiz("quiz", [
       "streaming latency for batch efficiency",
     ],
     answer: 0,
-    explain: "It's sticky sessions (07's named smell!) — accepted here because the prize is real: no re-prefill of a huge prefix. When the replica dies, fall back to any node + recompute. Tradeoff, stated, owned." },
+    explain: "It's sticky sessions (07's named smell!): accepted here because the prize is real: no re-prefill of a huge prefix. When the replica dies, fall back to any node + recompute. Tradeoff, stated, owned." },
   { prompt: "LLM rate limits are denominated in tokens (not requests) because…",
     options: [
       "cost scales with tokens, not calls",
@@ -121,7 +121,7 @@ renderQuiz("quiz", [
       "GPUs process tokens sequentially anyway",
     ],
     answer: 0,
-    explain: "One request can cost 1000× another (44's heterogeneity fact). Fair limiting must track the actual resource — the 28 bucket, debited proportionally." },
+    explain: "One request can cost 1000× another (44's heterogeneity fact). Fair limiting must track the actual resource: the 28 bucket, debited proportionally." },
   { prompt: "Interactive and batch inference run on separate pools because…",
     options: [
       "they want opposite latency-throughput settings",
@@ -130,8 +130,8 @@ renderQuiz("quiz", [
       "SSE cannot stream from batch pools",
     ],
     answer: 0,
-    explain: "Interactive optimizes time-to-first-token (small batches); batch optimizes tokens/dollar (huge batches, who cares about TTFT). One pool can't sit at both dial positions — bulkheads (36) by workload." },
-  { prompt: "Spaced review — Lesson 34: shipping a new model version safely means…",
+    explain: "Interactive optimizes time-to-first-token (small batches); batch optimizes tokens/dollar (huge batches, who cares about TTFT). One pool can't sit at both dial positions: bulkheads (36) by workload." },
+  { prompt: "Spaced review: Lesson 34: shipping a new model version safely means…",
     options: [
       "canary traffic gated on eval metrics",
       "blue-green flips at low-traffic hours",
@@ -139,7 +139,7 @@ renderQuiz("quiz", [
       "feature flags hiding the new weights",
     ],
     answer: 0,
-    explain: "Model regressions are quality regressions — error rates stay clean while answers get worse. Canaries compared on eval scores (refusals, quality, TTFT) against baseline, auto-rollback on regression. 34's machinery, eval-shaped metrics." },
+    explain: "Model regressions are quality regressions: error rates stay clean while answers get worse. Canaries compared on eval scores (refusals, quality, TTFT) against baseline, auto-rollback on regression. 34's machinery, eval-shaped metrics." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

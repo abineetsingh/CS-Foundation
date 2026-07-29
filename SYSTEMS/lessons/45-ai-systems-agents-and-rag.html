@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 45 — AI Systems II: Agents &amp; RAG Infrastructure</title>
+<title>Lesson 45 - AI Systems II: Agents &amp; RAG Infrastructure</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,47 +12,47 @@
 <main>
   <span class="kicker">Lesson 45 · ~30 minutes · Systems Design · Phase 5</span>
   <h1>AI Systems II: Agents &amp; RAG Infrastructure</h1>
-  <p class="lede">One skill, learned today: design the layer above the model — retrieval pipelines and agent runtimes — as the distributed systems they secretly are.</p>
+  <p class="lede">One skill, learned today: design the layer above the model, retrieval pipelines and agent runtimes, as the distributed systems they secretly are.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Your mission's long-term clause — <em>build agentic systems and ML infrastructure</em> — lives in this lesson. It's also the frontier interview question at AI labs ("design a RAG system," "design a coding-agent platform"), where most candidates improvise. You won't: every component below is a lesson you've already passed, pointed at a new noun.</p>
+    <p>Your mission's long-term clause: <em>build agentic systems and ML infrastructure</em>: lives in this lesson. It's also the frontier interview question at AI labs ("design a RAG system," "design a coding-agent platform"), where most candidates improvise. You won't: every component below is a lesson you've already passed, pointed at a new noun.</p>
   </div>
 
   <h2>RAG: search (20) grows a second index</h2>
-  <p>Retrieval-augmented generation = fetch relevant documents, stuff them in the context, generate. Architecturally it is your 20 derived-data search system with one addition — a <strong>vector index</strong>:</p>
+  <p>Retrieval-augmented generation = fetch relevant documents, stuff them in the context, generate. Architecturally it is your 20 derived-data search system with one addition: a <strong>vector index</strong>:</p>
   <ul>
-    <li><strong>Ingest (write path):</strong> documents → chunk (~500-token pieces) → embed (an ML model maps each chunk to a vector where nearby = semantically similar) → store in a vector index. Fed asynchronously from truth via events/CDC — 20/24 verbatim, including the declared lag ("new docs searchable in ~seconds").</li>
-    <li><strong>ANN, not exact:</strong> exact nearest-neighbor over 100 M vectors is a full scan (13's sin). <a href="https://weaviate.io/blog/vector-search-explained">Approximate</a> indexes — HNSW, a navigable graph — trade ~1–2% recall for O(log-ish) search: the B-tree bargain, re-signed for vectors (13's tie-in, cashed).</li>
+    <li><strong>Ingest (write path):</strong> documents → chunk (~500-token pieces) → embed (an ML model maps each chunk to a vector where nearby = semantically similar) → store in a vector index. Fed asynchronously from truth via events/CDC: 20/24 verbatim, including the declared lag ("new docs searchable in ~seconds").</li>
+    <li><strong>ANN, not exact:</strong> exact nearest-neighbor over 100 M vectors is a full scan (13's sin). <a href="https://weaviate.io/blog/vector-search-explained">Approximate</a> indexes, HNSW, a navigable graph, trade ~1–2% recall for O(log-ish) search: the B-tree bargain, re-signed for vectors (13's tie-in, cashed).</li>
     <li><strong>Hybrid retrieval:</strong> BM25 (20: exact words, names, codes) + vectors (meaning) with score fusion, then often a <em>reranker</em>. Production default; say "hybrid" before the interviewer does.</li>
     <li><strong>The eval loop is the real deep dive:</strong> retrieval quality (recall@k on a labeled set) is your SLI (35); index/embedding changes ship behind eval-gated canaries (34/44). Everyone builds RAG; teams that <em>measure</em> retrieval keep theirs working.</li>
   </ul>
 
   <h2>The agent runtime: a distributed system with an LLM for a scheduler</h2>
-  <p>An agent = a loop: model proposes a tool call → runtime executes it → result returns to context → repeat. Read that as an architect and the requirements write themselves — it's a <strong>workflow engine</strong> (27) whose steps are chosen at runtime by a model:</p>
+  <p>An agent = a loop: model proposes a tool call → runtime executes it → result returns to context → repeat. Read that as an architect and the requirements write themselves; it's a <strong>workflow engine</strong> (27) whose steps are chosen at runtime by a model:</p>
   <div id="flow"></div>
   <table>
     <tr><th>Requirement</th><th>It is literally…</th></tr>
     <tr><td>Tool calls fail/hang/duplicate</td><td>22's trio per call: timeouts, budgeted retries, idempotency keys on side-effecting tools</td></tr>
-    <tr><td>Multi-step work must survive crashes</td><td>durable execution: persist state after each step, resume from the log — the saga/outbox machinery (27); this is what Temporal-style engines sell</td></tr>
+    <tr><td>Multi-step work must survive crashes</td><td>durable execution: persist state after each step, resume from the log: the saga/outbox machinery (27); this is what Temporal-style engines sell</td></tr>
     <tr><td>Untrusted generated code/actions</td><td>sandboxes (32's containers as security walls) + least-privilege tool credentials (37) + prompt-injection posture: <em>tools ≥ untrusted-input handling</em></td></tr>
-    <tr><td>Runaway loops burning money</td><td>budgets & kill switches — rate limiting (28) in dollars and steps, not just tokens</td></tr>
-    <tr><td>Agent state &amp; memory</td><td>context = scratch (04's split!); durable memory = a store; long transcripts = an event log per session (24) — replayable for debugging</td></tr>
+    <tr><td>Runaway loops burning money</td><td>budgets & kill switches: rate limiting (28) in dollars and steps, not just tokens</td></tr>
+    <tr><td>Agent state &amp; memory</td><td>context = scratch (04's split!); durable memory = a store; long transcripts = an event log per session (24): replayable for debugging</td></tr>
     <tr><td>"What did the agent do for 30s?"</td><td>tracing (35): each tool call a span; the loop is a distributed trace</td></tr>
-    <tr><td>Many agents, queued work, priorities</td><td>23's queues + 33's schedulers — an agent fleet IS a worker fleet</td></tr>
+    <tr><td>Many agents, queued work, priorities</td><td>23's queues + 33's schedulers: an agent fleet IS a worker fleet</td></tr>
   </table>
-  <p>The interview close, worth memorizing: <em>"An agent platform is a durable workflow engine with an LLM choosing the steps — so the hard problems are the classical ones: idempotent side effects, resumable state, sandboxing, budgets, and observability. The model is the easy part; the systems are the product."</em> That sentence — which forty-four lessons earned you — is precisely what AI labs are hiring backend engineers to understand.</p>
+  <p>The interview close, worth memorizing: <em>"An agent platform is a durable workflow engine with an LLM choosing the steps, so the hard problems are the classical ones: idempotent side effects, resumable state, sandboxing, budgets, and observability. The model is the easy part; the systems are the product."</em> That sentence, which forty-four lessons earned you, is precisely what AI labs are hiring backend engineers to understand.</p>
 
   <div class="ml-link">
     <span class="callout-label">Full circle</span>
-    <p>Lesson 01's ML tie-in said: "an agent calling an LLM API is exactly this loop — your script is the client." Forty-four lessons later you can design both sides of that arrow, the retrieval pipeline feeding it, the runtime wrapping it, and the fleet serving it. The curriculum's two tracks — interviews and real capability — were the same track all along.</p>
+    <p>Lesson 01's ML tie-in said: "an agent calling an LLM API is exactly this loop: your script is the client." Forty-four lessons later you can design both sides of that arrow, the retrieval pipeline feeding it, the runtime wrapping it, and the fleet serving it. The curriculum's two tracks, interviews and real capability, were the same track all along.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: Anthropic's <a href="https://www.anthropic.com/engineering/building-effective-agents">Building Effective Agents</a> (25 min) — note how much of it is systems advice (simple loops, checkpoints, guardrails) rather than prompting advice. For vectors: <a href="https://weaviate.io/blog/vector-search-explained">Weaviate's vector-search explainer</a>.</p>
+  <p>Primary source: Anthropic's <a href="https://www.anthropic.com/engineering/building-effective-agents">Building Effective Agents</a> (25 min): note how much of it is systems advice (simple loops, checkpoints, guardrails) rather than prompting advice. For vectors: <a href="https://weaviate.io/blog/vector-search-explained">Weaviate's vector-search explainer</a>.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -85,13 +85,13 @@ renderFlow("flow", {
     { from: "user", to: "runtime", packet: "task (202 + status URL)",
       caption: "A task arrives. Long-running → async from the first moment: 202, status endpoint, maybe SSE progress (23, 29). The runtime owns the loop, not the request thread." },
     { from: "runtime", to: "llm", packet: "context → next step?",
-      caption: "The model proposes: call search_flights(...). The LLM is the planner; the RUNTIME is the executor — separation of powers, because only one of them can be made reliable." },
+      caption: "The model proposes: call search_flights(...). The LLM is the planner; the RUNTIME is the executor: separation of powers, because only one of them can be made reliable." },
     { from: "runtime", to: "tools", packet: "exec (timeout · idem-key)",
-      caption: "The tool call gets the full 22 treatment: timeout, retry budget, idempotency key (book_flight must never double-book — 27's saga thinking with compensations ready). Untrusted code runs in a container sandbox (32) with least-privilege creds (37)." },
+      caption: "The tool call gets the full 22 treatment: timeout, retry budget, idempotency key (book_flight must never double-book: 27's saga thinking with compensations ready). Untrusted code runs in a container sandbox (32) with least-privilege creds (37)." },
     { from: "runtime", to: "state", packet: "persist step 3 ✓",
-      caption: "After EVERY step: persist. The runtime crashes at step 7 of 12 → a replacement resumes from the log, not from scratch (27's durable execution). The transcript is an event log (24) — replayable for debugging." },
+      caption: "After EVERY step: persist. The runtime crashes at step 7 of 12 → a replacement resumes from the log, not from scratch (27's durable execution). The transcript is an event log (24): replayable for debugging." },
     { at: "runtime",
-      caption: "Guardrails run per iteration: step budget, dollar budget, wall-clock cap, kill switch (28 generalized). A looping agent is a runaway worker — and you've known how to cage those since phase 3." },
+      caption: "Guardrails run per iteration: step budget, dollar budget, wall-clock cap, kill switch (28 generalized). A looping agent is a runaway worker, and you've known how to cage those since phase 3." },
     { from: "runtime", to: "user", packet: "done (trace attached)",
       caption: "Task completes; the trace (35) shows every step's latency and cost. RAG fed the context along the way (hybrid retrieval, eval-gated). Total new concepts today: embeddings and ANN. Total reused: everything else. The systems are the product." },
   ],
@@ -106,7 +106,7 @@ renderQuiz("quiz", [
       "GPUs are required for comparisons",
     ],
     answer: 0,
-    explain: "O(n) distance computations per query — 13's unindexed sin in vector clothing. ANN structures (HNSW graphs) trade ~1–2% recall for logarithmic-ish search: the index bargain, re-signed." },
+    explain: "O(n) distance computations per query: 13's unindexed sin in vector clothing. ANN structures (HNSW graphs) trade ~1–2% recall for logarithmic-ish search: the index bargain, re-signed." },
   { prompt: "Hybrid retrieval (BM25 + vectors) exists because…",
     options: [
       "words and meaning fail differently",
@@ -115,7 +115,7 @@ renderQuiz("quiz", [
       "embeddings expire faster than keywords",
     ],
     answer: 0,
-    explain: "Vectors match paraphrases but fumble exact identifiers ('error TS2345', product codes); BM25 nails exact terms but misses synonyms. Fused scores cover both failure modes — the production default." },
+    explain: "Vectors match paraphrases but fumble exact identifiers ('error TS2345', product codes); BM25 nails exact terms but misses synonyms. Fused scores cover both failure modes: the production default." },
   { prompt: "The agent runtime persists state after every step so that…",
     options: [
       "crashes resume work instead of restarting",
@@ -124,7 +124,7 @@ renderQuiz("quiz", [
       "traces reconstruct faster afterward",
     ],
     answer: 0,
-    explain: "Durable execution (27): a 12-step task that dies at step 7 resumes at 7 — vital when steps have side effects (charged cards, sent emails) that must not re-run. The saga machinery, agent-shaped." },
+    explain: "Durable execution (27): a 12-step task that dies at step 7 resumes at 7: vital when steps have side effects (charged cards, sent emails) that must not re-run. The saga machinery, agent-shaped." },
   { prompt: "book_flight gets an idempotency key; search_flights doesn't need one. The distinction:",
     options: [
       "side-effecting versus read-only tool calls",
@@ -133,8 +133,8 @@ renderQuiz("quiz", [
       "paid versus free API integrations",
     ],
     answer: 0,
-    explain: "Reads are naturally safe to retry (02's 'safe' methods, reborn). Side effects duplicated = double bookings — so keys, dedupe, and compensations (22/27). Classify every tool on this axis first." },
-  { prompt: "Spaced review — Lesson 20: the RAG ingest pipeline keeping the vector index fresh from the docs database is which pattern?",
+    explain: "Reads are naturally safe to retry (02's 'safe' methods, reborn). Side effects duplicated = double bookings, so keys, dedupe, and compensations (22/27). Classify every tool on this axis first." },
+  { prompt: "Spaced review: Lesson 20: the RAG ingest pipeline keeping the vector index fresh from the docs database is which pattern?",
     options: [
       "derived data fed by change events",
       "cache-aside with vectorized values",
@@ -142,7 +142,7 @@ renderQuiz("quiz", [
       "sharding documents by embedding distance",
     ],
     answer: 0,
-    explain: "Truth in one store; a transformed, rebuildable projection (the index) fed asynchronously via CDC/events, lag declared (20/24). Third appearance of the pattern — it runs the modern data world." },
+    explain: "Truth in one store; a transformed, rebuildable projection (the index) fed asynchronously via CDC/events, lag declared (20/24). Third appearance of the pattern; it runs the modern data world." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

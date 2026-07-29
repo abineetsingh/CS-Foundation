@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 40 — The 45-Minute Interview Algorithm</title>
+<title>Lesson 40 - The 45-Minute Interview Algorithm</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,44 +12,44 @@
 <main>
   <span class="kicker">Lesson 40 · ~30 minutes · Systems Design · Phase 5</span>
   <h1>The 45-Minute Interview Algorithm</h1>
-  <p class="lede">One skill, learned today: run a system design interview on rails — five stages, timed, with you driving — so knowledge you already have arrives in the order interviewers score.</p>
+  <p class="lede">One skill, learned today: run a system design interview on rails, five stages, timed, with you driving, so knowledge you already have arrives in the order interviewers score.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>This is the near-term mission checkpoint itself. You now know more than enough <em>content</em>; interviews are lost on <em>process</em> — rabbit-holing, waiting to be led, never stating tradeoffs. The algorithm below is the standard structure hiring managers themselves teach <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery">[Hello Interview: delivery framework]</a>. Drills 41–43 run it against real prompts.</p>
+    <p>This is the near-term mission checkpoint itself. You now know more than enough <em>content</em>; interviews are lost on <em>process</em>: rabbit-holing, waiting to be led, never stating tradeoffs. The algorithm below is the standard structure hiring managers themselves teach <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery">[Hello Interview: delivery framework]</a>. Drills 41–43 run it against real prompts.</p>
   </div>
 
   <h2>The five stages (with the clock)</h2>
   <table>
     <tr><th>Stage</th><th>Time</th><th>What you produce</th><th>Course tools</th></tr>
-    <tr><td><strong>1. Requirements</strong></td><td>~5 min</td><td>functional list (3–5 features, aggressively descoped: "I'll focus on X and Y; skipping login — fair?") + non-functional list (scale, latency targets, consistency needs, read:write ratio)</td><td>11's functional/non-functional split</td></tr>
-    <tr><td><strong>2. Envelope</strong></td><td>~5 min</td><td>QPS (read AND write), storage, the ratio — and a <em>conclusion</em>: "reads are the problem, so: cache-heavy"</td><td>06, verdict-first</td></tr>
+    <tr><td><strong>1. Requirements</strong></td><td>~5 min</td><td>functional list (3–5 features, aggressively descoped: "I'll focus on X and Y; skipping login: fair?") + non-functional list (scale, latency targets, consistency needs, read:write ratio)</td><td>11's functional/non-functional split</td></tr>
+    <tr><td><strong>2. Envelope</strong></td><td>~5 min</td><td>QPS (read AND write), storage, the ratio, and a <em>conclusion</em>: "reads are the problem, so: cache-heavy"</td><td>06, verdict-first</td></tr>
     <tr><td><strong>3. API + data model</strong></td><td>~5 min</td><td>core endpoints (REST, paginated) + main tables/stores with keys</td><td>02, 12, 17</td></tr>
-    <tr><td><strong>4. High-level design</strong></td><td>~10 min</td><td>the boxes, drawn while narrating the read path and write path end to end — a working v1, no cleverness yet</td><td>11's diagram + queues (23) where async</td></tr>
-    <tr><td><strong>5. Deep dives</strong></td><td>~15 min</td><td>attack the 2–3 hardest problems (the interviewer's real interest): the hot key, the fan-out, the consistency call, the failure mode — with tradeoffs stated per option</td><td>phases 2–4, all of them</td></tr>
+    <tr><td><strong>4. High-level design</strong></td><td>~10 min</td><td>the boxes, drawn while narrating the read path and write path end to end: a working v1, no cleverness yet</td><td>11's diagram + queues (23) where async</td></tr>
+    <tr><td><strong>5. Deep dives</strong></td><td>~15 min</td><td>attack the 2–3 hardest problems (the interviewer's real interest): the hot key, the fan-out, the consistency call, the failure mode: with tradeoffs stated per option</td><td>phases 2–4, all of them</td></tr>
   </table>
   <div id="flow"></div>
 
   <h2>The meta-skills that score</h2>
   <ul>
-    <li><strong>Drive.</strong> Announce the structure ("let me get requirements, size it, then design — deep dives at the end"), narrate transitions, and propose the deep dives yourself. Interviewers steer when needed; silence while you scribble is the anti-pattern.</li>
-    <li><strong>Tradeoffs out loud, always.</strong> Never "I'd use Cassandra" — always "wide-column here because the access pattern is append-heavy time-series (17); Postgres would need sharding by month and loses us nothing… actually let me note both and pick per the write QPS." The <em>form</em> "X because Y; the alternative costs Z" is what gets transcribed into feedback as 'strong signal'.</li>
-    <li><strong>Declare your budgets.</strong> Staleness (09/18), latency (05), error budget (35) — numbers you commit to, unprompted. It's the single strongest experience-signal available in 45 minutes.</li>
-    <li><strong>Meet pushback with curiosity.</strong> "What if a celebrity posts?" is a gift — the interviewer is pointing at the intended deep dive. Say "great — that breaks my per-user cache assumption; here are two mitigations…" (16). Defensiveness fails candidates whose designs were fine.</li>
-    <li><strong>Know your seniority dial.</strong> Junior loops want a clean stage 4. Senior loops live in stage 5 — go there faster, flag the hard parts yourself ("the interesting problem here is the fan-out; want me to start there?").</li>
+    <li><strong>Drive.</strong> Announce the structure ("let me get requirements, size it, then design: deep dives at the end"), narrate transitions, and propose the deep dives yourself. Interviewers steer when needed; silence while you scribble is the anti-pattern.</li>
+    <li><strong>Tradeoffs out loud, always.</strong> Never "I'd use Cassandra": always "wide-column here because the access pattern is append-heavy time-series (17); Postgres would need sharding by month and loses us nothing… actually let me note both and pick per the write QPS." The <em>form</em> "X because Y; the alternative costs Z" is what gets transcribed into feedback as 'strong signal'.</li>
+    <li><strong>Declare your budgets.</strong> Staleness (09/18), latency (05), error budget (35): numbers you commit to, unprompted. It's the single strongest experience-signal available in 45 minutes.</li>
+    <li><strong>Meet pushback with curiosity.</strong> "What if a celebrity posts?" is a gift: the interviewer is pointing at the intended deep dive. Say "great; that breaks my per-user cache assumption; here are two mitigations…" (16). Defensiveness fails candidates whose designs were fine.</li>
+    <li><strong>Know your seniority dial.</strong> Junior loops want a clean stage 4. Senior loops live in stage 5: go there faster, flag the hard parts yourself ("the interesting problem here is the fan-out; want me to start there?").</li>
   </ul>
-  <p>Print the <a href="../reference/interview-runbook.html">interview runbook</a> — the one-page version of this lesson — and keep it beside you during every drill from here on.</p>
+  <p>Print the <a href="../reference/interview-runbook.html">interview runbook</a>: the one-page version of this lesson, and keep it beside you during every drill from here on.</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>AI-lab loops run this same algorithm with two twists: prompts skew toward their world ("design an LLM inference API," "design evals infrastructure" — lessons 44–45 arm you), and deep dives skew toward scale + cost ("GPU utilization is 40% — what do you change?"). The structure you drill now is the structure you'll use there verbatim.</p>
+    <p>AI-lab loops run this same algorithm with two twists: prompts skew toward their world ("design an LLM inference API," "design evals infrastructure": lessons 44–45 arm you), and deep dives skew toward scale + cost ("GPU utilization is 40%: what do you change?"). The structure you drill now is the structure you'll use there verbatim.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery">Hello Interview — the Delivery Framework</a> (20 min). Then watch one of their mock-interview videos end to end, checklist in hand, scoring the candidate yourself against today's stages.</p>
+  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery">Hello Interview - the Delivery Framework</a> (20 min). Then watch one of their mock-interview videos end to end, checklist in hand, scoring the candidate yourself against today's stages.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -80,15 +80,15 @@ renderFlow("flow", {
   links: [["req","env"], ["env","api"], ["api","hld"], ["hld","deep"]],
   steps: [
     { at: "req",
-      caption: "Minute 0: 'Design Twitter.' You: 'Let me pin requirements first. Core: post, follow, timeline — deprioritizing DMs and search unless you want them?' Descoping OUT LOUD is stage 1's real skill; vagueness here poisons everything after." },
+      caption: "Minute 0: 'Design Twitter.' You: 'Let me pin requirements first. Core: post, follow, timeline: deprioritizing DMs and search unless you want them?' Descoping OUT LOUD is stage 1's real skill; vagueness here poisons everything after." },
     { from: "req", to: "env", packet: "10M DAU, 100:1",
-      caption: "Stage 2 ends with a VERDICT, not numbers: '10k read QPS vs 100 writes — read-heavy 100:1, so cache-first design, writes are easy.' Numbers that don't change the design were wasted breath (06)." },
+      caption: "Stage 2 ends with a VERDICT, not numbers: '10k read QPS vs 100 writes: read-heavy 100:1, so cache-first design, writes are easy.' Numbers that don't change the design were wasted breath (06)." },
     { from: "env", to: "api", packet: "5 endpoints, 3 tables",
-      caption: "Stage 3, briskly: POST /tweets, GET /timeline?cursor=… (paginated — 02); users/tweets/follows with keys and the (user_id, created_at) index (12–13). Don't gold-plate; the clock belongs to stage 5." },
+      caption: "Stage 3, briskly: POST /tweets, GET /timeline?cursor=… (paginated: 02); users/tweets/follows with keys and the (user_id, created_at) index (12–13). Don't gold-plate; the clock belongs to stage 5." },
     { from: "api", to: "hld", packet: "draw + narrate",
-      caption: "Stage 4: the 11 diagram — CDN, LB, stateless fleet, cache, DB+replicas, a queue for fan-out — while NARRATING both paths: 'a read goes here-here-here; a write lands here, then async…'. A silent diagram scores nothing." },
+      caption: "Stage 4: the 11 diagram, CDN, LB, stateless fleet, cache, DB+replicas, a queue for fan-out, while NARRATING both paths: 'a read goes here-here-here; a write lands here, then async…'. A silent diagram scores nothing." },
     { from: "hld", to: "deep", packet: "'the hard part is…'",
-      caption: "Stage 5 — where hiring decisions happen. YOU propose: 'The interesting problems are timeline fan-out and the celebrity hot key — start with fan-out?' Then tradeoffs in full sentences: push vs pull, cache staleness budgets, what breaks at 10×." },
+      caption: "Stage 5, where hiring decisions happen. YOU propose: 'The interesting problems are timeline fan-out and the celebrity hot key: start with fan-out?' Then tradeoffs in full sentences: push vs pull, cache staleness budgets, what breaks at 10×." },
     { at: ["req", "deep"],
       caption: "The meta-loop: announce structure → narrate transitions → state tradeoffs as 'X because Y, alternative costs Z' → welcome pushback as direction. Process converts your 39 lessons of content into a hire decision. Drill it thrice, next." },
   ],
@@ -103,7 +103,7 @@ renderQuiz("quiz", [
       "the API's RESTful correctness",
     ],
     answer: 0,
-    explain: "Stages 1–4 are qualification; stage 5 is differentiation — tradeoff reasoning under pressure on the 2–3 genuinely hard problems. Budget your clock accordingly (and get there faster in senior loops)." },
+    explain: "Stages 1–4 are qualification; stage 5 is differentiation: tradeoff reasoning under pressure on the 2–3 genuinely hard problems. Budget your clock accordingly (and get there faster in senior loops)." },
   { prompt: "The envelope stage should END with…",
     options: [
       "a design-shaping conclusion, stated plainly",
@@ -121,7 +121,7 @@ renderQuiz("quiz", [
       "a test of your calm under stress",
     ],
     answer: 0,
-    explain: "Pushback is steering: the interviewer is showing you where the points are. 'Great — that breaks per-user fan-out; two mitigations…' scores; defending the original design does not." },
+    explain: "Pushback is steering: the interviewer is showing you where the points are. 'Great; that breaks per-user fan-out; two mitigations…' scores; defending the original design does not." },
   { prompt: "The strongest single experience-signal you can emit unprompted:",
     options: [
       "declaring staleness and latency budgets",
@@ -130,8 +130,8 @@ renderQuiz("quiz", [
       "finishing every stage ahead of schedule",
     ],
     answer: 0,
-    explain: "'Timelines may lag 60s; p99 under 200ms; search trails by seconds' — committed budgets show you've operated systems, not just read about them. It's the habit this course drilled from lesson 09 onward." },
-  { prompt: "Spaced review — Lesson 39: asked 'how would you know this design is broken in production?', the interview-grade answer starts with…",
+    explain: "'Timelines may lag 60s; p99 under 200ms; search trails by seconds': committed budgets show you've operated systems, not just read about them. It's the habit this course drilled from lesson 09 onward." },
+  { prompt: "Spaced review: Lesson 39: asked 'how would you know this design is broken in production?', the interview-grade answer starts with…",
     options: [
       "SLO burn-rate alerts on user symptoms",
       "engineers watching dashboards during launches",
@@ -139,7 +139,7 @@ renderQuiz("quiz", [
       "daily reviews of the error logs",
     ],
     answer: 0,
-    explain: "Symptom-based SLO alerting (35/39) — pages fire when users hurt, not when internals blip. Mentioning canaries-on-deploy (34) alongside completes the answer." },
+    explain: "Symptom-based SLO alerting (35/39): pages fire when users hurt, not when internals blip. Mentioning canaries-on-deploy (34) alongside completes the answer." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

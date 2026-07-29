@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 34 — CI/CD &amp; Safe Releases</title>
+<title>Lesson 34 - CI/CD &amp; Safe Releases</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,37 +12,37 @@
 <main>
   <span class="kicker">Lesson 34 · ~25 minutes · Systems Design · Phase 4</span>
   <h1>CI/CD &amp; Safe Releases</h1>
-  <p class="lede">One skill, learned today: ship changes to a live system the way production teams do — pipeline, canary, instant rollback — and treat deploys as the risk they statistically are.</p>
+  <p class="lede">One skill, learned today: ship changes to a live system the way production teams do, pipeline, canary, instant rollback, and treat deploys as the risk they statistically are.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Most outages aren't caused by hardware or traffic — they're caused by <em>changes we made</em>. How you release is therefore a reliability decision, not a tooling detail. Interviewers probe it with "how do you deploy this safely?", and the capstone will ship through a pipeline you understand.</p>
+    <p>Most outages aren't caused by hardware or traffic; they're caused by <em>changes we made</em>. How you release is therefore a reliability decision, not a tooling detail. Interviewers probe it with "how do you deploy this safely?", and the capstone will ship through a pipeline you understand.</p>
   </div>
 
   <h2>CI: the pipeline that guards the artifact</h2>
-  <p><a href="../reference/glossary.html#ci-cd">Continuous Integration</a>: every commit automatically triggers a pipeline — lint → tests → build the container image (32) → push to registry. The output is a <em>verified, immutable, versioned artifact</em> (<code>notes-api:git-abc123</code>). No artifact ships that didn't pass; no human builds "special" versions on laptops. CD (continuous delivery/deployment) extends the pipeline to environments: staging automatically, production via strategy below <a href="https://docs.github.com/en/actions/about-github-actions/understanding-github-actions">[GitHub Actions]</a>.</p>
+  <p><a href="../reference/glossary.html#ci-cd">Continuous Integration</a>: every commit automatically triggers a pipeline: lint → tests → build the container image (32) → push to registry. The output is a <em>verified, immutable, versioned artifact</em> (<code>notes-api:git-abc123</code>). No artifact ships that didn't pass; no human builds "special" versions on laptops. CD (continuous delivery/deployment) extends the pipeline to environments: staging automatically, production via strategy below <a href="https://docs.github.com/en/actions/about-github-actions/understanding-github-actions">[GitHub Actions]</a>.</p>
 
   <h2>Release strategies: exposure control</h2>
   <p>All modern strategies exploit the same property: immutable v1 still exists while v2 rolls out (32's insight). The game is <strong>limiting how many users can be hurt by a bad version, and how fast you can un-hurt them</strong>:</p>
   <table>
     <tr><th>Strategy</th><th>How</th><th>Tradeoff</th></tr>
-    <tr><td><strong>Rolling</strong></td><td>replace pods a few at a time (K8s Deployments' default — 33)</td><td>simple, no extra capacity; both versions serve at once (compat needed!); blast radius grows as it proceeds</td></tr>
+    <tr><td><strong>Rolling</strong></td><td>replace pods a few at a time (K8s Deployments' default: 33)</td><td>simple, no extra capacity; both versions serve at once (compat needed!); blast radius grows as it proceeds</td></tr>
     <tr><td><strong>Blue/green</strong></td><td>full v2 fleet stands up beside v1; flip the router; keep v1 warm</td><td>instant flip and instant rollback; costs 2× capacity during the change</td></tr>
     <tr><td><strong>Canary</strong></td><td>v2 gets 1% of traffic → watch error rate &amp; latency (35's metrics!) → 5% → 25% → 100%; auto-rollback on regression</td><td>the production standard: real traffic as the final test, blast radius capped at each stage</td></tr>
   </table>
   <div id="flow"></div>
-  <p>Two force-multipliers to name alongside: <strong>feature flags</strong> decouple <em>deploy</em> from <em>release</em> — code ships dark, the feature turns on per-user/percentage at runtime, and "rollback" of a feature is a toggle, not a deploy (this is how big launches actually happen). And <strong>compatibility discipline</strong>: rolling/canary means old and new run simultaneously, so DB migrations must be backward-compatible (expand → migrate → contract: add the new column, ship code reading both, remove the old later — never rename in one step).</p>
+  <p>Two force-multipliers to name alongside: <strong>feature flags</strong> decouple <em>deploy</em> from <em>release</em>: code ships dark, the feature turns on per-user/percentage at runtime, and "rollback" of a feature is a toggle, not a deploy (this is how big launches actually happen). And <strong>compatibility discipline</strong>: rolling/canary means old and new run simultaneously, so DB migrations must be backward-compatible (expand → migrate → contract: add the new column, ship code reading both, remove the old later: never rename in one step).</p>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Model releases are canary deployments with eval-shaped metrics: new model serves a traffic slice; dashboards compare refusal rates, latency, quality scores against baseline; regression → auto-rollback to the prior checkpoint (immutable artifacts — a model version is the ultimate one). And A/B testing is the canary mechanism pointed at product questions instead of safety ones. Same machinery, three uses.</p>
+    <p>Model releases are canary deployments with eval-shaped metrics: new model serves a traffic slice; dashboards compare refusal rates, latency, quality scores against baseline; regression → auto-rollback to the prior checkpoint (immutable artifacts: a model version is the ultimate one). And A/B testing is the canary mechanism pointed at product questions instead of safety ones. Same machinery, three uses.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://sre.google/sre-book/release-engineering/">Google SRE book — Release Engineering</a> (20 min, free): the philosophy of boring, repeatable, rollback-first releases from the people who page when it goes wrong.</p>
+  <p>Primary source: <a href="https://sre.google/sre-book/release-engineering/">Google SRE book - Release Engineering</a> (20 min, free): the philosophy of boring, repeatable, rollback-first releases from the people who page when it goes wrong.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -75,15 +75,15 @@ renderFlow("flow", {
     { from: "git", to: "ci", packet: "commit abc123",
       caption: "Push triggers the pipeline: lint, tests, build image notes-api:abc123, push to registry. Red pipeline = nothing ships. The artifact is born verified and immutable." },
     { from: "ci", to: "v2", packet: "deploy canary (1%)",
-      caption: "The canary stage: v2 receives 1% of real production traffic. Real data, real users, real dependencies — the test no staging environment can fully be." },
+      caption: "The canary stage: v2 receives 1% of real production traffic. Real data, real users, real dependencies: the test no staging environment can fully be." },
     { from: "v2", to: "metrics", packet: "errors: 0.1% · p99: 80ms",
-      caption: "Watch v2's vitals AGAINST v1's baseline (not against zero — v1 has errors too). Minutes pass. Error rate matches, latency matches. Promote: 5%… 25%…" },
+      caption: "Watch v2's vitals AGAINST v1's baseline (not against zero: v1 has errors too). Minutes pass. Error rate matches, latency matches. Promote: 5%… 25%…" },
     { from: "v2", to: "metrics", packet: "at 25%: errors 4% ⚠",
-      caption: "At 25%, a regression surfaces — error rate jumps 40× baseline. A quarter of users are exposed, not all. The blast radius did its job. Now the only move that matters:" },
+      caption: "At 25%, a regression surfaces: error rate jumps 40× baseline. A quarter of users are exposed, not all. The blast radius did its job. Now the only move that matters:" },
     { from: "metrics", to: "v1", packet: "auto-rollback → 100% v1",
-      caption: "Rollback = route everything back to v1 — which never stopped existing (immutability!). Seconds, automatic, no debugging at 3am. Diagnose abc123 tomorrow, calmly, in daylight." },
+      caption: "Rollback = route everything back to v1, which never stopped existing (immutability!). Seconds, automatic, no debugging at 3am. Diagnose abc123 tomorrow, calmly, in daylight." },
     { at: ["v1", "v2"],
-      caption: "The doctrine in one line: deploys are the leading cause of outages, so ship small, watch baselines, cap exposure, and make undo instant. Feature flags push it further — release without deploying at all." },
+      caption: "The doctrine in one line: deploys are the leading cause of outages, so ship small, watch baselines, cap exposure, and make undo instant. Feature flags push it further: release without deploying at all." },
   ],
 });
 
@@ -96,7 +96,7 @@ renderQuiz("quiz", [
       "users prefer gradual feature arrivals",
     ],
     answer: 0,
-    explain: "Staging never fully reproduces production's data shapes, traffic mix, and dependency weather. The canary uses production itself as the last test — with the blast radius capped at 1%." },
+    explain: "Staging never fully reproduces production's data shapes, traffic mix, and dependency weather. The canary uses production itself as the last test: with the blast radius capped at 1%." },
   { prompt: "Instant rollback is possible precisely because…",
     options: [
       "the old version still exists unchanged",
@@ -123,8 +123,8 @@ renderQuiz("quiz", [
       "scaling fleets and routing traffic",
     ],
     answer: 0,
-    explain: "Code ships dark; the flag turns the feature on per-cohort at runtime. Launch day needs no deploy, and feature-rollback is a toggle — decoupling risk from shipping." },
-  { prompt: "Spaced review — Lesson 33: 'kubectl rollout' shifting pods v1→v2 a few at a time is the reconcile loop enforcing…",
+    explain: "Code ships dark; the flag turns the feature on per-cohort at runtime. Launch day needs no deploy, and feature-rollback is a toggle: decoupling risk from shipping." },
+  { prompt: "Spaced review: Lesson 33: 'kubectl rollout' shifting pods v1→v2 a few at a time is the reconcile loop enforcing…",
     options: [
       "a gradually updated desired state",
       "the observed state of old pods",

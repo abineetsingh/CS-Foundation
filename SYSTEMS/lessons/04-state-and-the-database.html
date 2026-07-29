@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 04 — State &amp; the Database</title>
+<title>Lesson 04 - State &amp; the Database</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -16,20 +16,20 @@
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Where does state live?" is <em>the</em> recurring question of systems design — half of every interview diagram is an answer to it. The rule you internalize today (processes are disposable, data is not) is what later makes scaling (07), statelessness, and replication (15) make sense.</p>
+    <p>"Where does state live?" is <em>the</em> recurring question of systems design: half of every interview diagram is an answer to it. The rule you internalize today (processes are disposable, data is not) is what later makes scaling (07), statelessness, and replication (15) make sense.</p>
   </div>
 
   <h2>Memory is not storage</h2>
-  <p>Lesson 03 ended with your notes vanishing on restart. Generalize the failure: <strong>process memory dies with the process</strong> — on crash, on deploy, on the machine rebooting. And it's invisible to any <em>second</em> process. What your application knows must be split in two:</p>
+  <p>Lesson 03 ended with your notes vanishing on restart. Generalize the failure: <strong>process memory dies with the process</strong>: on crash, on deploy, on the machine rebooting. And it's invisible to any <em>second</em> process. What your application knows must be split in two:</p>
   <table>
     <tr><th>Kind</th><th>Examples</th><th>Where it may live</th></tr>
-    <tr><td>Scratch / derived</td><td>a parsed request, a loop variable, a cache entry</td><td>process memory — fine to lose</td></tr>
+    <tr><td>Scratch / derived</td><td>a parsed request, a loop variable, a cache entry</td><td>process memory: fine to lose</td></tr>
     <tr><td><a href="../reference/glossary.html#state">State</a> (the truth)</td><td>users, notes, orders, balances</td><td>a <a href="../reference/glossary.html#database">database</a>: a separate program whose whole job is durability</td></tr>
   </table>
-  <p>A database earns its keep four ways: it writes to disk and survives restarts (<strong>durability</strong>), it lets many clients read/write the same data without corruption (<strong>concurrency</strong>), it finds rows fast (<strong>indexes</strong> — lesson 13), and it can enforce rules about the data (<strong>constraints</strong>). A dict gives you none of these.</p>
+  <p>A database earns its keep four ways: it writes to disk and survives restarts (<strong>durability</strong>), it lets many clients read/write the same data without corruption (<strong>concurrency</strong>), it finds rows fast (<strong>indexes</strong>: lesson 13), and it can enforce rules about the data (<strong>constraints</strong>). A dict gives you none of these.</p>
 
   <h2>SQLite: a real database in the standard library</h2>
-  <p><a href="https://www.sqlite.org/about.html">SQLite</a> is a full SQL database that runs <em>inside</em> your process and stores everything in one file — the most deployed database on Earth (it's in every phone and browser). No server to install: Python ships with it <a href="https://docs.python.org/3/library/sqlite3.html">[python docs: sqlite3]</a>. Client-server databases like Postgres arrive in phase 2; the SQL is the same.</p>
+  <p><a href="https://www.sqlite.org/about.html">SQLite</a> is a full SQL database that runs <em>inside</em> your process and stores everything in one file: the most deployed database on Earth (it's in every phone and browser). No server to install: Python ships with it <a href="https://docs.python.org/3/library/sqlite3.html">[python docs: sqlite3]</a>. Client-server databases like Postgres arrive in phase 2; the SQL is the same.</p>
   <p>Replace the dict in <code>main.py</code>:</p>
   <pre><code>import sqlite3
 from fastapi import FastAPI, HTTPException
@@ -77,7 +77,7 @@ def delete_note(note_id: int):
         conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))</code></pre>
   <div class="note">
     <span class="callout-label">The ? placeholders are law</span>
-    <p>Never build SQL with f-strings. <code>f"… WHERE id = {note_id}"</code> lets a malicious input rewrite your query — <strong>SQL injection</strong>, still a top real-world vulnerability <a href="https://owasp.org/Top10/">[OWASP Top 10]</a>. Placeholders (<code>?</code>) make the database treat input as pure data, never as SQL. Full security lesson: 37.</p>
+    <p>Never build SQL with f-strings. <code>f"… WHERE id = {note_id}"</code> lets a malicious input rewrite your query: <strong>SQL injection</strong>, still a top real-world vulnerability <a href="https://owasp.org/Top10/">[OWASP Top 10]</a>. Placeholders (<code>?</code>) make the database treat input as pure data, never as SQL. Full security lesson: 37.</p>
   </div>
 
   <h2>The moment of truth</h2>
@@ -86,14 +86,14 @@ def delete_note(note_id: int):
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>Agents have exactly this split: the model's context window is process memory — scratch space, gone when the session ends. Anything an agent must <em>remember</em> (conversation history, learned facts, task queues) gets written to a store. "What goes in context vs what goes in the database" is the agent-infrastructure version of today's lesson.</p>
+    <p>Agents have exactly this split: the model's context window is process memory: scratch space, gone when the session ends. Anything an agent must <em>remember</em> (conversation history, learned facts, task queues) gets written to a store. "What goes in context vs what goes in the database" is the agent-infrastructure version of today's lesson.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.sqlite.org/whentouse.html">SQLite — Appropriate Uses</a> (10 min) — a refreshingly honest doc about when a one-file database is enough and when you need client-server. That judgment call <em>is</em> systems design.</p>
+  <p>Primary source: <a href="https://www.sqlite.org/whentouse.html">SQLite - Appropriate Uses</a> (10 min): a refreshingly honest doc about when a one-file database is enough and when you need client-server. That judgment call <em>is</em> systems design.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -121,15 +121,15 @@ renderFlow("flow", {
   ],
   steps: [
     { from: "client", to: "app", packet: "POST /notes",
-      caption: "Request arrives as before. The handler runs — but now it holds no truth of its own." },
+      caption: "Request arrives as before. The handler runs, but now it holds no truth of its own." },
     { from: "app", to: "db", packet: "INSERT INTO notes…",
-      caption: "The handler sends SQL to SQLite, with ? placeholders keeping input as data. SQLite appends to notes.db and fsyncs — the note now exists on disk." },
+      caption: "The handler sends SQL to SQLite, with ? placeholders keeping input as data. SQLite appends to notes.db and fsyncs: the note now exists on disk." },
     { from: "db", to: "app", packet: "lastrowid = 1",
       caption: "The database assigned the id (AUTOINCREMENT) and reports it back. The database, not your code, is the authority on what exists." },
     { from: "app", to: "client", packet: "201 + JSON",
-      caption: "201 Created returns to the client, exactly as before — the client can't tell the storage changed. Interfaces hide implementations." },
+      caption: "201 Created returns to the client, exactly as before: the client can't tell the storage changed. Interfaces hide implementations." },
     { at: "app",
-      caption: "💥 The server process dies — crash, deploy, reboot. In lesson 03 this was data loss. Now it's a shrug." },
+      caption: "💥 The server process dies: crash, deploy, reboot. In lesson 03 this was data loss. Now it's a shrug." },
     { from: "client", to: "app", packet: "GET /notes (after restart)",
       caption: "A fresh process starts, opens notes.db, and serves the same notes. Processes are cattle; data is sacred. That line is the foundation of everything in phase 2." },
   ],
@@ -162,8 +162,8 @@ renderQuiz("quiz", [
       "the account balance after withdrawal",
     ],
     answer: 0,
-    explain: "A cache is derived data — lose it and you rebuild from the source of truth. The others ARE the truth; losing them is data loss." },
-  { prompt: "Spaced review — Lesson 03: in the running stack, uvicorn's job is to…",
+    explain: "A cache is derived data: lose it and you rebuild from the source of truth. The others ARE the truth; losing them is data loss." },
+  { prompt: "Spaced review: Lesson 03: in the running stack, uvicorn's job is to…",
     options: [
       "listen on the port, parse HTTP",
       "validate request bodies against models",
@@ -172,7 +172,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "uvicorn owns the socket and speaks raw HTTP; FastAPI does routing and (via Pydantic) validation. Separate jobs, separate programs." },
-  { prompt: "Spaced review — Lesson 02: creating a note twice by retrying a POST is dangerous because POST is not…",
+  { prompt: "Spaced review: Lesson 02: creating a note twice by retrying a POST is dangerous because POST is not…",
     options: [
       "idempotent, so repeats duplicate effects",
       "safe, so repeats overwrite the data",
@@ -180,7 +180,7 @@ renderQuiz("quiz", [
       "atomic, so repeats interleave the writes",
     ],
     answer: 0,
-    explain: "No idempotency promise: two POSTs may create two notes (or two charges). The fix — idempotency keys — arrives in lesson 22." },
+    explain: "No idempotency promise: two POSTs may create two notes (or two charges). The fix, idempotency keys, arrives in lesson 22." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

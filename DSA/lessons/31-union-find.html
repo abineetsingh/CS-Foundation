@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 31 — Union-Find</title>
+<title>Lesson 31 - Union-Find</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,15 +11,15 @@
 <main>
   <span class="kicker">Lesson 31 · Phase 3 · ~25 minutes</span>
   <h1>Union-Find (Disjoint Set Union)</h1>
-  <p class="lede">Today's skill: track "which group is this in?" under a stream of merges — in effectively constant time per operation.</p>
+  <p class="lede">Today's skill: track "which group is this in?" under a stream of merges: in effectively constant time per operation.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>DFS answered "are these connected?" for a <em>fixed</em> graph. Union-Find answers it while edges <em>keep arriving</em> — without re-traversing anything. It's short enough to memorize completely, it's the engine of Kruskal's MST (Lesson 33), and "accounts merging"-style questions are common at exactly your target companies.</p>
+    <p>DFS answered "are these connected?" for a <em>fixed</em> graph. Union-Find answers it while edges <em>keep arriving</em>: without re-traversing anything. It's short enough to memorize completely, it's the engine of Kruskal's MST (Lesson 33), and "accounts merging"-style questions are common at exactly your target companies.</p>
   </div>
 
   <h2>The idea: groups as trees, groups named by roots</h2>
-  <p>Every element points toward a parent; follow the chain and you reach a <strong>root</strong> — the group's representative. Two elements are in the same group iff they share a root:</p>
+  <p>Every element points toward a parent; follow the chain and you reach a <strong>root</strong>: the group's representative. Two elements are in the same group iff they share a root:</p>
   <pre><code>parent: [0, 0, 1, 3]        0        3       find(2): 2 → 1 → 0. root = 0
                            /                 find(3): 3.          root = 3
                           1                  same_group(2, 3)? 0 ≠ 3 → no
@@ -38,7 +38,7 @@
     def union(self, a, b):               # merge the groups; True if they were separate
         ra, rb = self.find(a), self.find(b)
         if ra == rb:
-            return False                 # already together — a redundant edge!
+            return False                 # already together: a redundant edge!
         if self.rank[ra] &lt; self.rank[rb]:
             ra, rb = rb, ra              # attach shorter under taller (UNION BY RANK)
         self.parent[rb] = ra
@@ -48,10 +48,10 @@
 
   <h2>The two optimizations (and the famous complexity)</h2>
   <ul>
-    <li><strong>Path compression</strong>: during find, repoint every node on the walk directly at the root — the tree flattens itself with use.</li>
-    <li><strong>Union by rank</strong>: always hang the shorter tree under the taller — trees stay shallow.</li>
+    <li><strong>Path compression</strong>: during find, repoint every node on the walk directly at the root: the tree flattens itself with use.</li>
+    <li><strong>Union by rank</strong>: always hang the shorter tree under the taller: trees stay shallow.</li>
   </ul>
-  <p>Together: amortized <strong>O(α(n))</strong> per operation — the inverse Ackermann function, ≤ 4 for any n that fits in the universe. Say "effectively constant, inverse Ackermann" in interviews; deriving it is nobody's expectation. (Either optimization alone gives O(log n) — still fine.)</p>
+  <p>Together: amortized <strong>O(α(n))</strong> per operation: the inverse Ackermann function, ≤ 4 for any n that fits in the universe. Say "effectively constant, inverse Ackermann" in interviews; deriving it is nobody's expectation. (Either optimization alone gives O(log n): still fine.)</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-uf"></div>
@@ -62,25 +62,25 @@
       edges: [], directed: true, width: 450, height: 230 };
     const fr = [
       { edges: [],
-        note: "Six elements, six singleton groups — everyone is their own root. An arrow will mean 'my parent is…'; follow arrows to find your group's root." },
+        note: "Six elements, six singleton groups: everyone is their own root. An arrow will mean 'my parent is…'; follow arrows to find your group's root." },
       { edges: [["1","0"]], hl: { "0": "hl" },
-        note: "union(0,1): equal ranks — attach 1 under 0, rank[0] rises to 1. Groups: {0,1} {2} {3} {4} {5}." },
+        note: "union(0,1): equal ranks: attach 1 under 0, rank[0] rises to 1. Groups: {0,1} {2} {3} {4} {5}." },
       { edges: [["1","0"],["3","2"]], hl: { "2": "hl" },
         note: "union(2,3): attach 3 under 2. Groups: {0,1} {2,3} {4} {5}." },
       { edges: [["1","0"],["3","2"],["2","0"]], hl: { "0": "hl" },
-        note: "union(1,3): find(1)=0, find(3)=2 — different roots, equal ranks &#8594; hang 2 under 0. ONE pointer write merged two whole groups." },
+        note: "union(1,3): find(1)=0, find(3)=2: different roots, equal ranks &#8594; hang 2 under 0. ONE pointer write merged two whole groups." },
       { edges: [["1","0"],["3","2"],["2","0"],["5","4"]], hl: { "4": "hl" },
         note: "union(4,5): attach 5 under 4. Groups: {0,1,2,3} {4,5}." },
       { edges: [["1","0"],["3","2"],["2","0"],["5","4"]], hl: { "3": "hl", "0": "good" }, ehl: { "3-2": "hl", "2-0": "hl" },
-        note: "union(3,5) begins: find(3) walks 3 &#8594; 2 &#8594; 0 — two hops. Path compression is about to make sure that never happens again." },
+        note: "union(3,5) begins: find(3) walks 3 &#8594; 2 &#8594; 0: two hops. Path compression is about to make sure that never happens again." },
       { edges: [["1","0"],["3","0"],["2","0"],["5","4"]], ehl: { "3-0": "good" },
         note: "PATH COMPRESSION: the walk repoints 3 directly at the root. The tree flattens itself as a side effect of being used." },
       { edges: [["1","0"],["3","0"],["2","0"],["5","4"],["4","0"]], ehl: { "4-0": "good" }, hl: { "0": "good" },
         note: "find(5)=4; rank[0]=2 &gt; rank[4]=1 &#8594; hang 4 under 0 (union by rank keeps trees shallow). One group: {0,1,2,3,4,5}." },
       { edges: [["1","0"],["3","0"],["2","0"],["5","0"],["4","0"]], ehl: { "5-0": "good" },
-        note: "A later find(5) compresses 5 &#8594; 0 too. Nearly everyone is now ONE hop from the root — future operations are effectively constant. That's &#945;(n), experienced." }
+        note: "A later find(5) compresses 5 &#8594; 0 too. Nearly everyone is now ONE hop from the root: future operations are effectively constant. That's &#945;(n), experienced." }
     ];
-    Viz.player("viz-uf", { caption: "union-find — unions, rank, and path compression flattening the forest", view: Viz.graph(cfg), frames: fr });
+    Viz.player("viz-uf", { caption: "union-find: unions, rank, and path compression flattening the forest", view: Viz.graph(cfg), frames: fr });
   })();
   </script>
 
@@ -100,12 +100,12 @@ if not uf.union(u, v):  print("cycle!")</code></pre>
     <tr><td>edges/merges arrive over time, connectivity queried between</td><td>DFS would re-traverse per query; UF is O(α) per event</td></tr>
     <tr><td>"accounts/emails belong to the same person"</td><td>merge shared items' groups</td></tr>
     <tr><td>"redundant connection" / cycle in undirected graph</td><td>the first edge whose union() returns False</td></tr>
-    <tr><td>static graph, one-shot connectivity</td><td><em>don't</em> — plain DFS (Lesson 28) is simpler</td></tr>
+    <tr><td>static graph, one-shot connectivity</td><td><em>don't</em>: plain DFS (Lesson 28) is simpler</td></tr>
   </table>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Agglomerative clustering — repeatedly merging the closest clusters — is Union-Find's exact access pattern, and image segmentation algorithms (Felzenszwalb) merge pixel regions with literal DSU. Dataset deduplication at LLM-pretraining scale (MinHash near-duplicate detection) unions documents into duplicate-clusters across billions of items — inverse Ackermann is why that's feasible.</p>
+    <p>Agglomerative clustering, repeatedly merging the closest clusters, is Union-Find's exact access pattern, and image segmentation algorithms (Felzenszwalb) merge pixel regions with literal DSU. Dataset deduplication at LLM-pretraining scale (MinHash near-duplicate detection) unions documents into duplicate-clusters across billions of items: inverse Ackermann is why that's feasible.</p>
   </div>
 
   <h2>Practice</h2>
@@ -114,12 +114,12 @@ if not uf.union(u, v):  print("cycle!")</code></pre>
   <h2>After this lesson</h2>
   <ul>
     <li><strong>Primary source</strong>: NeetCode roadmap → <a href="https://neetcode.io/roadmap">"Redundant Connection" video</a>; DSU chapter in <a href="https://neetcode.io/courses/dsa-for-beginners/0">DSA for Beginners</a>.</li>
-    <li>Problems: "Redundant Connection", "Number of Connected Components" (redo with UF — compare with your DFS version), "Accounts Merge" (the real-world one).</li>
+    <li>Problems: "Redundant Connection", "Number of Connected Components" (redo with UF: compare with your DFS version), "Accounts Merge" (the real-world one).</li>
   </ul>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Memorize the class — it's 20 lines and interviews expect it fluent. Then ask your LLM of choice to drill the judgment call: five scenarios, you answer 'UF or DFS?' with one reason each.</p>
+    <p class="lesson-ai-context">Memorize the class; it's 20 lines and interviews expect it fluent. Then ask your LLM of choice to drill the judgment call: five scenarios, you answer 'UF or DFS?' with one reason each.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Union-Find (Disjoint Set Union). Focus on this skill: track &quot;which group is this in?&quot; under a stream of merges. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -150,9 +150,9 @@ renderQuiz("quiz", [
     code: "if self.parent[x] != x:\n    self.parent[x] = self.find(self.parent[x])\nreturn self.parent[x]",
     prompt: "What does the middle line's assignment accomplish?",
     options: [
-      "path compression — every node on the walk gets repointed directly at the root",
-      "union by rank — the shorter tree is attached under the taller",
-      "cycle detection — repeated parents raise an error",
+      "path compression: every node on the walk gets repointed directly at the root",
+      "union by rank: the shorter tree is attached under the taller",
+      "cycle detection: repeated parents raise an error",
       "it's an optimization-free recursive lookup"
     ],
     answer: 0,
@@ -161,7 +161,7 @@ renderQuiz("quiz", [
   {
     prompt: "union(a, b) returning False means…",
     options: [
-      "a and b were already in the same group — in graph terms, edge (a,b) closes a cycle",
+      "a and b were already in the same group: in graph terms, edge (a,b) closes a cycle",
       "a or b is out of range",
       "the merge failed and should be retried",
       "a and b are in different components that cannot merge"
@@ -178,7 +178,7 @@ renderQuiz("quiz", [
       "DFS requires the graph to be connected"
     ],
     answer: 0,
-    explain: "Dynamic connectivity is UF's home turf: start at n components, decrement on each true merge. Static one-shot connectivity? DFS is simpler — knowing WHEN each tool wins is the skill."
+    explain: "Dynamic connectivity is UF's home turf: start at n components, decrement on each true merge. Static one-shot connectivity? DFS is simpler: knowing WHEN each tool wins is the skill."
   },
   {
     prompt: "Review from 30: Kahn's algorithm detects a cycle when…",

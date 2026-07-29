@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 19 — Binary Trees: DFS</title>
+<title>Lesson 19 - Binary Trees: DFS</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -15,7 +15,7 @@
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Trees are where your recursion investment pays out: a tree is a <em>recursively defined</em> structure (each child is the root of a smaller tree), so recursion isn't one technique among several — it's the native language. Tree questions are the most common interview category after arrays.</p>
+    <p>Trees are where your recursion investment pays out: a tree is a <em>recursively defined</em> structure (each child is the root of a smaller tree), so recursion isn't one technique among several; it's the native language. Tree questions are the most common interview category after arrays.</p>
   </div>
 
   <h2>The structure</h2>
@@ -30,10 +30,10 @@
       2   3            node 2's subtree: {2, 4, 5}
      / \               height: 3 · a node's depth: root=0, so 4 is at depth 2
     4   5</code></pre>
-  <p>A linked list (Lesson 12) is a tree where every node has one child. The upgrade to two children is what forces a choice — <em>which child first?</em> — and that choice is the whole topic.</p>
+  <p>A linked list (Lesson 12) is a tree where every node has one child. The upgrade to two children is what forces a choice: <em>which child first?</em>, and that choice is the whole topic.</p>
 
   <h2>Depth-first: go deep, then backtrack</h2>
-  <p>DFS follows one branch to the bottom before trying siblings — it's just recursion's natural call order. The three variants differ only in <em>when the node itself is handled</em> — exactly the pre/post distinction from <a href="./17-recursion-i.html">Lesson 17</a>'s mystery function:</p>
+  <p>DFS follows one branch to the bottom before trying siblings; it's just recursion's natural call order. The three variants differ only in <em>when the node itself is handled</em>: exactly the pre/post distinction from <a href="./17-recursion-i.html">Lesson 17</a>'s mystery function:</p>
   <pre><code>def preorder(node):                    # node, then children
     if not node: return
     visit(node)                        #   copy a tree, serialize
@@ -51,7 +51,7 @@ def postorder(node):                   # children, then node
     postorder(node.left)               #   compute from subtree answers;
     postorder(node.right)              #   delete a tree safely
     visit(node)</code></pre>
-  <p>All three: <strong>O(n) time</strong> (every node once), <strong>O(h) space</strong> for the call stack, where h is the height — log n if balanced, n if a degenerate chain. Saying "O(h), which is log n balanced, n worst case" is the complete interview answer.</p>
+  <p>All three: <strong>O(n) time</strong> (every node once), <strong>O(h) space</strong> for the call stack, where h is the height: log n if balanced, n if a degenerate chain. Saying "O(h), which is log n balanced, n worst case" is the complete interview answer.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-dfs"></div>
@@ -82,7 +82,7 @@ def postorder(node):                   # children, then node
           note: `Visit #${k + 1}: node ${id}. Sequence so far: ${seq.slice(0, k + 1).join(", ")}.` });
       });
       fr.push({ badge: Object.assign({}, badge), hl: Object.assign({}, hl),
-        note: `${order} visits: <strong>${seq.join(", ")}</strong>. Same O(n) walk in all three — only WHEN the node is handled changes. Try the other orders and compare.` });
+        note: `${order} visits: <strong>${seq.join(", ")}</strong>. Same O(n) walk in all three: only WHEN the node is handled changes. Try the other orders and compare.` });
       return fr;
     }
     Viz.runnable("viz-dfs", { caption: "pick a traversal order, watch it walk the tree",
@@ -93,7 +93,7 @@ def postorder(node):                   # children, then node
   </script>
 
   <h2>The pattern that solves most tree problems</h2>
-  <p><em>Ask each subtree for its answer, combine with the current node</em> — post-order + the leap of faith:</p>
+  <p><em>Ask each subtree for its answer, combine with the current node</em>: post-order + the leap of faith:</p>
   <pre><code>def max_depth(node):
     if not node:
         return 0                       # base: empty tree has depth 0
@@ -102,7 +102,7 @@ def postorder(node):                   # children, then node
     return 1 + max(left, right)        # combine</code></pre>
   <p>Swap the combine line and you get a different classic: <code>left + right + node.val</code>-style sums, <code>min</code> for shallowest leaf, tuple returns for balance checks. Lesson 22 milks this systematically.</p>
 
-  <h2>DFS without recursion — the stack, explicit</h2>
+  <h2>DFS without recursion: the stack, explicit</h2>
   <pre><code>def preorder_iterative(root):
     stack = [root] if root else []
     while stack:
@@ -110,11 +110,11 @@ def postorder(node):                   # children, then node
         visit(node)
         if node.right: stack.append(node.right)   # right first, so left pops first
         if node.left:  stack.append(node.left)</code></pre>
-  <p>Same algorithm, same costs — you're managing Lesson 10's stack yourself instead of borrowing Python's. Interviewers occasionally ask for this to check the recursion↔stack equivalence is real to you.</p>
+  <p>Same algorithm, same costs; you're managing Lesson 10's stack yourself instead of borrowing Python's. Interviewers occasionally ask for this to check the recursion↔stack equivalence is real to you.</p>
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Every JSON config, parse tree, and abstract syntax tree is walked with these exact traversals — a tokenizer's parse of your prompt included. Post-order is secretly the star: "compute children before parent" is the dependency order of a forward pass through a model's module tree, and its formal generalization (topological sort, Lesson 30) schedules every computation graph in every framework.</p>
+    <p>Every JSON config, parse tree, and abstract syntax tree is walked with these exact traversals: a tokenizer's parse of your prompt included. Post-order is secretly the star: "compute children before parent" is the dependency order of a forward pass through a model's module tree, and its formal generalization (topological sort, Lesson 30) schedules every computation graph in every framework.</p>
   </div>
 
   <h2>Practice</h2>
@@ -167,7 +167,7 @@ renderQuiz("quiz", [
     prompt: "Which traversal order?",
     options: ["post-order", "pre-order", "in-order", "level-order"],
     answer: 0,
-    explain: "Handle the node AFTER both subtrees are fully handled — post-order. Pre-order would free a parent while its children still need it."
+    explain: "Handle the node AFTER both subtrees are fully handled: post-order. Pre-order would free a parent while its children still need it."
   },
   {
     code: "def diameter_part(node):\n    if not node:\n        return 0\n    left = diameter_part(node.left)\n    right = diameter_part(node.right)\n    return 1 + max(left, right)",
@@ -179,7 +179,7 @@ renderQuiz("quiz", [
       "the number of leaves"
     ],
     answer: 0,
-    explain: "Base: empty → 0. Trust: children return their heights. Combine: my height = 1 + taller child. You just read a recursive function without tracing — the skill working."
+    explain: "Base: empty → 0. Trust: children return their heights. Combine: my height = 1 + taller child. You just read a recursive function without tracing: the skill working."
   },
   {
     prompt: "Review from 18: 'O(n) work per level × O(log n) levels' gave merge sort's bound. For DFS on a BALANCED tree, the analogous statement is…",
@@ -190,7 +190,7 @@ renderQuiz("quiz", [
       "O(n) time and O(n) stack, always"
     ],
     answer: 0,
-    explain: "Traversal does constant work per node — count nodes, not levels: O(n) time. The tree's log n height shows up only in the space bound."
+    explain: "Traversal does constant work per node: count nodes, not levels: O(n) time. The tree's log n height shows up only in the space bound."
   }
 ]);
 </script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 21 — Drill: Photo-Sharing Data Layer</title>
+<title>Lesson 21 - Drill: Photo-Sharing Data Layer</title>
 <link rel="stylesheet" href="../assets/course.css">
 <style>
   details { margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 8px; padding: 0.8rem 1.1rem; background: #fdfdf4; }
@@ -16,23 +16,23 @@
 <main>
   <span class="kicker">Lesson 21 · ~40 minutes · Systems Design · drill · Phase 2 capstone</span>
   <h1>Drill: Photo-Sharing Data Layer</h1>
-  <p class="lede">One skill, practiced today: design a complete data layer — schema, stores, indexes, shards, replicas, consistency calls — for Instagram-lite, out loud.</p>
+  <p class="lede">One skill, practiced today: design a complete data layer, schema, stores, indexes, shards, replicas, consistency calls, for Instagram-lite, out loud.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>This is the phase 2 milestone, run interview-style. The deep-dive half of a real system design round is exactly this exercise: "how is the data stored, found, scaled, and kept correct?" Paper and pen, answer before revealing, and — genuinely — <em>speak your reasoning aloud</em>. Verbalizing is the skill being trained.</p>
+    <p>This is the phase 2 milestone, run interview-style. The deep-dive half of a real system design round is exactly this exercise: "how is the data stored, found, scaled, and kept correct?" Paper and pen, answer before revealing, and: genuinely: <em>speak your reasoning aloud</em>. Verbalizing is the skill being trained.</p>
   </div>
 
   <h2>The prompt</h2>
   <p><em>Design the data layer for a photo-sharing app: users post photos with captions, follow each other, view a home feed, and search captions. 50 M DAU. Each user views 50 photos/day and posts 0.2/day. Photo ≈ 2 MB; caption ≈ 200 bytes.</em></p>
 
-  <h3>Step 1 — Envelope (5 min)</h3>
+  <h3>Step 1: Envelope (5 min)</h3>
   <p>Read QPS, write QPS, photo storage/year, metadata storage/year. Which numbers dictate the design?</p>
   <details><summary>Compare your answer</summary>
-    <p>Reads: 50M × 50 = 2.5×10⁹/day ÷ 10⁵ ≈ <strong>25,000 QPS</strong> (peak ~100k+). Writes: 50M × 0.2 = 10⁷/day ≈ <strong>100 QPS</strong> — trivial. Photos: 10⁷ × 2 MB = <strong>20 TB/day</strong> ≈ 7 PB/year — dictates object storage + CDN, non-negotiable. Metadata: 10⁷ × ~1 KB ≈ 10 GB/day ≈ 3.6 TB/yr — one database's problem-but-manageable. Conclusion: <em>read-heavy metadata + petabyte blobs</em>: two different problems, two different stores.</p>
+    <p>Reads: 50M × 50 = 2.5×10⁹/day ÷ 10⁵ ≈ <strong>25,000 QPS</strong> (peak ~100k+). Writes: 50M × 0.2 = 10⁷/day ≈ <strong>100 QPS</strong>: trivial. Photos: 10⁷ × 2 MB = <strong>20 TB/day</strong> ≈ 7 PB/year: dictates object storage + CDN, non-negotiable. Metadata: 10⁷ × ~1 KB ≈ 10 GB/day ≈ 3.6 TB/yr: one database's problem-but-manageable. Conclusion: <em>read-heavy metadata + petabyte blobs</em>: two different problems, two different stores.</p>
   </details>
 
-  <h3>Step 2 — Schema &amp; stores (10 min)</h3>
+  <h3>Step 2: Schema &amp; stores (10 min)</h3>
   <p>Tables + which store each dataset lives in, with the reason (lesson 17's framework).</p>
   <details><summary>Compare your answer</summary>
     <pre><code>users  (id PK, name, bio)                        → Postgres
@@ -43,23 +43,23 @@ follows (follower_id, followee_id,
 bytes: photos/{user}/{photo}.jpg                 → object storage (19)
 captions, searchable                             → search cluster, fed async (20)
 hot feeds + hot photo metadata                   → Redis, cache-aside (09)</code></pre>
-    <p>Relational for the truth: real relationships (follows), constraints, and unanticipated queries. The blobs and search index are <em>derived/specialized</em> — each store earns its place with a named reason.</p>
+    <p>Relational for the truth: real relationships (follows), constraints, and unanticipated queries. The blobs and search index are <em>derived/specialized</em>: each store earns its place with a named reason.</p>
   </details>
 
-  <h3>Step 3 — Indexes (5 min)</h3>
+  <h3>Step 3: Indexes (5 min)</h3>
   <p>The two hot queries: a user's photos (newest first) and a feed built from followees' recent photos. Write the exact indexes.</p>
   <details><summary>Compare your answer</summary>
     <pre><code>CREATE INDEX idx_photos_user_time ON photos (user_id, created_at DESC);
 -- follows: PK(follower_id, followee_id) already serves "who do I follow"
 CREATE INDEX idx_follows_followee ON follows (followee_id);   -- "who follows X" (fan counts)</code></pre>
-    <p>The composite (user_id, created_at) is the star: finds a followee's photos <em>already time-ordered</em> — filter column first, then order column (leftmost-prefix rule, 13). Verify with EXPLAIN, mention the write tax.</p>
+    <p>The composite (user_id, created_at) is the star: finds a followee's photos <em>already time-ordered</em>: filter column first, then order column (leftmost-prefix rule, 13). Verify with EXPLAIN, mention the write tax.</p>
   </details>
 
-  <h3>Step 4 — Scale &amp; consistency calls (10 min)</h3>
-  <p>25k read QPS, 3.6 TB/yr growth: replicas or shards — which, when, keyed how? Then assign consistency models: feed reads, "my profile after posting," follow counts, search.</p>
+  <h3>Step 4: Scale &amp; consistency calls (10 min)</h3>
+  <p>25k read QPS, 3.6 TB/yr growth: replicas or shards, which, when, keyed how? Then assign consistency models: feed reads, "my profile after posting," follow counts, search.</p>
   <details><summary>Compare your answer</summary>
-    <p><strong>Scale, in order of reach (cheapest first):</strong> cache feeds/hot metadata at h≥99% → DB sees ~250 read QPS; add 2–3 read replicas for misses + headroom (15). Sharding <em>not yet</em> — 3.6 TB/yr fits one primary for years; say "shard by user_id via consistent hashing when the primary nears limits" (16) and note the celebrity hot-key caveat with its mitigations. Deferring correctly is senior-signal.</p>
-    <p><strong>Consistency (18):</strong> feeds — eventual (seconds stale, invisible); own profile after post — read-your-writes (route poster's reads to leader briefly, 15); follow counts — eventual, cached; search — eventual, lag declared. Nothing here needs linearizable — <em>saying that explicitly</em> is the flex.</p>
+    <p><strong>Scale, in order of reach (cheapest first):</strong> cache feeds/hot metadata at h≥99% → DB sees ~250 read QPS; add 2–3 read replicas for misses + headroom (15). Sharding <em>not yet</em>: 3.6 TB/yr fits one primary for years; say "shard by user_id via consistent hashing when the primary nears limits" (16) and note the celebrity hot-key caveat with its mitigations. Deferring correctly is senior-signal.</p>
+    <p><strong>Consistency (18):</strong> feeds, eventual (seconds stale, invisible); own profile after post, read-your-writes (route poster's reads to leader briefly, 15); follow counts, eventual, cached; search, eventual, lag declared. Nothing here needs linearizable: <em>saying that explicitly</em> is the flex.</p>
   </details>
 
   <h2>Self-score (honest!)</h2>
@@ -67,14 +67,14 @@ CREATE INDEX idx_follows_followee ON follows (followee_id);   -- "who follows X"
     <li>Did the envelope numbers <em>change</em> your design (object storage forced, sharding deferred)? That's the point of computing them.</li>
     <li>Did every store have a spoken reason? Every index match a named query shape?</li>
     <li>Did you declare staleness budgets per read path, unprompted?</li>
-    <li>Record what you missed as a note for your teacher — misses here define what to review before phase 3.</li>
+    <li>Record what you missed as a note for your teacher: misses here define what to review before phase 3.</li>
   </ul>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram">Hello Interview — Instagram breakdown</a>. Read it <em>after</em> your attempt and diff against your answer — post-attempt comparison is where drills pay compound interest.</p>
+  <p>Primary source: <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram">Hello Interview - Instagram breakdown</a>. Read it <em>after</em> your attempt and diff against your answer: post-attempt comparison is where drills pay compound interest.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -111,7 +111,7 @@ renderQuiz("quiz", [
       "replicas make sharding permanently unnecessary",
     ],
     answer: 0,
-    explain: "3.6 TB/yr of metadata sits comfortably on one primary + replicas. Sharding adds routing, scatter-gather risk, and ops burden — name the trigger and defer. Complexity unspent is capacity." },
+    explain: "3.6 TB/yr of metadata sits comfortably on one primary + replicas. Sharding adds routing, scatter-gather risk, and ops burden: name the trigger and defer. Complexity unspent is capacity." },
   { prompt: "'After I post, I see my photo instantly; my followers see it seconds later.' Which pair of models?",
     options: [
       "read-your-writes for me, eventual for them",
@@ -121,7 +121,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "The poster needs their own write visible (leader-read briefly); followers tolerate propagation lag invisibly. Per-path classification, the phase's core move." },
-  { prompt: "Spaced review — Lesson 13: idx_photos_user_time puts created_at second because…",
+  { prompt: "Spaced review: Lesson 13: idx_photos_user_time puts created_at second because…",
     options: [
       "it sorts within each user's photos",
       "timestamps compress better stored second",
@@ -129,8 +129,8 @@ renderQuiz("quiz", [
       "DESC indexes must end composites",
     ],
     answer: 0,
-    explain: "Leftmost-prefix: filter by user_id (first column), and rows arrive pre-sorted by created_at within that user — the feed query's exact shape, no sort step." },
-  { prompt: "Spaced review — Lesson 14: two devices simultaneously edit one caption; one edit survives. To make that survivor deterministic and safe you'd use…",
+    explain: "Leftmost-prefix: filter by user_id (first column), and rows arrive pre-sorted by created_at within that user: the feed query's exact shape, no sort step." },
+  { prompt: "Spaced review: Lesson 14: two devices simultaneously edit one caption; one edit survives. To make that survivor deterministic and safe you'd use…",
     options: [
       "row locking or an atomic update",
       "a second replica accepting writes",

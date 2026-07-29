@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 21 — Binary Search Trees</title>
+<title>Lesson 21 - Binary Search Trees</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,19 +11,19 @@
 <main>
   <span class="kicker">Lesson 21 · Phase 2 · ~25 minutes</span>
   <h1>Binary Search Trees</h1>
-  <p class="lede">Today's skill: exploit the BST invariant — search in O(h), and reason about problems with value bounds instead of exhaustive checks.</p>
+  <p class="lede">Today's skill: exploit the BST invariant: search in O(h), and reason about problems with value bounds instead of exhaustive checks.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>A BST is binary search (Lesson 14) frozen into a data structure: the sorted array's "discard half per comparison," but with O(h) insertion too. It's also the sharpest test yet of invariant thinking — the classic "validate a BST" question is famous precisely because the obvious solution is wrong.</p>
+    <p>A BST is binary search (Lesson 14) frozen into a data structure: the sorted array's "discard half per comparison," but with O(h) insertion too. It's also the sharpest test yet of invariant thinking: the classic "validate a BST" question is famous precisely because the obvious solution is wrong.</p>
   </div>
 
   <h2>The invariant</h2>
-  <p>At <strong>every</strong> node: all values in the left subtree &lt; node &lt; all values in the right subtree. Not just the children — the entire subtrees.</p>
+  <p>At <strong>every</strong> node: all values in the left subtree &lt; node &lt; all values in the right subtree. Not just the children: the entire subtrees.</p>
   <pre><code>        8
        / \
       3   10          search(6): 6 &lt; 8 → go left. 6 &gt; 3 → go right.
-     / \    \         6 &gt; 4? no—wait: subtree of 3's right is {4,6,7}…
+     / \    \         6 &gt; 4? no: wait: subtree of 3's right is {4,6,7}…
     1   6    14       each comparison discards a whole subtree.
        / \
       4   7</code></pre>
@@ -32,7 +32,7 @@
     if target == node.val:     return node
     if target &lt; node.val:      return search(node.left, target)
     else:                      return search(node.right, target)</code></pre>
-  <p><strong>O(h) time</strong> — one comparison per level, one subtree discarded per comparison. Balanced: O(log n). Degenerate (inserted in sorted order — a chain): O(n). This is the BST's asterisk: the invariant guarantees <em>order</em>, not <em>balance</em>. Self-balancing variants (AVL, red-black) fix this; for interviews you name them and move on — implementing one is not expected.</p>
+  <p><strong>O(h) time</strong>: one comparison per level, one subtree discarded per comparison. Balanced: O(log n). Degenerate (inserted in sorted order: a chain): O(n). This is the BST's asterisk: the invariant guarantees <em>order</em>, not <em>balance</em>. Self-balancing variants (AVL, red-black) fix this; for interviews you name them and move on: implementing one is not expected.</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-bst"></div>
@@ -53,7 +53,7 @@
         path[cur.id] = "hl";
         if (t === cur.v) {
           fr.push({ hl: Object.assign({}, path, (function(){const o={};o[cur.id]="good";return o;})()), dim: dim.slice(),
-            note: `${t} == ${cur.v} — found after ${Object.keys(path).length} comparison${Object.keys(path).length===1?"":"s"}. O(h): the path's length, not the tree's size.` });
+            note: `${t} == ${cur.v}: found after ${Object.keys(path).length} comparison${Object.keys(path).length===1?"":"s"}. O(h): the path's length, not the tree's size.` });
           return fr;
         }
         const goLeft = t < cur.v;
@@ -64,10 +64,10 @@
         cur = cur.children[goLeft ? 0 : 1];
       }
       fr.push({ hl: Object.assign({}, path), dim: dim.slice(),
-        note: `Walked off the tree — ${t} is not here, proven in ${Object.keys(path).length} comparisons instead of ${total}.` });
+        note: `Walked off the tree: ${t} is not here, proven in ${Object.keys(path).length} comparisons instead of ${total}.` });
       return fr;
     }
-    Viz.runnable("viz-bst", { caption: "search the BST yourself — one comparison discards one subtree",
+    Viz.runnable("viz-bst", { caption: "search the BST yourself: one comparison discards one subtree",
       controls: [{ key: "target", label: "target", type: "number", value: 7, min: 0, max: 20 }],
       make: make, view: view });
   })();
@@ -78,7 +78,7 @@
   <p>Left &lt; node &lt; right, applied recursively, means Lesson 19's in-order walk visits values ascending: 1, 3, 4, 6, 7, 8, 10, 14. Instantly solves "kth smallest in a BST" (in-order, count to k) and "validate" (in-order, check ascending).</p>
   <h3>2. Validation needs bounds, not child-checks</h3>
   <pre><code>#   5          WRONG: check node.left.val < node.val < node.right.val
-#  / \         at each node. This tree passes — but 6 > 5 sits in the
+#  / \         at each node. This tree passes, but 6 > 5 sits in the
 # 3   8        left subtree of 5. Local checks miss ancestral limits.
 #  \
 #   6   ← legal vs parent 3, ILLEGAL vs grandparent 5
@@ -90,7 +90,7 @@ def is_valid(node, lo=float("-inf"), hi=float("inf")):
         return False
     return (is_valid(node.left,  lo, node.val) and    # left: cap above by me
             is_valid(node.right, node.val, hi))       # right: floor below by me</code></pre>
-  <p>Each node lives in a <strong>window (lo, hi)</strong> narrowed by every ancestor. Passing constraints <em>down</em> as parameters — rather than answers up — is the complementary recursion pattern to Lesson 19's ask-and-combine. You now have both directions.</p>
+  <p>Each node lives in a <strong>window (lo, hi)</strong> narrowed by every ancestor. Passing constraints <em>down</em> as parameters, rather than answers up, is the complementary recursion pattern to Lesson 19's ask-and-combine. You now have both directions.</p>
 
   <h2>When a BST is the answer</h2>
   <table>
@@ -103,7 +103,7 @@ def is_valid(node, lo=float("-inf"), hi=float("inf")):
 
   <div class="ml-link">
     <span class="callout-label">Mission link · ML/AI</span>
-    <p>Databases index with B-trees — BSTs widened for disk pages — which is why your feature-store range queries are O(log n). And decision trees/GBDTs (XGBoost) route inputs root-to-leaf through threshold comparisons exactly like <code>search()</code>; "tree depth" as a regularization knob is literally the h in O(h).</p>
+    <p>Databases index with B-trees, BSTs widened for disk pages, which is why your feature-store range queries are O(log n). And decision trees/GBDTs (XGBoost) route inputs root-to-leaf through threshold comparisons exactly like <code>search()</code>; "tree depth" as a regularization knob is literally the h in O(h).</p>
   </div>
 
   <h2>Practice</h2>
@@ -117,7 +117,7 @@ def is_valid(node, lo=float("-inf"), hi=float("inf")):
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Insert 1,2,3,4,5 into an empty BST by hand and look at what you built. Then ask your LLM of choice what insertion order would have produced a balanced tree — the answer previews why randomization and rebalancing exist.</p>
+    <p class="lesson-ai-context">Insert 1,2,3,4,5 into an empty BST by hand and look at what you built. Then ask your LLM of choice what insertion order would have produced a balanced tree: the answer previews why randomization and rebalancing exist.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Binary Search Trees. Focus on this skill: exploit the BST invariant. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -142,7 +142,7 @@ renderQuiz("quiz", [
       "removes exactly one node from the search"
     ],
     answer: 0,
-    explain: "The invariant lets one comparison speak for a whole subtree — binary search's elimination, structuralized. h comparisons max; log n only if balanced."
+    explain: "The invariant lets one comparison speak for a whole subtree: binary search's elimination, structuralized. h comparisons max; log n only if balanced."
   },
   {
     code: "#   5\n#  / \\\n# 3   8\n#  \\\n#   6",
@@ -151,13 +151,13 @@ renderQuiz("quiz", [
       "6 satisfies its parent (6 > 3) but violates its grandparent's limit (must be < 5)",
       "6 is a leaf, and leaves are never checked",
       "8 has no left child, which breaks the check",
-      "it doesn't — this tree is a valid BST"
+      "it doesn't; this tree is a valid BST"
     ],
     answer: 0,
-    explain: "The invariant covers whole subtrees, so constraints accumulate from ALL ancestors. Each node's legal window (lo, hi) must be passed down — 6 needed (3, 5)."
+    explain: "The invariant covers whole subtrees, so constraints accumulate from ALL ancestors. Each node's legal window (lo, hi) must be passed down: 6 needed (3, 5)."
   },
   {
-    prompt: "'Kth smallest element in a BST' — the clean solution is…",
+    prompt: "'Kth smallest element in a BST': the clean solution is…",
     options: [
       "in-order traversal, stopping at the kth visit",
       "BFS level order, taking the kth node",
@@ -165,7 +165,7 @@ renderQuiz("quiz", [
       "binary search on the root's value"
     ],
     answer: 0,
-    explain: "In-order visits a BST's values in ascending order (left < node < right, recursively) — the kth visit IS the kth smallest. O(h + k)."
+    explain: "In-order visits a BST's values in ascending order (left < node < right, recursively): the kth visit IS the kth smallest. O(h + k)."
   },
   {
     prompt: "You need O(log n) inserts AND 'smallest element ≥ x' queries on changing data. Best fit?",
@@ -187,7 +187,7 @@ renderQuiz("quiz", [
       "always n/2 exactly"
     ],
     answer: 0,
-    explain: "The queue holds a level (plus incoming children) at once. DFS's stack tracks height instead — width vs depth, the recurring space duality."
+    explain: "The queue holds a level (plus incoming children) at once. DFS's stack tracks height instead: width vs depth, the recurring space duality."
   }
 ]);
 </script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 43 — Drill: News Feed</title>
+<title>Lesson 43 - Drill: News Feed</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <style>
@@ -21,7 +21,7 @@
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Design the Twitter/Instagram feed" is the genre's crown jewel because one decision — <em>when is the feed assembled?</em> — cascades through storage, caching, and cost. You've circled it since lesson 11; today you own it. This is also where your two prior drills compound: run the 40 stages briskly and spend everything on stage 5.</p>
+    <p>"Design the Twitter/Instagram feed" is the genre's crown jewel because one decision: <em>when is the feed assembled?</em>: cascades through storage, caching, and cost. You've circled it since lesson 11; today you own it. This is also where your two prior drills compound: run the 40 stages briskly and spend everything on stage 5.</p>
   </div>
 
   <h2>The prompt</h2>
@@ -29,27 +29,27 @@
 
   <h3>Stages 1–4, briskly (20 min)</h3>
   <details><summary>Compare your answer</summary>
-    <p><strong>Envelope verdicts:</strong> reads (feed loads, ~10/user/day = 20k QPS avg, 100k peak) dwarf writes (~2 posts/user/day ≈ 5k/s); the real multiplier hides in fan-out: one median post touches 400 followers' feeds. <strong>API:</strong> <code>GET /feed?cursor=…</code> (cursor, not offset — 02), <code>POST /posts</code>. <strong>Data:</strong> posts (12's schema + (user_id, created_at) index — 13), follows, and — the new table — a <strong>feed cache per user</strong> (Redis list of post_ids, capped ~800 entries). <strong>HLD:</strong> 11's diagram + a queue (23) between posting and feed-building. Ranking: descope to reverse-chron aloud ("ranking is an ML system on top; the infrastructure question is the same").</p>
+    <p><strong>Envelope verdicts:</strong> reads (feed loads, ~10/user/day = 20k QPS avg, 100k peak) dwarf writes (~2 posts/user/day ≈ 5k/s); the real multiplier hides in fan-out: one median post touches 400 followers' feeds. <strong>API:</strong> <code>GET /feed?cursor=…</code> (cursor, not offset: 02), <code>POST /posts</code>. <strong>Data:</strong> posts (12's schema + (user_id, created_at) index, 13), follows, and, the new table: a <strong>feed cache per user</strong> (Redis list of post_ids, capped ~800 entries). <strong>HLD:</strong> 11's diagram + a queue (23) between posting and feed-building. Ranking: descope to reverse-chron aloud ("ranking is an ML system on top; the infrastructure question is the same").</p>
   </details>
 
-  <h3>Stage 5 — the fan-out fork (25 min)</h3>
-  <p>Attempt each before opening: <strong>(a)</strong> define fan-out-on-write vs fan-out-on-read and cost each with the envelope numbers. <strong>(b)</strong> now the celebrity posts — what breaks in each model? <strong>(c)</strong> design the hybrid.</p>
+  <h3>Stage 5: the fan-out fork (25 min)</h3>
+  <p>Attempt each before opening: <strong>(a)</strong> define fan-out-on-write vs fan-out-on-read and cost each with the envelope numbers. <strong>(b)</strong> now the celebrity posts: what breaks in each model? <strong>(c)</strong> design the hybrid.</p>
   <details><summary>Compare: (a) the two pure models</summary>
-    <p><strong>Fan-out-on-write (push):</strong> when Ada posts, a worker fleet (23) prepends the post_id into each of her 400 followers' Redis feed lists. Feed read = one Redis fetch: <strong>O(1), ~1 ms — the p99 budget loves it</strong>. Cost: 5k posts/s × 400 = 2M list-writes/s (workers + Redis scale for this — feasible), and work is wasted on dormant users (skip fan-out to users inactive &gt;30 days; they rebuild on return).</p>
-    <p><strong>Fan-out-on-read (pull):</strong> feed load = fetch your 400 followees' recent posts (400 index hits — 13's (user_id, created_at) earning its keep) and merge — your DSA k-way merge (heap!) in production. No write amplification, always fresh; but 400 reads + merge × 100k QPS at p99&lt;300 ms = the read path melts. Pure pull fails the latency requirement; SAY that with the numbers.</p>
+    <p><strong>Fan-out-on-write (push):</strong> when Ada posts, a worker fleet (23) prepends the post_id into each of her 400 followers' Redis feed lists. Feed read = one Redis fetch: <strong>O(1), ~1 ms: the p99 budget loves it</strong>. Cost: 5k posts/s × 400 = 2M list-writes/s (workers + Redis scale for this: feasible), and work is wasted on dormant users (skip fan-out to users inactive &gt;30 days; they rebuild on return).</p>
+    <p><strong>Fan-out-on-read (pull):</strong> feed load = fetch your 400 followees' recent posts (400 index hits, 13's (user_id, created_at) earning its keep) and merge, your DSA k-way merge (heap!) in production. No write amplification, always fresh; but 400 reads + merge × 100k QPS at p99&lt;300 ms = the read path melts. Pure pull fails the latency requirement; SAY that with the numbers.</p>
   </details>
   <details><summary>Compare: (b) the celebrity breaks push</summary>
-    <p>One post → <strong>100 M list-writes</strong>. At even 1M/s that's 100 seconds of a saturated worker fleet — per celebrity post; a busy news day melts feed freshness for everyone (hot-key, 16, in its most famous costume). Pull, meanwhile, handles celebrities fine: their posts are read straight from the posts table (hot → cached hard, 09 — one key serving millions of readers is exactly what caches are for).</p>
+    <p>One post → <strong>100 M list-writes</strong>. At even 1M/s that's 100 seconds of a saturated worker fleet: per celebrity post; a busy news day melts feed freshness for everyone (hot-key, 16, in its most famous costume). Pull, meanwhile, handles celebrities fine: their posts are read straight from the posts table (hot → cached hard, 09: one key serving millions of readers is exactly what caches are for).</p>
   </details>
-  <details><summary>Compare: (c) the hybrid — the real answer</summary>
-    <p><strong>Push for the many, pull for the few.</strong> Users below a follower threshold (~100k) fan out on write; celebrities don't. Feed read = your precomputed Redis list <strong>+ merge-at-read</strong> of posts from the handful of celebrities you follow (bounded: nobody follows a million celebrities — the merge is ~5-way, milliseconds). Each side's weakness is covered by the other's strength — every large feed you use runs a variant of this. Close with ops instincts: feed-list TTLs + rebuild-from-pull as the fallback (a lost Redis node = slow feeds, not lost data — 36 degradation, since posts remain the source of truth and feeds are derived data — 20's pattern).</p>
+  <details><summary>Compare: (c) the hybrid: the real answer</summary>
+    <p><strong>Push for the many, pull for the few.</strong> Users below a follower threshold (~100k) fan out on write; celebrities don't. Feed read = your precomputed Redis list <strong>+ merge-at-read</strong> of posts from the handful of celebrities you follow (bounded: nobody follows a million celebrities: the merge is ~5-way, milliseconds). Each side's weakness is covered by the other's strength: every large feed you use runs a variant of this. Close with ops instincts: feed-list TTLs + rebuild-from-pull as the fallback (a lost Redis node = slow feeds, not lost data, 36 degradation, since posts remain the source of truth and feeds are derived data, 20's pattern).</p>
   </details>
   <div id="flow"></div>
 
   <h2>Self-score</h2>
   <ul>
     <li>Did you cost BOTH pure models numerically before choosing? (The hybrid unearned is trivia; earned, it's engineering.)</li>
-    <li>Did "feeds are derived, posts are truth" appear — making cache loss a degradation, not an incident?</li>
+    <li>Did "feeds are derived, posts are truth" appear: making cache loss a degradation, not an incident?</li>
     <li>Did your DSA brain light up at the k-way merge? Cross-domain recall is the point of parallel tracks.</li>
     <li>Misses → teacher note → request a live mock: "same design, but now add ranking."</li>
   </ul>
@@ -58,7 +58,7 @@
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source (post-attempt): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed">Hello Interview — Design Facebook's News Feed</a>. Then the classic real-world account: <a href="https://www.infoq.com/presentations/Twitter-Timeline-Scalability/">Raffi Krikorian — Timelines at Scale</a> (Twitter's actual hybrid, from the person who ran it).</p>
+  <p>Primary source (post-attempt): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed">Hello Interview - Design Facebook's News Feed</a>. Then the classic real-world account: <a href="https://www.infoq.com/presentations/Twitter-Timeline-Scalability/">Raffi Krikorian - Timelines at Scale</a> (Twitter's actual hybrid, from the person who ran it).</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -89,17 +89,17 @@ renderFlow("flow", {
   links: [["ada","workers"], ["workers","redis"], ["celeb","posts"], ["redis","posts"]],
   steps: [
     { from: "ada", to: "workers", packet: "post → queue",
-      caption: "Ada (median user) posts. The write path: persist to the posts store (truth), then enqueue a fan-out job (23) — the user's request returned long ago (202 energy)." },
+      caption: "Ada (median user) posts. The write path: persist to the posts store (truth), then enqueue a fan-out job (23): the user's request returned long ago (202 energy)." },
     { from: "workers", to: "redis", packet: "prepend ×400",
-      caption: "Workers prepend her post_id into 400 followers' Redis lists. 2M list-writes/s fleet-wide at peak — real but provisionable. Dormant followers are skipped (wasted work pruned)." },
+      caption: "Workers prepend her post_id into 400 followers' Redis lists. 2M list-writes/s fleet-wide at peak: real but provisionable. Dormant followers are skipped (wasted work pruned)." },
     { from: "celeb", to: "posts", packet: "post → truth only",
-      caption: "The celebrity posts. NO fan-out — 100M list-writes per post would saturate the workers for minutes (the hot key, 16). The post lands in the store and its cache, and that's all." },
+      caption: "The celebrity posts. NO fan-out: 100M list-writes per post would saturate the workers for minutes (the hot key, 16). The post lands in the store and its cache, and that's all." },
     { from: "redis", to: "posts", packet: "read: list + merge",
-      caption: "A follower opens their feed: fetch their precomputed list (O(1)) AND pull recent posts from the ~3 celebrities they follow (heavily cached — 09), k-way merging by timestamp. Your DSA heap, in production." },
+      caption: "A follower opens their feed: fetch their precomputed list (O(1)) AND pull recent posts from the ~3 celebrities they follow (heavily cached: 09), k-way merging by timestamp. Your DSA heap, in production." },
     { at: ["redis", "posts"],
       caption: "Hybrid economics: push's O(1) reads for the 99.9% of authors who are small; pull's zero write-amplification for the handful who are huge. Threshold ~100k followers. Every planet-scale feed converges here." },
     { at: ["posts"],
-      caption: "And the ops story that closes the interview: feeds are DERIVED data (20) — posts are truth. Lose a Redis node → rebuild lists from the follow graph via pull (slow feeds, zero loss). Degradation, not disaster (36)." },
+      caption: "And the ops story that closes the interview: feeds are DERIVED data (20): posts are truth. Lose a Redis node → rebuild lists from the follow graph via pull (slow feeds, zero loss). Degradation, not disaster (36)." },
   ],
 });
 
@@ -112,7 +112,7 @@ renderQuiz("quiz", [
       "it requires wide-column storage everywhere",
     ],
     answer: 0,
-    explain: "Per feed load: 400 index fetches + merge, ×100k QPS, under 300 ms p99 — the read path melts (05 arithmetic). Push precomputes exactly that work once, at write time." },
+    explain: "Per feed load: 400 index fetches + merge, ×100k QPS, under 300 ms p99: the read path melts (05 arithmetic). Push precomputes exactly that work once, at write time." },
   { prompt: "The celebrity breaks fan-out-on-write because…",
     options: [
       "one post triggers 100M list writes",
@@ -121,7 +121,7 @@ renderQuiz("quiz", [
       "Redis lists cap at one million",
     ],
     answer: 0,
-    explain: "Write amplification = follower count: 100M prepends per post saturates the worker fleet for minutes, starving everyone's freshness. Hot key (16), feed edition — hence: don't fan out the huge." },
+    explain: "Write amplification = follower count: 100M prepends per post saturates the worker fleet for minutes, starving everyone's freshness. Hot key (16), feed edition: hence: don't fan out the huge." },
   { prompt: "The hybrid's feed-read for a user following 400 normals + 3 celebrities is…",
     options: [
       "one list fetch plus small merge",
@@ -139,8 +139,8 @@ renderQuiz("quiz", [
       "storage costs fall by two-thirds",
     ],
     answer: 0,
-    explain: "Posts (truth) can rebuild any feed list via pull — so losing feed caches costs latency, not data (20's derived-data pattern + 36's degradation). The interview-closing sentence." },
-  { prompt: "Spaced review — Lesson 23: the fan-out worker fleet's scaling signal is…",
+    explain: "Posts (truth) can rebuild any feed list via pull, so losing feed caches costs latency, not data (20's derived-data pattern + 36's degradation). The interview-closing sentence." },
+  { prompt: "Spaced review: Lesson 23: the fan-out worker fleet's scaling signal is…",
     options: [
       "queue depth of pending fan-out jobs",
       "the p99 latency of feed reads",

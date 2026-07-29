@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 06 — Back-of-Envelope Capacity Estimation</title>
+<title>Lesson 06 - Back-of-Envelope Capacity Estimation</title>
 <link rel="stylesheet" href="../assets/course.css">
 <style>
   .calc { border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.3rem; background: #fdfdf4; margin: 1.5rem 0; }
@@ -17,15 +17,15 @@
 <main>
   <span class="kicker">Lesson 06 · ~25 minutes · Systems Design</span>
   <h1>Back-of-Envelope Capacity Estimation</h1>
-  <p class="lede">One skill, learned today: turn "10 million users" into QPS, storage, and bandwidth numbers — in about ninety seconds, out loud.</p>
+  <p class="lede">One skill, learned today: turn "10 million users" into QPS, storage, and bandwidth numbers: in about ninety seconds, out loud.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>Minutes 5–10 of a system design interview are usually estimation. Its real purpose isn't the numbers — it's that the numbers <em>drive the design</em>: 500 QPS needs one good database; 500,000 QPS needs sharding and caches. Interviewers watch whether your arithmetic changes your architecture <a href="https://github.com/donnemartin/system-design-primer#back-of-the-envelope-calculations">[System Design Primer]</a>.</p>
+    <p>Minutes 5–10 of a system design interview are usually estimation. Its real purpose isn't the numbers; it's that the numbers <em>drive the design</em>: 500 QPS needs one good database; 500,000 QPS needs sharding and caches. Interviewers watch whether your arithmetic changes your architecture <a href="https://github.com/donnemartin/system-design-primer#back-of-the-envelope-calculations">[System Design Primer]</a>.</p>
   </div>
 
   <h2>The four formulas</h2>
-  <p>Everything reduces to these, plus the courage to round aggressively (this is <em>estimation</em> — 86,400 is 10⁵, π is 3):</p>
+  <p>Everything reduces to these, plus the courage to round aggressively (this is <em>estimation</em>: 86,400 is 10⁵, π is 3):</p>
   <table>
     <tr><th>Quantity</th><th>Formula</th><th>Notes</th></tr>
     <tr><td><a href="../reference/glossary.html#qps">QPS</a> (avg)</td><td>daily actions ÷ 10⁵ s</td><td>seconds per day ≈ 86,400 ≈ 10⁵</td></tr>
@@ -33,7 +33,7 @@
     <tr><td>Storage</td><td>items/day × size × days kept × replicas</td><td>replicas ×3 is the usual default (lesson 15)</td></tr>
     <tr><td>Bandwidth</td><td>QPS × payload size</td><td>separate read vs write paths</td></tr>
   </table>
-  <p>Two more habits: establish the <strong>read:write ratio</strong> first (most systems are 10:1 to 100:1 read-heavy — it decides where the pressure is), and keep units honest: <code>KB→MB→GB→TB</code> is ×1000 each step; a character is a byte; an id is 8 bytes; a timestamp is 8 bytes.</p>
+  <p>Two more habits: establish the <strong>read:write ratio</strong> first (most systems are 10:1 to 100:1 read-heavy; it decides where the pressure is), and keep units honest: <code>KB→MB→GB→TB</code> is ×1000 each step; a character is a byte; an id is 8 bytes; a timestamp is 8 bytes.</p>
 
   <h2>Worked example: Twitter-lite</h2>
   <pre><code>Given: 10 M DAU. Each user reads 100 tweets/day, posts 1/day. Tweet ≈ 280 chars + metadata ≈ 0.5 KB. Keep 5 years.
@@ -45,11 +45,11 @@ Reads:   10M × 100 reads = 10⁹/day ÷ 10⁵s ≈ 10,000 QPS avg → ~50,000 p
 Storage: 10⁷ tweets/day × 0.5 KB = 5 GB/day
          × 365 × 5 yrs ≈ 9 TB × 3 replicas ≈ ~27 TB       (modest! text is small)
 
-Read bandwidth: 10⁴ QPS × 0.5 KB ≈ 5 MB/s avg              (trivial — unless images enter)</code></pre>
+Read bandwidth: 10⁴ QPS × 0.5 KB ≈ 5 MB/s avg              (trivial: unless images enter)</code></pre>
   <p>Notice the conclusions falling out: writes are easy, reads need help (caching, lesson 09; replicas, 15), storage is fine until images arrive (object storage, 19). <em>That's</em> estimation doing its job.</p>
 
   <h2>Try it: the envelope machine</h2>
-  <p>Play with the inputs and watch the architecture pressure shift. Then redo one by hand — the skill is manual.</p>
+  <p>Play with the inputs and watch the architecture pressure shift. Then redo one by hand: the skill is manual.</p>
   <div class="calc">
     <label>Daily active users <input id="dau" type="number" value="10000000"></label>
     <label>Reads per user per day <input id="reads" type="number" value="100"></label>
@@ -147,7 +147,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "1M × 1 KB = 1 GB/day × 365 ≈ 365 GB/yr. (×3 replicas ≈ 1.1 TB.) Text-sized data is almost always smaller than intuition says." },
-  { prompt: "Spaced review — Lesson 05: your API in Virginia serves a user in Sydney. The floor on response time is set by…",
+  { prompt: "Spaced review: Lesson 05: your API in Virginia serves a user in Sydney. The floor on response time is set by…",
     options: [
       "the physical round trip distance",
       "the database's random read speed",
@@ -155,8 +155,8 @@ renderQuiz("quiz", [
       "the JSON body's encoded size",
     ],
     answer: 0,
-    explain: "~200+ ms of speed-of-light round trip dwarfs microsecond-scale server work. Physics first — it's why CDNs and multi-region exist." },
-  { prompt: "Spaced review — Lesson 04: your notes API keeps truth in notes.db, so the API process itself is now…",
+    explain: "~200+ ms of speed-of-light round trip dwarfs microsecond-scale server work. Physics first; it's why CDNs and multi-region exist." },
+  { prompt: "Spaced review: Lesson 04: your notes API keeps truth in notes.db, so the API process itself is now…",
     options: [
       "disposable, restart it without loss",
       "durable, it persists its own memory",
@@ -164,7 +164,7 @@ renderQuiz("quiz", [
       "stateless, it holds no data ever",
     ],
     answer: 0,
-    explain: "Disposable — kill and restart freely; truth survives on disk. ('Stateless' is close but overclaims: it still holds caches and connections; the precise term arrives next lesson.)" },
+    explain: "Disposable: kill and restart freely; truth survives on disk. ('Stateless' is close but overclaims: it still holds caches and connections; the precise term arrives next lesson.)" },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

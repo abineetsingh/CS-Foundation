@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 03 — Build a Real API</title>
+<title>Lesson 03 - Build a Real API</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,7 +12,7 @@
 <main>
   <span class="kicker">Lesson 03 · ~30 minutes · Systems Design · hands-on</span>
   <h1>Build a Real API</h1>
-  <p class="lede">One skill, learned today: stand up a working HTTP API in Python and drive it with curl — the notes API from lesson 02, made real.</p>
+  <p class="lede">One skill, learned today: stand up a working HTTP API in Python and drive it with curl: the notes API from lesson 02, made real.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
@@ -26,7 +26,7 @@ python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install "fastapi[standard]"</code></pre>
 
   <h2>The service</h2>
-  <p>Save as <code>main.py</code>. Read it before you run it — every line maps to something from lesson <a href="02-http-and-api-design.html">02</a>:</p>
+  <p>Save as <code>main.py</code>. Read it before you run it: every line maps to something from lesson <a href="02-http-and-api-design.html">02</a>:</p>
   <pre><code>from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -75,18 +75,18 @@ curl -i localhost:8000/notes/99       # expect 404
 curl -i -X POST localhost:8000/notes -H "Content-Type: application/json" -d '{"wrong":"field"}'
 curl -i -X DELETE localhost:8000/notes/1   # expect 204
 curl -i -X DELETE localhost:8000/notes/1   # again! idempotent, still 204</code></pre>
-  <p>That fourth call returns <code>422</code> — FastAPI validated the body against <code>NoteIn</code> and rejected it for you (422 is FastAPI's more specific flavor of 400-family "your request is wrong"). Now open <a href="http://127.0.0.1:8000/docs">localhost:8000/docs</a> in a browser: FastAPI generated interactive API documentation from your code — a small taste of why API <em>contracts</em> matter <a href="https://fastapi.tiangolo.com/tutorial/first-steps/">[FastAPI tutorial]</a>.</p>
+  <p>That fourth call returns <code>422</code>: FastAPI validated the body against <code>NoteIn</code> and rejected it for you (422 is FastAPI's more specific flavor of 400-family "your request is wrong"). Now open <a href="http://127.0.0.1:8000/docs">localhost:8000/docs</a> in a browser: FastAPI generated interactive API documentation from your code: a small taste of why API <em>contracts</em> matter <a href="https://fastapi.tiangolo.com/tutorial/first-steps/">[FastAPI tutorial]</a>.</p>
 
   <div class="note">
     <span class="callout-label">Now break it</span>
-    <p>Create two notes. Stop the server (<code>Ctrl-C</code>). Start it again. <code>curl localhost:8000/notes</code> — <strong>empty.</strong> Your data lived in a Python dict, i.e. in process memory, and died with the process. Every crash, deploy, or restart wipes it — and a second server (lesson 07) would have a <em>different</em> dict. This exact flaw is why databases exist, and it's what lesson 04 fixes.</p>
+    <p>Create two notes. Stop the server (<code>Ctrl-C</code>). Start it again. <code>curl localhost:8000/notes</code>: <strong>empty.</strong> Your data lived in a Python dict, i.e. in process memory, and died with the process. Every crash, deploy, or restart wipes it, and a second server (lesson 07) would have a <em>different</em> dict. This exact flaw is why databases exist, and it's what lesson 04 fixes.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: the official <a href="https://fastapi.tiangolo.com/tutorial/">FastAPI tutorial</a>, sections "First Steps" through "Path Parameters" (20 min) — the best-written docs in the Python ecosystem.</p>
+  <p>Primary source: the official <a href="https://fastapi.tiangolo.com/tutorial/">FastAPI tutorial</a>, sections "First Steps" through "Path Parameters" (20 min): the best-written docs in the Python ecosystem.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -115,13 +115,13 @@ renderFlow("flow", {
   ],
   steps: [
     { from: "client", to: "uvicorn", packet: "POST /notes",
-      caption: "curl sends the request to port 8000. uvicorn is the program actually listening on the port — the 'server' in the strictest sense." },
+      caption: "curl sends the request to port 8000. uvicorn is the program actually listening on the port: the 'server' in the strictest sense." },
     { from: "uvicorn", to: "app", packet: "parsed request",
       caption: "uvicorn parses raw HTTP bytes and hands FastAPI a clean request object. FastAPI routes it: POST /notes → create_note()." },
     { at: "app",
-      caption: "Your handler runs. Pydantic has already validated the body against NoteIn — invalid JSON never even reaches your logic (that's the 422)." },
+      caption: "Your handler runs. Pydantic has already validated the body against NoteIn: invalid JSON never even reaches your logic (that's the 422)." },
     { from: "app", to: "dict", packet: "notes[1] = {…}",
-      caption: "The handler stores the note in a Python dict. Fast — a hash-map insert, O(1) as you know from DSA — but it lives in process memory." },
+      caption: "The handler stores the note in a Python dict. Fast, a hash-map insert, O(1) as you know from DSA, but it lives in process memory." },
     { from: "app", to: "client", packet: "201 + JSON",
       caption: "Response flows back out through uvicorn: 201 Created with the saved note. Total time: single-digit milliseconds, all on localhost." },
     { at: "dict",
@@ -156,8 +156,8 @@ renderQuiz("quiz", [
       "curl deletes resources it created",
     ],
     answer: 0,
-    explain: "A dict is process memory; the process died, the memory went with it. Durable state needs a database — next lesson." },
-  { prompt: "Spaced review — Lesson 02: DELETE /notes/1 twice in a row is fine because DELETE is…",
+    explain: "A dict is process memory; the process died, the memory went with it. Durable state needs a database: next lesson." },
+  { prompt: "Spaced review: Lesson 02: DELETE /notes/1 twice in a row is fine because DELETE is…",
     options: [
       "idempotent, same end state repeated",
       "safe, it never changes anything",
@@ -165,8 +165,8 @@ renderQuiz("quiz", [
       "atomic, both calls merge together",
     ],
     answer: 0,
-    explain: "Idempotent: repeat it and the end state is unchanged (note gone). It's not 'safe' — the first call did change state; GET is the safe one." },
-  { prompt: "Spaced review — Lesson 01: in this lesson's setup, 'localhost' means the request…",
+    explain: "Idempotent: repeat it and the end state is unchanged (note gone). It's not 'safe': the first call did change state; GET is the safe one." },
+  { prompt: "Spaced review: Lesson 01: in this lesson's setup, 'localhost' means the request…",
     options: [
       "never leaves your own machine",
       "resolves through public DNS servers",
@@ -174,7 +174,7 @@ renderQuiz("quiz", [
       "requires HTTPS to be accepted",
     ],
     answer: 0,
-    explain: "localhost (127.0.0.1) is this machine — client and server are two processes on one computer, no DNS, no network." },
+    explain: "localhost (127.0.0.1) is this machine: client and server are two processes on one computer, no DNS, no network." },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

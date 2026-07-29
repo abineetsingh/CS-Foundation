@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 44 — AI-Lab Practical Screens</title>
+<title>Lesson 44 - AI-Lab Practical Screens</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,11 +11,11 @@
 <main>
   <span class="kicker">Lesson 44 · Phase 5 · ~30 min read + timed practice</span>
   <h1>AI-Lab Practical Screens: Build a Working Thing</h1>
-  <p class="lede">Today's skill: the practical coding round — a small, real system built to working order in 45–60 minutes, tests and all.</p>
+  <p class="lede">Today's skill: the practical coding round: a small, real system built to working order in 45–60 minutes, tests and all.</p>
 
   <div class="mission">
-    <span class="callout-label">Why this, now — with an honesty note</span>
-    <p>Frontier labs lean toward <em>practical</em> screens: "build a rate limiter," "implement this spec," sometimes with your editor and even AI tools available. Candidate reports (see r/leetcode threads and interview-experience posts) consistently describe this format for OpenAI and Anthropic — but formats change; <strong>re-research the specific loop 2–3 weeks before applying</strong> (this is the open Gap in <a href="../RESOURCES.md">RESOURCES.md</a>). What won't change: the skills below.</p>
+    <span class="callout-label">Why this, now: with an honesty note</span>
+    <p>Frontier labs lean toward <em>practical</em> screens: "build a rate limiter," "implement this spec," sometimes with your editor and even AI tools available. Candidate reports (see r/leetcode threads and interview-experience posts) consistently describe this format for OpenAI and Anthropic, but formats change; <strong>re-research the specific loop 2–3 weeks before applying</strong> (this is the open Gap in <a href="../RESOURCES.md">RESOURCES.md</a>). What won't change: the skills below.</p>
   </div>
 
   <h2>How practical screens differ from LeetCode rounds</h2>
@@ -32,12 +32,12 @@
   <h2>The protocol adjustment</h2>
   <p>Lesson 41's loop applies with two amendments:</p>
   <ul>
-    <li><strong>Skeleton first, then flesh</strong>: write the class with stubbed methods and a working end-to-end call in the first 10 minutes — then deepen. A thin working slice beats a deep broken one; it also absorbs spec-changes gracefully.</li>
+    <li><strong>Skeleton first, then flesh</strong>: write the class with stubbed methods and a working end-to-end call in the first 10 minutes: then deepen. A thin working slice beats a deep broken one; it also absorbs spec-changes gracefully.</li>
     <li><strong>Test as you go</strong>: after each method, three lines in <code>__main__</code> proving it. Narrate: "let me verify before building on this." That habit is precisely what they're screening for.</li>
   </ul>
 
   <h2>Worked example: a sliding-window rate limiter</h2>
-  <p><em>"Allow at most k requests per client per w seconds."</em> Note how much of this course composes here — deque (11), sliding windows (08), hash maps (05), design composition (43):</p>
+  <p><em>"Allow at most k requests per client per w seconds."</em> Note how much of this course composes here: deque (11), sliding windows (08), hash maps (05), design composition (43):</p>
   <pre><code>import time
 from collections import defaultdict, deque
 
@@ -65,7 +65,7 @@ if __name__ == "__main__":                     # tests-as-you-go, demo style
     assert rl.allow("b", now=2.0) is True      # clients independent
     assert rl.allow("a", now=11.0) is True     # window slid past t=0
     print("all good")</code></pre>
-  <p>Interview-grade touches to narrate: the <strong>injectable clock</strong> (deterministic tests — no <code>sleep()</code>); <strong>amortized O(1)</strong> per call (each timestamp enqueued/evicted once — Lesson 08's argument); memory O(k) per active client; and the trade-off menu if asked to scale (token bucket for O(1) memory, fixed-window counters for approximate limits). Likely curveballs: per-endpoint limits (key by tuple), a <code>retry_after()</code> method (q[0] + w − now), thread safety (name the lock, don't build it).</p>
+  <p>Interview-grade touches to narrate: the <strong>injectable clock</strong> (deterministic tests: no <code>sleep()</code>); <strong>amortized O(1)</strong> per call (each timestamp enqueued/evicted once: Lesson 08's argument); memory O(k) per active client; and the trade-off menu if asked to scale (token bucket for O(1) memory, fixed-window counters for approximate limits). Likely curveballs: per-endpoint limits (key by tuple), a <code>retry_after()</code> method (q[0] + w − now), thread safety (name the lock, don't build it).</p>
 
   <link rel="stylesheet" href="../assets/viz.css">
   <div id="viz-ratelimit"></div>
@@ -95,19 +95,19 @@ if __name__ == "__main__":                     # tests-as-you-go, demo style
           : `Already at ${k} &#8594; <strong>DENY</strong>. retry_after = q[0] + w &#8722; now = ${reqs[q[0]] + w - t} s.`}` });
     });
     fr.push({ min: -0.5, max: 14, rows: 2, bars: bars(13, 99),
-      note: "Green allowed, red denied, faded expired. Each timestamp entered the deque once and left at most once — amortized O(1) per call: Lesson 08's proof, running in production clothing." });
-    Viz.player("viz-ratelimit", { caption: "the sliding-window rate limiter on a timeline — six requests, watch the window slide", view: Viz.spans, frames: fr });
+      note: "Green allowed, red denied, faded expired. Each timestamp entered the deque once and left at most once: amortized O(1) per call: Lesson 08's proof, running in production clothing." });
+    Viz.player("viz-ratelimit", { caption: "the sliding-window rate limiter on a timeline: six requests, watch the window slide", view: Viz.spans, frames: fr });
   })();
   </script>
 
   <h2>The practice regimen (this is the lesson)</h2>
   <p>One per sitting, 45-minute timer, tests included, out loud:</p>
   <ol>
-    <li><strong>Rate limiter</strong> (above — build it yourself first, then compare)</li>
-    <li><strong>In-memory KV store with TTL</strong> — get/set/delete + expiry; curveball: <code>keys(prefix)</code> (hello, Lesson 25)</li>
-    <li><strong>LRU cache</strong> (43) — now under the clock, with tests</li>
-    <li><strong>Log/event aggregator</strong> — ingest (timestamp, event), query counts in a range (09's prefix thinking + 14's bisect)</li>
-    <li><strong>Greedy longest-match tokenizer</strong> — given a vocab, split text into tokens, longest match first (25; the ML-flavored classic)</li>
+    <li><strong>Rate limiter</strong> (above: build it yourself first, then compare)</li>
+    <li><strong>In-memory KV store with TTL</strong>: get/set/delete + expiry; curveball: <code>keys(prefix)</code> (hello, Lesson 25)</li>
+    <li><strong>LRU cache</strong> (43): now under the clock, with tests</li>
+    <li><strong>Log/event aggregator</strong>: ingest (timestamp, event), query counts in a range (09's prefix thinking + 14's bisect)</li>
+    <li><strong>Greedy longest-match tokenizer</strong>: given a vocab, split text into tokens, longest match first (25; the ML-flavored classic)</li>
   </ol>
 
   <div class="ml-link">
@@ -115,12 +115,12 @@ if __name__ == "__main__":                     # tests-as-you-go, demo style
     <p>These five aren't random: rate limiters front every model API; KV stores with TTL are feature caches; LRU is the inference cache (43); log aggregation is eval/telemetry plumbing; and the tokenizer is the actual front door of an LLM. Passing this round and being useful in week one at a lab are, for once, the same skill.</p>
   </div>
 
-  <h2>Practice (concepts — the real practice is the regimen above)</h2>
+  <h2>Practice (concepts: the real practice is the regimen above)</h2>
   <div id="quiz"></div>
 
   <h2>After this lesson</h2>
   <ul>
-    <li><strong>Primary source</strong>: candidate experience threads on <a href="https://reddit.com/r/leetcode">r/leetcode</a> (search "Anthropic interview", "OpenAI interview") — read 3–4 recent ones for format intel, skeptically.</li>
+    <li><strong>Primary source</strong>: candidate experience threads on <a href="https://reddit.com/r/leetcode">r/leetcode</a> (search "Anthropic interview", "OpenAI interview"): read 3–4 recent ones for format intel, skeptically.</li>
     <li>Do regimen items 1–2 this week. Claude Code plays interviewer: it gives the spec, stays quiet, drops the curveball at minute 25, then reviews your code like a colleague.</li>
   </ul>
 
@@ -145,39 +145,39 @@ renderQuiz("quiz", [
   {
     prompt: "In a practical screen, 'skeleton first, then flesh' wins because…",
     options: [
-      "something runs end-to-end at every stage — visible progress, graceful spec-changes, partial credit guaranteed",
+      "something runs end-to-end at every stage: visible progress, graceful spec-changes, partial credit guaranteed",
       "skeletons compile faster than complete programs",
       "interviewers only read method signatures",
       "it avoids writing tests until the end"
     ],
     answer: 0,
-    explain: "Depth-first on one method risks 45 minutes with nothing demonstrable. Breadth-first slices keep you shippable — and when the curveball lands, you refactor a working system, not a fragment."
+    explain: "Depth-first on one method risks 45 minutes with nothing demonstrable. Breadth-first slices keep you shippable, and when the curveball lands, you refactor a working system, not a fragment."
   },
   {
     code: "def allow(self, client_id, now=None):\n    now = time.monotonic() if now is None else now",
     prompt: "The injectable now parameter exists so that…",
     options: [
-      "tests can simulate any timing deterministically — no sleeps, no flakiness",
+      "tests can simulate any timing deterministically: no sleeps, no flakiness",
       "clients in other timezones are handled",
       "monotonic() can be swapped for wall-clock time in production",
       "the method works before time is imported"
     ],
     answer: 0,
-    explain: "Hard-coded clocks make time-dependent logic untestable-in-practice. Dependency-injecting the clock is a professionalism marker interviewers specifically notice. (monotonic beats time.time for intervals — immune to clock adjustments; worth saying too.)"
+    explain: "Hard-coded clocks make time-dependent logic untestable-in-practice. Dependency-injecting the clock is a professionalism marker interviewers specifically notice. (monotonic beats time.time for intervals: immune to clock adjustments; worth saying too.)"
   },
   {
     prompt: "The rate limiter's allow() is amortized O(1) because…",
     options: [
-      "each timestamp is appended once and evicted at most once — total work over n calls is O(n)",
+      "each timestamp is appended once and evicted at most once: total work over n calls is O(n)",
       "deques cap their own length automatically",
       "the while loop runs at most twice per call",
       "hash map operations dominate the cost"
     ],
     answer: 0,
-    explain: "A single call may evict many expired entries, but each entry dies exactly once ever. Charge evictions to their insertions — Lesson 08's amortized argument, in production clothing."
+    explain: "A single call may evict many expired entries, but each entry dies exactly once ever. Charge evictions to their insertions: Lesson 08's amortized argument, in production clothing."
   },
   {
-    code: "\"Curveball: add retry_after(client_id) — seconds\nuntil the next request would be allowed.\"",
+    code: "\"Curveball: add retry_after(client_id): seconds\nuntil the next request would be allowed.\"",
     prompt: "For a full window, the answer is…",
     options: [
       "q[0] + w − now: when the OLDEST logged request exits the window",
@@ -186,18 +186,18 @@ renderQuiz("quiz", [
       "w / k: the average inter-request gap"
     ],
     answer: 0,
-    explain: "Capacity frees when the oldest timestamp ages out — the deque's front (that's WHY it's a deque). Spec-changes usually reward the existing design; if they don't, say what you'd restructure and why."
+    explain: "Capacity frees when the oldest timestamp ages out: the deque's front (that's WHY it's a deque). Spec-changes usually reward the existing design; if they don't, say what you'd restructure and why."
   },
   {
     prompt: "Review from 43: the LRU eviction path runs list-first, map-second, which is why…",
     options: [
-      "nodes must carry their keys — the map deletion needs the key the list handed over",
+      "nodes must carry their keys: the map deletion needs the key the list handed over",
       "the list must be singly linked",
       "eviction is O(log n)",
       "the map must be an OrderedDict"
     ],
     answer: 0,
-    explain: "tail.prev identifies the victim; del map[victim.key] completes the sync. Designs die at their sync points — always walk each operation across BOTH structures."
+    explain: "tail.prev identifies the victim; del map[victim.key] completes the sync. Designs die at their sync points: always walk each operation across BOTH structures."
   }
 ]);
 </script>

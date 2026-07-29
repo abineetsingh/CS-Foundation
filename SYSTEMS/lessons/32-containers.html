@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 32 — Containers</title>
+<title>Lesson 32 - Containers</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -12,7 +12,7 @@
 <main>
   <span class="kicker">Lesson 32 · ~30 minutes · Systems Design · hands-on · Phase 4</span>
   <h1>Containers</h1>
-  <p class="lede">One skill, learned today: package your API as a container image — the same artifact running identically on your laptop and in production — and understand what a container actually is.</p>
+  <p class="lede">One skill, learned today: package your API as a container image, the same artifact running identically on your laptop and in production, and understand what a container actually is.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
@@ -20,21 +20,21 @@
   </div>
 
   <h2>What a container actually is (and isn't)</h2>
-  <p>The problem it kills: "works on my machine." Your API needs Python 3.12, FastAPI, system libraries, env vars — and production has different versions of everything. A <a href="../reference/glossary.html#container">container</a> packages your code <em>plus its entire userspace</em> (interpreter, libraries, OS files) into an <a href="../reference/glossary.html#image">image</a> that runs the same everywhere <a href="https://docs.docker.com/get-started/docker-overview/">[Docker overview]</a>.</p>
-  <p>Crucially, a container is <strong>not a virtual machine</strong>. A VM virtualizes hardware and boots a whole guest OS (minutes, GBs). A container is just a <em>normal process</em> on the host, isolated by two kernel features: <strong>namespaces</strong> (it sees its own filesystem, network, process list) and <strong>cgroups</strong> (it's capped to its share of CPU/memory). Starts in milliseconds, costs ~nothing extra. One machine happily runs hundreds — which is what makes the cattle model (07) economical.</p>
+  <p>The problem it kills: "works on my machine." Your API needs Python 3.12, FastAPI, system libraries, env vars, and production has different versions of everything. A <a href="../reference/glossary.html#container">container</a> packages your code <em>plus its entire userspace</em> (interpreter, libraries, OS files) into an <a href="../reference/glossary.html#image">image</a> that runs the same everywhere <a href="https://docs.docker.com/get-started/docker-overview/">[Docker overview]</a>.</p>
+  <p>Crucially, a container is <strong>not a virtual machine</strong>. A VM virtualizes hardware and boots a whole guest OS (minutes, GBs). A container is just a <em>normal process</em> on the host, isolated by two kernel features: <strong>namespaces</strong> (it sees its own filesystem, network, process list) and <strong>cgroups</strong> (it's capped to its share of CPU/memory). Starts in milliseconds, costs ~nothing extra. One machine happily runs hundreds, which is what makes the cattle model (07) economical.</p>
   <table>
     <tr><th>Term</th><th>Is</th></tr>
     <tr><td><strong>Image</strong></td><td>the frozen artifact: filesystem + metadata, built in layers, immutable, versioned (<code>myapi:v42</code>)</td></tr>
     <tr><td><strong>Container</strong></td><td>a running instance of an image (image : container :: class : instance)</td></tr>
-    <tr><td><strong>Registry</strong></td><td>object storage for images (Docker Hub, ECR) — push once, pull anywhere</td></tr>
-    <tr><td><strong>Layers</strong></td><td>each Dockerfile step stacks a filesystem diff; unchanged layers are cached and shared — why rebuilds and pulls are fast if you order steps well</td></tr>
+    <tr><td><strong>Registry</strong></td><td>object storage for images (Docker Hub, ECR): push once, pull anywhere</td></tr>
+    <tr><td><strong>Layers</strong></td><td>each Dockerfile step stacks a filesystem diff; unchanged layers are cached and shared: why rebuilds and pulls are fast if you order steps well</td></tr>
   </table>
 
   <h2>Hands-on: containerize the notes API (15 min)</h2>
   <p>Install <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Docker Desktop</a> (or the lighter <a href="https://orbstack.dev/">OrbStack</a>) once. Then in <code>~/notes-api</code>, create <code>Dockerfile</code>:</p>
   <pre><code>FROM python:3.12-slim              # base layer: OS files + Python
 WORKDIR /app
-COPY requirements.txt .            # deps first — this layer caches…
+COPY requirements.txt .            # deps first; this layer caches…
 RUN pip install -r requirements.txt
 COPY main.py .                     # …while code (changes often) comes last
 EXPOSE 8000
@@ -42,21 +42,21 @@ CMD ["fastapi", "run", "main.py", "--port", "8000"]</code></pre>
   <p>(Create <code>requirements.txt</code> containing <code>fastapi[standard]</code>.) Build and run:</p>
   <pre><code>docker build -t notes-api:v1 .
 docker run -p 8000:8000 notes-api:v1
-curl localhost:8000/notes          # same API — now running inside the container</code></pre>
-  <p>Poke at what you made: <code>docker ps</code> (it's a process), <code>docker exec -it &lt;id&gt; sh</code> then <code>ls /</code> (its own private filesystem — your Mac's files aren't there). The <code>-p 8000:8000</code> maps host port → container port (01's ports, now two layers deep). Now the payoff experiment: <strong>kill it, run it again — the notes are gone.</strong> Container filesystems are ephemeral: cattle, not pets (07). Real persistence = mount a volume (<code>-v</code>) or, properly, use an external database — exactly the state/stateless split from 04/07, now enforced by the packaging.</p>
-  <p>Change <code>main.py</code> and rebuild: only the last layers rebuild (cache!), and the result is <code>notes-api:v2</code> — a <em>new immutable artifact</em>. Deploys ship v2 alongside v1 and shift traffic — never "update" a running box. That's lesson 34's whole foundation.</p>
+curl localhost:8000/notes          # same API: now running inside the container</code></pre>
+  <p>Poke at what you made: <code>docker ps</code> (it's a process), <code>docker exec -it &lt;id&gt; sh</code> then <code>ls /</code> (its own private filesystem: your Mac's files aren't there). The <code>-p 8000:8000</code> maps host port → container port (01's ports, now two layers deep). Now the payoff experiment: <strong>kill it, run it again: the notes are gone.</strong> Container filesystems are ephemeral: cattle, not pets (07). Real persistence = mount a volume (<code>-v</code>) or, properly, use an external database: exactly the state/stateless split from 04/07, now enforced by the packaging.</p>
+  <p>Change <code>main.py</code> and rebuild: only the last layers rebuild (cache!), and the result is <code>notes-api:v2</code>: a <em>new immutable artifact</em>. Deploys ship v2 alongside v1 and shift traffic: never "update" a running box. That's lesson 34's whole foundation.</p>
   <div id="flow"></div>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>ML infra runs on this: training jobs ship as images (CUDA + frameworks + code — the "works on my GPU machine" problem is worse, and containers tame it), and agent sandboxes are containers wearing a security hat — namespaces/cgroups repurposed so untrusted agent code sees only its own little world. The isolation you just poked at with <code>ls /</code> is the same wall that keeps an agent's <code>rm -rf</code> inside the box.</p>
+    <p>ML infra runs on this: training jobs ship as images (CUDA + frameworks + code, the "works on my GPU machine" problem is worse, and containers tame it), and agent sandboxes are containers wearing a security hat, namespaces/cgroups repurposed so untrusted agent code sees only its own little world. The isolation you just poked at with <code>ls /</code> is the same wall that keeps an agent's <code>rm -rf</code> inside the box.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://docs.docker.com/get-started/introduction/">Docker's Getting Started</a> (30 min, do the parts you didn't do here — multi-container comes next lesson anyway).</p>
+  <p>Primary source: <a href="https://docs.docker.com/get-started/introduction/">Docker's Getting Started</a> (30 min, do the parts you didn't do here: multi-container comes next lesson anyway).</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -86,17 +86,17 @@ renderFlow("flow", {
   links: [["dev","reg"], ["reg","prod1"], ["reg","prod2"]],
   steps: [
     { at: "dev",
-      caption: "docker build: each Dockerfile line stacks a layer — base OS, Python, deps, your code. Deps before code means editing main.py rebuilds one thin layer, not the world." },
+      caption: "docker build: each Dockerfile line stacks a layer: base OS, Python, deps, your code. Deps before code means editing main.py rebuilds one thin layer, not the world." },
     { from: "dev", to: "reg", packet: "push notes-api:v1",
-      caption: "Push to the registry — object storage for images (19 energy). notes-api:v1 is now an immutable, versioned artifact. Nobody will ever 'edit' it; there will only ever be a v2." },
+      caption: "Push to the registry: object storage for images (19 energy). notes-api:v1 is now an immutable, versioned artifact. Nobody will ever 'edit' it; there will only ever be a v2." },
     { from: "reg", to: "prod1", packet: "pull v1",
-      caption: "Production nodes pull the image. Layers shared with images they already have don't re-download. Node A runs Ubuntu, your laptop runs macOS — irrelevant: the container carries its own userspace." },
+      caption: "Production nodes pull the image. Layers shared with images they already have don't re-download. Node A runs Ubuntu, your laptop runs macOS: irrelevant: the container carries its own userspace." },
     { from: "reg", to: "prod2", packet: "pull v1",
       caption: "Node B pulls the identical bytes. 'Works on my machine' is dead: my machine, node A, and node B are running the SAME artifact, bit for bit." },
     { at: ["prod1", "prod2"],
-      caption: "Each container starts in milliseconds — it's just a process with namespace blinders and cgroup limits, not a booting VM. Hundreds per node is normal. Cattle economics, delivered." },
+      caption: "Each container starts in milliseconds; it's just a process with namespace blinders and cgroup limits, not a booting VM. Hundreds per node is normal. Cattle economics, delivered." },
     { at: ["reg"],
-      caption: "And rollback is now trivial by construction: v2 misbehaving? Run v1 again — it still exists, untouched, in the registry. Immutable artifacts make deploys reversible (34 builds its whole strategy on this)." },
+      caption: "And rollback is now trivial by construction: v2 misbehaving? Run v1 again; it still exists, untouched, in the registry. Immutable artifacts make deploys reversible (34 builds its whole strategy on this)." },
   ],
 });
 
@@ -109,7 +109,7 @@ renderQuiz("quiz", [
       "requires minutes to start each instance",
     ],
     answer: 0,
-    explain: "Namespaces (private view) + cgroups (resource caps) around an ordinary process. No guest OS, no hardware emulation — millisecond starts, hundreds per machine." },
+    explain: "Namespaces (private view) + cgroups (resource caps) around an ordinary process. No guest OS, no hardware emulation: millisecond starts, hundreds per machine." },
   { prompt: "Why copy requirements.txt and install deps BEFORE copying main.py?",
     options: [
       "code edits then reuse cached layers",
@@ -118,7 +118,7 @@ renderQuiz("quiz", [
       "smaller files must be copied first",
     ],
     answer: 0,
-    explain: "Layers cache until an earlier step changes. Code changes daily; deps change rarely — order the Dockerfile so the expensive pip layer almost never rebuilds." },
+    explain: "Layers cache until an earlier step changes. Code changes daily; deps change rarely: order the Dockerfile so the expensive pip layer almost never rebuilds." },
   { prompt: "You restarted the container and your data vanished, as designed. The production-correct fix:",
     options: [
       "keep state in an external database",
@@ -128,7 +128,7 @@ renderQuiz("quiz", [
     ],
     answer: 0,
     explain: "Ephemeral filesystems ENFORCE the 04/07 doctrine: containers are disposable compute; truth lives in databases/volumes outside them. The packaging now polices the architecture." },
-  { prompt: "Deploying v2 means running the new image alongside and shifting traffic — never editing the running v1 box — because…",
+  { prompt: "Deploying v2 means running the new image alongside and shifting traffic, never editing the running v1 box, because…",
     options: [
       "immutable artifacts make rollback guaranteed",
       "containers cannot be modified while running",
@@ -136,8 +136,8 @@ renderQuiz("quiz", [
       "traffic shifting is faster than copying",
     ],
     answer: 0,
-    explain: "If v1 was never touched, 'roll back' = 'run v1 again' — always true, instantly. Mutated servers have no known-good state to return to. (You CAN exec into containers — you just mustn't deploy that way.)" },
-  { prompt: "Spaced review — Lesson 30: each microservice shipping its own container image supports which claimed benefit?",
+    explain: "If v1 was never touched, 'roll back' = 'run v1 again': always true, instantly. Mutated servers have no known-good state to return to. (You CAN exec into containers; you just mustn't deploy that way.)" },
+  { prompt: "Spaced review: Lesson 30: each microservice shipping its own container image supports which claimed benefit?",
     options: [
       "independent deploys with isolated dependencies",
       "shared databases across the services",

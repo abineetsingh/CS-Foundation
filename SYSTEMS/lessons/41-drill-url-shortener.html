@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 41 — Drill: URL Shortener</title>
+<title>Lesson 41 - Drill: URL Shortener</title>
 <link rel="stylesheet" href="../assets/course.css">
 <style>
   details { margin: 1.2rem 0; border: 1px solid var(--rule); border-radius: 8px; padding: 0.8rem 1.1rem; background: #fdfdf4; }
@@ -16,47 +16,47 @@
 <main>
   <span class="kicker">Lesson 41 · ~50 minutes · Systems Design · drill · Phase 5</span>
   <h1>Drill: URL Shortener</h1>
-  <p class="lede">The canonical opener, executed full-length under the 40 algorithm — with a timer. It looks easy; the deep dives are where it bites.</p>
+  <p class="lede">The canonical opener, executed full-length under the 40 algorithm: with a timer. It looks easy; the deep dives are where it bites.</p>
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>TinyURL/bit.ly is the most-asked warm-up in the genre — interviewers use it to watch your <em>process</em> at full speed. Run it exactly as an interview: 45 minutes on a real timer, paper, speaking aloud, stages in order. Reveals only after each stage attempt.</p>
+    <p>TinyURL/bit.ly is the most-asked warm-up in the genre: interviewers use it to watch your <em>process</em> at full speed. Run it exactly as an interview: 45 minutes on a real timer, paper, speaking aloud, stages in order. Reveals only after each stage attempt.</p>
   </div>
 
   <h2>The prompt</h2>
   <p><em>Design a URL shortener: long URL in, short link out; visiting the short link redirects. 100 M new links/month, 10 B redirects/month. Links live for years. Optional: custom aliases, click counts.</em></p>
 
-  <h3>Stage 1+2 — Requirements &amp; envelope (10 min)</h3>
+  <h3>Stage 1+2: Requirements &amp; envelope (10 min)</h3>
   <details><summary>Compare your answer</summary>
-    <p><strong>Functional:</strong> shorten(long)→short; redirect(short)→301/302; optional custom alias; click counts (descope live analytics — say so).
-    <strong>Non-functional:</strong> redirects must be FAST (&lt;50ms — they're in every user's critical path) and highly available (a dead shortener breaks the internet's links); read:write ≈ 100:1; eventual consistency fine <em>except</em> a fresh link must work immediately (read-your-writes for the creator — 15/18).
-    <strong>Envelope:</strong> writes 10⁸/2.6M s ≈ <strong>40/s</strong>; reads ≈ <strong>4,000/s</strong> (peak ~20k). Storage: 10⁸ × ~500 B × 12 mo × 5 yr ≈ <strong>3 TB</strong> — one primary + replicas territory, sharding deferred with a named trigger (16, 21's discipline). <strong>Verdict: tiny writes, hot reads, cache everything.</strong></p>
+    <p><strong>Functional:</strong> shorten(long)→short; redirect(short)→301/302; optional custom alias; click counts (descope live analytics: say so).
+    <strong>Non-functional:</strong> redirects must be FAST (&lt;50ms; they're in every user's critical path) and highly available (a dead shortener breaks the internet's links); read:write ≈ 100:1; eventual consistency fine <em>except</em> a fresh link must work immediately (read-your-writes for the creator: 15/18).
+    <strong>Envelope:</strong> writes 10⁸/2.6M s ≈ <strong>40/s</strong>; reads ≈ <strong>4,000/s</strong> (peak ~20k). Storage: 10⁸ × ~500 B × 12 mo × 5 yr ≈ <strong>3 TB</strong>: one primary + replicas territory, sharding deferred with a named trigger (16, 21's discipline). <strong>Verdict: tiny writes, hot reads, cache everything.</strong></p>
   </details>
 
-  <h3>Stage 3 — API &amp; data model (5 min)</h3>
+  <h3>Stage 3: API &amp; data model (5 min)</h3>
   <details><summary>Compare your answer</summary>
-    <pre><code>POST /links {url, custom_alias?}   → 201 {short}     (auth'd, rate-limited — 28!)
+    <pre><code>POST /links {url, custom_alias?}   → 201 {short}     (auth'd, rate-limited: 28!)
 GET  /{code}                       → 301/302 Location: long_url
 
 links (code TEXT PK, long_url TEXT, owner_id, created_at, expires_at?)</code></pre>
-    <p>One real decision hides here: <strong>301 (permanent) vs 302 (temporary)</strong>. 301 lets browsers/CDNs cache the redirect — faster, less load (10!) — but then you never see repeat clicks (bye, analytics) and can't update the target. Choosing <em>302 because analytics was a requirement</em> is exactly the "X because Y, alternative costs Z" form (40).</p>
+    <p>One real decision hides here: <strong>301 (permanent) vs 302 (temporary)</strong>. 301 lets browsers/CDNs cache the redirect: faster, less load (10!), but then you never see repeat clicks (bye, analytics) and can't update the target. Choosing <em>302 because analytics was a requirement</em> is exactly the "X because Y, alternative costs Z" form (40).</p>
   </details>
 
-  <h3>Stage 4 — High-level design (10 min)</h3>
+  <h3>Stage 4: High-level design (10 min)</h3>
   <details><summary>Compare your answer</summary>
-    <p>The 11 shape, read-optimized: DNS → LB → stateless fleet → <strong>Redis cache-aside on code→url</strong> (hot links are wildly skewed — h≥99% plausible; 4k QPS becomes ~40 DB QPS) → Postgres primary + 2 replicas. Click counts: <strong>don't write on the redirect path</strong> — emit a click event to a queue/log (23/24); a consumer aggregates counts async. The redirect path touches cache only, nearly always.</p>
+    <p>The 11 shape, read-optimized: DNS → LB → stateless fleet → <strong>Redis cache-aside on code→url</strong> (hot links are wildly skewed: h≥99% plausible; 4k QPS becomes ~40 DB QPS) → Postgres primary + 2 replicas. Click counts: <strong>don't write on the redirect path</strong>: emit a click event to a queue/log (23/24); a consumer aggregates counts async. The redirect path touches cache only, nearly always.</p>
   </details>
 
-  <h3>Stage 5 — Deep dives (15 min)</h3>
-  <p>Attempt each before opening: <strong>(a)</strong> how are codes generated — and why is "hash the URL and truncate" a trap? <strong>(b)</strong> custom aliases: what's the concurrency bug? <strong>(c)</strong> what breaks at 10× and what do you pre-position?</p>
+  <h3>Stage 5: Deep dives (15 min)</h3>
+  <p>Attempt each before opening: <strong>(a)</strong> how are codes generated, and why is "hash the URL and truncate" a trap? <strong>(b)</strong> custom aliases: what's the concurrency bug? <strong>(c)</strong> what breaks at 10× and what do you pre-position?</p>
   <details><summary>Compare: (a) code generation</summary>
-    <p>Truncated hashes collide (birthday paradox — at 10⁸ links, 6-char collisions are certain) → collision-check-and-retry loops under concurrency. Cleaner: <strong>counter → base62</strong> (7 chars covers 3.5 × 10¹²): collision-<em>free</em> by construction. The counter is a single point of contention → allocate <strong>ranges per app server</strong> (server A gets 1M ids at a time — a coordination fact for etcd/or a DB row, 26's small-strong-core) → no per-request coordination. Mention the sequential-guessability nit (enumerate others' links) → append a couple random chars or bijective-scramble the counter. That whole paragraph IS the interview.</p>
+    <p>Truncated hashes collide (birthday paradox: at 10⁸ links, 6-char collisions are certain) → collision-check-and-retry loops under concurrency. Cleaner: <strong>counter → base62</strong> (7 chars covers 3.5 × 10¹²): collision-<em>free</em> by construction. The counter is a single point of contention → allocate <strong>ranges per app server</strong> (server A gets 1M ids at a time: a coordination fact for etcd/or a DB row, 26's small-strong-core) → no per-request coordination. Mention the sequential-guessability nit (enumerate others' links) → append a couple random chars or bijective-scramble the counter. That whole paragraph IS the interview.</p>
   </details>
   <details><summary>Compare: (b) custom aliases</summary>
-    <p>Two users claim <code>/claude</code> simultaneously: check-then-insert is the lost-update shape (14). Fix: <strong>let the PK do it</strong> — INSERT and catch the unique-constraint violation → 409 (02!). The database is the arbiter; app-level checks are just UX prefetch.</p>
+    <p>Two users claim <code>/claude</code> simultaneously: check-then-insert is the lost-update shape (14). Fix: <strong>let the PK do it</strong>: INSERT and catch the unique-constraint violation → 409 (02!). The database is the arbiter; app-level checks are just UX prefetch.</p>
   </details>
   <details><summary>Compare: (c) 10× and failure modes</summary>
-    <p>Reads 10× → still cache-shaped (add replicas/nodes). Storage 10× → 30 TB → now shard by <code>hash(code)</code> (code lookups are always by exact key — perfect hash-shard fit, no scatter-gather, 16). Redis down → 4k QPS hits Postgres: survivable IF you pre-warmed replicas — say "cache outage is my scariest failure; replicas are sized for cache-miss storms" (36 thinking). Bonus flex: redirects at the <em>edge</em> (CDN workers reading a replicated KV) for global &lt;20ms.</p>
+    <p>Reads 10× → still cache-shaped (add replicas/nodes). Storage 10× → 30 TB → now shard by <code>hash(code)</code> (code lookups are always by exact key: perfect hash-shard fit, no scatter-gather, 16). Redis down → 4k QPS hits Postgres: survivable IF you pre-warmed replicas: say "cache outage is my scariest failure; replicas are sized for cache-miss storms" (36 thinking). Bonus flex: redirects at the <em>edge</em> (CDN workers reading a replicated KV) for global &lt;20ms.</p>
   </details>
 
   <h2>Self-score against the 40 rubric</h2>
@@ -64,14 +64,14 @@ links (code TEXT PK, long_url TEXT, owner_id, created_at, expires_at?)</code></p
     <li>Did you finish stages 1–4 by minute 25, leaving deep-dive room?</li>
     <li>Did 301-vs-302 and counter-vs-hash come out as <em>tradeoffs with reasons</em>, unprompted?</li>
     <li>Did you keep writes off the redirect path without being pushed?</li>
-    <li>Log misses in a note for your teacher — then ask them to re-run the drill as a live mock with pushback.</li>
+    <li>Log misses in a note for your teacher: then ask them to re-run the drill as a live mock with pushback.</li>
   </ul>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source (post-attempt only): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly">Hello Interview — Design Bit.ly</a>, diffed line-by-line against your answer.</p>
+  <p>Primary source (post-attempt only): <a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly">Hello Interview - Design Bit.ly</a>, diffed line-by-line against your answer.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -108,7 +108,7 @@ renderQuiz("quiz", [
       "analytics needs a separate database engine",
     ],
     answer: 0,
-    explain: "A synchronous count-write adds DB load and latency to your hottest, latency-critical path. Emit an event (23/24); aggregate async; counts lag seconds — declared and fine (18)." },
+    explain: "A synchronous count-write adds DB load and latency to your hottest, latency-critical path. Emit an event (23/24); aggregate async; counts lag seconds: declared and fine (18)." },
   { prompt: "Two simultaneous claims on custom alias /claude are correctly resolved by…",
     options: [
       "unique constraint, insert, catch, 409",
@@ -126,8 +126,8 @@ renderQuiz("quiz", [
       "simplicity away, for shorter response bodies",
     ],
     answer: 0,
-    explain: "301 lets browsers/CDNs cache the hop (fast, cheap — and invisible to you forever). 302 keeps every click observable and the target editable. Requirement-driven either way — SAY the requirement." },
-  { prompt: "Spaced review — Lesson 36: 'Redis dies and 4,000 QPS lands on Postgres' — the pre-positioned defense is…",
+    explain: "301 lets browsers/CDNs cache the hop (fast, cheap, and invisible to you forever). 302 keeps every click observable and the target editable. Requirement-driven either way: SAY the requirement." },
+  { prompt: "Spaced review: Lesson 36: 'Redis dies and 4,000 QPS lands on Postgres': the pre-positioned defense is…",
     options: [
       "replicas sized for cache-miss storms",
       "a circuit breaker on the cache",
@@ -135,7 +135,7 @@ renderQuiz("quiz", [
       "retrying cache reads with backoff",
     ],
     answer: 0,
-    explain: "The cache-outage storm is this design's scariest failure; capacity headroom on the read replicas is the graceful-degradation plan. (A breaker on a dead cache just gets you to the DB faster — sizing is what saves you.)" },
+    explain: "The cache-outage storm is this design's scariest failure; capacity headroom on the read replicas is the graceful-degradation plan. (A breaker on a dead cache just gets you to the DB faster: sizing is what saves you.)" },
 ]);
 </script>
 <script src="../../assets/progress-data.js"></script>

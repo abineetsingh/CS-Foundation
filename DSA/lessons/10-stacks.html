@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 10 — Stacks</title>
+<title>Lesson 10 - Stacks</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../../assets/progress.css">
 </head>
@@ -11,24 +11,24 @@
 <main>
   <span class="kicker">Lesson 10 · Phase 1 · ~25 minutes</span>
   <h1>Stacks</h1>
-  <p class="lede">Today's skill: recognize "most recent unfinished thing" problems and solve them with push/pop — including your first monotonic stack.</p>
+  <p class="lede">Today's skill: recognize "most recent unfinished thing" problems and solve them with push/pop: including your first monotonic stack.</p>
 
   <div class="mission">
     <span class="callout-label">Why this, now</span>
-    <p>Stacks are the memory of nesting: brackets, function calls, undo histories. Beyond direct problems, the stack IS how recursion works (Lesson 17) — learn it here, and recursion later becomes "the stack Python manages for you."</p>
+    <p>Stacks are the memory of nesting: brackets, function calls, undo histories. Beyond direct problems, the stack IS how recursion works (Lesson 17): learn it here, and recursion later becomes "the stack Python manages for you."</p>
   </div>
 
   <h2>LIFO, in five lines</h2>
-  <p>A stack is Last-In-First-Out: you can only add to and remove from the top. In Python, a plain list is a perfect stack — both operations at the cheap end (Lesson <a href="./03-arrays-and-python-lists.html">03</a>):</p>
+  <p>A stack is Last-In-First-Out: you can only add to and remove from the top. In Python, a plain list is a perfect stack: both operations at the cheap end (Lesson <a href="./03-arrays-and-python-lists.html">03</a>):</p>
   <pre><code>stack = []
-stack.append(x)     # push — amortized O(1)
-top = stack[-1]     # peek — O(1)
-x = stack.pop()     # pop  — O(1)
-if not stack: ...   # empty check — O(1)</code></pre>
-  <p><strong>Never</strong> use <code>insert(0)</code>/<code>pop(0)</code> for a stack — that's the O(n) end.</p>
+stack.append(x)     # push: amortized O(1)
+top = stack[-1]     # peek: O(1)
+x = stack.pop()     # pop: O(1)
+if not stack: ...   # empty check: O(1)</code></pre>
+  <p><strong>Never</strong> use <code>insert(0)</code>/<code>pop(0)</code> for a stack; that's the O(n) end.</p>
 
   <h2>Worked example: Valid Parentheses</h2>
-  <p><em>Is <code>"({[]})"</code> properly nested?</em> The insight: a closing bracket must match the <strong>most recent unmatched opener</strong> — "most recent unfinished thing" = stack.</p>
+  <p><em>Is <code>"({[]})"</code> properly nested?</em> The insight: a closing bracket must match the <strong>most recent unmatched opener</strong>: "most recent unfinished thing" = stack.</p>
   <pre><code>def is_valid(s):
     pairs = {")": "(", "]": "[", "}": "{"}
     stack = []
@@ -59,25 +59,25 @@ if not stack: ...   # empty check — O(1)</code></pre>
       if ("([{".indexOf(c) !== -1) {
         st.push(c);
         fr.push({ inp: inp(i, "hl"), stk: stk("good"),
-          note: `'${c}' opens — PUSH. It is now the most recent unfinished thing.` });
+          note: `'${c}' opens: PUSH. It is now the most recent unfinished thing.` });
       } else {
         const top = st[st.length - 1];
         fr.push({ inp: inp(i, "hl"), stk: stk("hl"),
-          note: `'${c}' closes — it must match the MOST RECENT opener. Top of stack: '${top}'. Match &#8594; POP.` });
+          note: `'${c}' closes; it must match the MOST RECENT opener. Top of stack: '${top}'. Match &#8594; POP.` });
         st.pop();
         fr.push({ inp: inp(i, "good"), stk: stk(),
-          note: st.length ? `Popped. '${st[st.length - 1]}' resurfaces as the new most-recent unfinished opener — the nesting memory unwinding.` : "Popped. Stack empty — every opener so far has been closed." });
+          note: st.length ? `Popped. '${st[st.length - 1]}' resurfaces as the new most-recent unfinished opener: the nesting memory unwinding.` : "Popped. Stack empty: every opener so far has been closed." });
       }
     }
     fr.push({ inp: { cells: s.split("").map(c => ({ v: c, cls: "good" })) }, stk: stk(),
-      note: "End of input with an EMPTY stack &#8594; valid. Leftover openers here would mean unclosed brackets — failure mode #2." });
-    Viz.player("viz-parens", { caption: 'is_valid("({[]})") — the stack IS the nesting memory',
+      note: "End of input with an EMPTY stack &#8594; valid. Leftover openers here would mean unclosed brackets: failure mode #2." });
+    Viz.player("viz-parens", { caption: 'is_valid("({[]})"): the stack IS the nesting memory',
       view: Viz.group(Viz.sub("inp", Viz.array), Viz.sub("stk", Viz.stack)), frames: fr });
   })();
   </script>
 
   <h2>Level 2: the monotonic stack</h2>
-  <p><em>Daily Temperatures: for each day, how many days until a warmer one?</em> Brute force scans forward per day — O(n²). Instead, keep a stack of days <strong>still waiting</strong> for a warmer day. Each new temperature <em>resolves</em> every waiting day it beats:</p>
+  <p><em>Daily Temperatures: for each day, how many days until a warmer one?</em> Brute force scans forward per day: O(n²). Instead, keep a stack of days <strong>still waiting</strong> for a warmer day. Each new temperature <em>resolves</em> every waiting day it beats:</p>
   <pre><code>def days_until_warmer(temps):
     result = [0] * len(temps)
     stack = []                          # indices; temps[stack] is decreasing
@@ -105,7 +105,7 @@ if not stack: ...   # empty check — O(1)</code></pre>
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
     <span class="callout-label">Something Unclear?</span>
-    <p class="lesson-ai-context">Monotonic stacks feel like magic the first week. Ask your LLM of choice to trace days_until_warmer on [73,74,75,71,69,72,76] with the stack drawn at every step — once you see one full trace, it clicks.</p>
+    <p class="lesson-ai-context">Monotonic stacks feel like magic the first week. Ask your LLM of choice to trace days_until_warmer on [73,74,75,71,69,72,76] with the stack drawn at every step: once you see one full trace, it clicks.</p>
     <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
     <p class="lesson-ai-prompt"><q>Help me practice Stacks. Focus on this skill: recognize &quot;most recent unfinished thing&quot; problems and solve them with push/pop. Use one concrete example, then ask one check question.</q></p>
   </div>
@@ -144,7 +144,7 @@ renderQuiz("quiz", [
     prompt: "Which input exposes the bug on the last line?",
     options: ["\"((\"", "\"()\"", "\")(\"", "\"()]\""],
     answer: 0,
-    explain: "\"((\" never triggers the loop's False paths, and the buggy return True accepts it — but two openers are unclosed. Correct: return not stack."
+    explain: "\"((\" never triggers the loop's False paths, and the buggy return True accepts it, but two openers are unclosed. Correct: return not stack."
   },
   {
     prompt: "In the monotonic stack solution, why is total time O(n) despite the nested while?",
@@ -155,7 +155,7 @@ renderQuiz("quiz", [
       "temperatures are bounded, capping the iterations"
     ],
     answer: 0,
-    explain: "Amortize over elements, not iterations — the third time you've seen this argument (append resizing, window eviction, now stack pops). It's a pattern of proofs, not just code."
+    explain: "Amortize over elements, not iterations: the third time you've seen this argument (append resizing, window eviction, now stack pops). It's a pattern of proofs, not just code."
   },
   {
     prompt: "Review from 09: q range-sum queries on a static array, with prefix sums vs. without. Total costs are…",
@@ -163,7 +163,7 @@ renderQuiz("quiz", [
       "O(n + q) with prefix sums; O(n·q) without",
       "O(n·q) with prefix sums; O(n + q) without",
       "O(n log q) with; O(q log n) without",
-      "O(n + q) either way — slicing is fast"
+      "O(n + q) either way: slicing is fast"
     ],
     answer: 0,
     explain: "Build once O(n), then O(1) per query. Naive slicing pays O(n) per query. Preprocessing amortizes over many queries."

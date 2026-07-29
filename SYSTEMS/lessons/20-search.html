@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson 20 — Search</title>
+<title>Lesson 20 - Search</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
 <link rel="stylesheet" href="../../assets/progress.css">
@@ -16,11 +16,11 @@
 
   <div class="mission">
     <span class="callout-label">Why this matters</span>
-    <p>"Add search" appears in half of all design questions (search tweets, products, videos…) and has a signature wrong answer — <code>LIKE '%query%'</code> — that interviewers wait for you to avoid. The right answer introduces your first <em>derived data system</em>, a pattern that phase 3 generalizes.</p>
+    <p>"Add search" appears in half of all design questions (search tweets, products, videos…) and has a signature wrong answer: <code>LIKE '%query%'</code>; that interviewers wait for you to avoid. The right answer introduces your first <em>derived data system</em>, a pattern that phase 3 generalizes.</p>
   </div>
 
   <h2>Why the database fails at this</h2>
-  <p>A B-tree index (13) needs a <em>sorted prefix</em> to seek into. <code>WHERE text LIKE 'compil%'</code> can use it; <code>WHERE text LIKE '%compiler%'</code> cannot — a match can start anywhere, so the database full-scans every row, O(n) at query time. Ranking ("best match first") makes it worse: SQL has no notion of relevance. Text search needs a different index shape entirely.</p>
+  <p>A B-tree index (13) needs a <em>sorted prefix</em> to seek into. <code>WHERE text LIKE 'compil%'</code> can use it; <code>WHERE text LIKE '%compiler%'</code> cannot: a match can start anywhere, so the database full-scans every row, O(n) at query time. Ranking ("best match first") makes it worse: SQL has no notion of relevance. Text search needs a different index shape entirely.</p>
 
   <h2>The inverted index</h2>
   <p>Flip the mapping: instead of <em>document → words</em>, store <em>word → documents containing it</em> (the "posting list"). Your DSA hash-map instincts (05) apply directly <a href="https://www.elastic.co/docs/manage-data/data-store/index-basics">[Elasticsearch: index basics]</a>:</p>
@@ -33,22 +33,22 @@
 
 Query "fast compiler" → lookup both words → intersect [d1,d3] ∩ [d1,d3] → rank → done.
 O(query words), not O(all documents).</code></pre>
-  <p>Building the index does the linguistic work once, at <em>write</em> time — <strong>tokenize</strong> (split words, drop "the"), <strong>normalize</strong> ("Machines" → "machine", stemming) — so queries are hash lookups plus list intersections. Ranking classics: <strong>TF-IDF/BM25</strong> — score documents up for containing rare query words often, down for being long. That's enough ranking vocabulary for interviews.</p>
+  <p>Building the index does the linguistic work once, at <em>write</em> time: <strong>tokenize</strong> (split words, drop "the"), <strong>normalize</strong> ("Machines" → "machine", stemming), so queries are hash lookups plus list intersections. Ranking classics: <strong>TF-IDF/BM25</strong>: score documents up for containing rare query words often, down for being long. That's enough ranking vocabulary for interviews.</p>
 
   <h2>Search as a derived system</h2>
-  <p>Elasticsearch/OpenSearch/Meilisearch run this machinery as a separate service. Critical architecture point: the search index is <strong>derived data</strong> — a transformed, rebuildable copy of database truth, exactly like a cache (09). And like a cache, it must be fed and it will lag:</p>
+  <p>Elasticsearch/OpenSearch/Meilisearch run this machinery as a separate service. Critical architecture point: the search index is <strong>derived data</strong>: a transformed, rebuildable copy of database truth, exactly like a cache (09). And like a cache, it must be fed and it will lag:</p>
   <div id="flow"></div>
 
   <div class="ml-link">
     <span class="callout-label">AI-lab tie-in</span>
-    <p>RAG is this lesson with embeddings: BM25 finds documents sharing your <em>words</em>; vector search (45) finds documents sharing your <em>meaning</em> — an "inverted index" over semantic space using ANN structures (13's tie-in). Production retrieval is usually <strong>hybrid</strong>: BM25 + vectors, scores fused. Master today's half and the modern half is one new index away.</p>
+    <p>RAG is this lesson with embeddings: BM25 finds documents sharing your <em>words</em>; vector search (45) finds documents sharing your <em>meaning</em>: an "inverted index" over semantic space using ANN structures (13's tie-in). Production retrieval is usually <strong>hybrid</strong>: BM25 + vectors, scores fused. Master today's half and the modern half is one new index away.</p>
   </div>
 
   <h2>Check yourself</h2>
   <div id="quiz"></div>
 
   <h2>Go deeper</h2>
-  <p>Primary source: <a href="https://www.elastic.co/docs/manage-data/data-store/index-basics">Elastic — index &amp; analysis basics</a> (15 min) for tokenization and inverted structure in a real engine's words.</p>
+  <p>Primary source: <a href="https://www.elastic.co/docs/manage-data/data-store/index-basics">Elastic - index &amp; analysis basics</a> (15 min) for tokenization and inverted structure in a real engine's words.</p>
 
 
   <div class="note lesson-ai-help" data-generated="lesson-ai-help">
@@ -78,13 +78,13 @@ renderFlow("flow", {
   links: [["app","db"], ["db","search"], ["user","search"]],
   steps: [
     { from: "app", to: "db", packet: "INSERT tweet",
-      caption: "A write lands in the database — the source of truth, as always. The search cluster knows nothing yet." },
+      caption: "A write lands in the database: the source of truth, as always. The search cluster knows nothing yet." },
     { from: "db", to: "search", packet: "change event →",
-      caption: "The new row flows to the search cluster — via the DB's change stream (CDC: 'change data capture') or an event queue (formalized in lesson 24). Asynchronously. Sound familiar? It's replication lag's cousin." },
+      caption: "The new row flows to the search cluster: via the DB's change stream (CDC: 'change data capture') or an event queue (formalized in lesson 24). Asynchronously. Sound familiar? It's replication lag's cousin." },
     { at: "search",
-      caption: "The cluster tokenizes and normalizes the text, then updates posting lists: each word now points at this document. The expensive linguistics happen once, here — never at query time." },
+      caption: "The cluster tokenizes and normalizes the text, then updates posting lists: each word now points at this document. The expensive linguistics happen once, here: never at query time." },
     { from: "user", to: "search", packet: "\"fast compiler\"",
-      caption: "A search arrives — at the search cluster directly, NOT the database. Two hash lookups, one list intersection, BM25 ranking. Milliseconds over millions of documents." },
+      caption: "A search arrives: at the search cluster directly, NOT the database. Two hash lookups, one list intersection, BM25 ranking. Milliseconds over millions of documents." },
     { from: "search", to: "user", packet: "ranked doc ids",
       caption: "Results return as ranked ids (+ snippets); the app hydrates full records from DB or cache. New-tweet-not-searchable-for-2s? Eventual consistency (18), declared and accepted." },
     { at: ["db", "search"],
@@ -101,7 +101,7 @@ renderQuiz("quiz", [
       "B-trees only store numeric keys",
     ],
     answer: 0,
-    explain: "B-trees jump to a position in SORTED order — fine for 'compil%' (a prefix), impossible for matches that start anywhere. Result: full scan per query." },
+    explain: "B-trees jump to a position in SORTED order: fine for 'compil%' (a prefix), impossible for matches that start anywhere. Result: full scan per query." },
   { prompt: "An inverted index maps…",
     options: [
       "each word to its containing documents",
@@ -110,7 +110,7 @@ renderQuiz("quiz", [
       "each row to its disk position",
     ],
     answer: 0,
-    explain: "word → posting list of doc ids. Queries become lookups + intersections, O(query words). The 'document → words' direction is what you already had — and couldn't search." },
+    explain: "word → posting list of doc ids. Queries become lookups + intersections, O(query words). The 'document → words' direction is what you already had, and couldn't search." },
   { prompt: "Tokenization and stemming happen at write time because…",
     options: [
       "queries then need only cheap lookups",
@@ -119,7 +119,7 @@ renderQuiz("quiz", [
       "ranking requires alphabetical posting lists",
     ],
     answer: 0,
-    explain: "Do linguistic work once per document, not once per query. The classic systems trade — precompute at write time to make reads cheap — same spirit as caching and denormalization." },
+    explain: "Do linguistic work once per document, not once per query. The classic systems trade, precompute at write time to make reads cheap, same spirit as caching and denormalization." },
   { prompt: "A tweet takes ~2 s to become searchable. In interview terms this is…",
     options: [
       "acceptable eventual consistency, declared aloud",
@@ -128,8 +128,8 @@ renderQuiz("quiz", [
       "a stampede waiting for the herd",
     ],
     answer: 0,
-    explain: "The index is derived data fed asynchronously — lag is inherent. Declare the staleness budget ('search may trail by seconds') exactly as you did for caches and replicas." },
-  { prompt: "Spaced review — Lesson 19: full 'design Instagram' storage answer — where do pixels, captions, and searchable text live?",
+    explain: "The index is derived data fed asynchronously: lag is inherent. Declare the staleness budget ('search may trail by seconds') exactly as you did for caches and replicas." },
+  { prompt: "Spaced review: Lesson 19: full 'design Instagram' storage answer, where do pixels, captions, and searchable text live?",
     options: [
       "store, database, search cluster respectively",
       "database, store, search cluster respectively",
