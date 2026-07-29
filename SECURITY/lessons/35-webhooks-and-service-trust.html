@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 35 — Webhooks and Service-to-Service Trust</title>
-<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"></head><body><main>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../../assets/progress.css">
+</head><body><main>
 <span class="kicker">Lesson 35 · ~30 minutes · Phase 4 · API and Production Application Security</span>
 <h1>Webhooks and Service-to-Service Trust</h1><p class="lede">One skill, learned today: authenticate, freshness-check, and safely replay asynchronous messages.</p>
 <div class="mission"><span class="callout-label">Mission connection</span><p>This skill supports both sides of the mission: explain the security decision clearly under interview pressure, then apply it to production software in a way that survives different clients, frameworks, and deployment stacks.</p></div>
@@ -66,4 +67,6 @@ renderQuiz("quiz", [
   { prompt: "Control — Verify a provider-defined MAC or signature over exact bytes, bound freshness, deduplicate event IDs, and process idempotently. What evidence should close the work?", options: ["Test allowed denied sibling and exceptional behavior together", "Confirm only the original proof now returns failure", "Verify new validation code appears during review today", "Trust the scanner when its warning disappears completely"], answer: 0, explain: "Test body mutation, wrong key, stale timestamp, duplicate delivery, reordering, timeout, retry, and partial failure. Closure needs behavioral evidence plus preserved legitimate use." },
   { prompt: "Spaced review — Schema Validation and Safe Parsing: Build a corpus of boundary, duplicate, unknown, null, overflow, Unicode, and deeply nested cases across implementations. What kind of evidence is this?", options: ["Verification tests behavior across adversarial boundary conditions explicitly", "Prevention removes one exact payload from incoming requests", "Containment replaces all root-cause engineering work permanently today", "Detection proves the vulnerability can never recur again"], answer: 0, explain: "Verification challenges the claimed property under allowed, denied, variant, and failure conditions; it does not merely inspect implementation." }
 ]);
-</script></main></body></html>
+</script></main><script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body></html>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 34 — Schema Validation and Safe Parsing</title>
-<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"></head><body><main>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../../assets/progress.css">
+</head><body><main>
 <span class="kicker">Lesson 34 · ~30 minutes · Phase 4 · API and Production Application Security</span>
 <h1>Schema Validation and Safe Parsing</h1><p class="lede">One skill, learned today: validate structure and domain meaning without dangerous coercion.</p>
 <div class="mission"><span class="callout-label">Mission connection</span><p>This skill supports both sides of the mission: explain the security decision clearly under interview pressure, then apply it to production software in a way that survives different clients, frameworks, and deployment stacks.</p></div>
@@ -61,4 +62,6 @@ renderQuiz("quiz", [
   { prompt: "Control — Set size and depth limits, reject ambiguous input, use explicit schemas and types, then validate domain invariants. What evidence should close the work?", options: ["Test allowed denied sibling and exceptional behavior together", "Confirm only the original proof now returns failure", "Verify new validation code appears during review today", "Trust the scanner when its warning disappears completely"], answer: 0, explain: "Build a corpus of boundary, duplicate, unknown, null, overflow, Unicode, and deeply nested cases across implementations. Closure needs behavioral evidence plus preserved legitimate use." },
   { prompt: "Spaced review — Resource Consumption and Sensitive Business Flows: Test limits independently and in combination; verify fairness, retry behavior, cleanup, cost, and legitimate bursts. What kind of evidence is this?", options: ["Verification tests behavior across adversarial boundary conditions explicitly", "Prevention removes one exact payload from incoming requests", "Containment replaces all root-cause engineering work permanently today", "Detection proves the vulnerability can never recur again"], answer: 0, explain: "Verification challenges the claimed property under allowed, denied, variant, and failure conditions; it does not merely inspect implementation." }
 ]);
-</script></main></body></html>
+</script></main><script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body></html>

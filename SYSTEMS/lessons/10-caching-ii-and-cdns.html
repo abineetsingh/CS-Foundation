@@ -6,6 +6,7 @@
 <title>Lesson 10 — Caching II: Invalidation, Stampedes &amp; CDNs</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
+<link rel="stylesheet" href="../../assets/progress.css">
 </head>
 <body>
 <main>
@@ -145,5 +146,7 @@ renderQuiz("quiz", [
     explain: "The DB sees (1−h): 10% → 1% of reads — 10× less. Hit-ratio gains compound, which is why the last few percent are fought for." },
 ]);
 </script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>

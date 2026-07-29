@@ -6,6 +6,7 @@
 <title>Lesson 25 — Delivery Guarantees</title>
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/sysviz.css">
+<link rel="stylesheet" href="../../assets/progress.css">
 </head>
 <body>
 <main>
@@ -131,5 +132,7 @@ renderQuiz("quiz", [
     explain: "Atomicity: both happen or neither. Separate writes allow 'effect applied, id unrecorded' (crash between) — and the redelivered event would re-apply. The transaction closes that door." },
 ]);
 </script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>

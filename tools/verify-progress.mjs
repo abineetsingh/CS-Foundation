@@ -1,0 +1,102 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const failures = [];
+
+function check(condition, message) {
+  if (!condition) failures.push(message);
+}
+
+function count(source, needle) {
+  return source.split(needle).length - 1;
+}
+
+function loadManifest() {
+  const manifestPath = path.join(repoRoot, "assets", "progress-data.js");
+  check(fs.existsSync(manifestPath), "assets/progress-data.js is missing");
+  if (!fs.existsSync(manifestPath)) return [];
+
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(manifestPath, "utf8"), context, {
+    filename: manifestPath,
+  });
+  return context.window.CS_FOUNDATIONS_COURSES ?? [];
+}
+
+function verifyPage(filePath, assetPrefix) {
+  const relativePath = path.relative(repoRoot, filePath);
+  const html = fs.readFileSync(filePath, "utf8");
+  const expected = [
+    `${assetPrefix}assets/progress.css`,
+    `${assetPrefix}assets/progress-data.js`,
+    `${assetPrefix}assets/progress.js`,
+  ];
+
+  for (const assetHref of expected) {
+    check(
+      count(html, assetHref) === 1,
+      `${relativePath} must reference ${assetHref} exactly once`,
+    );
+    check(
+      fs.existsSync(path.resolve(path.dirname(filePath), assetHref)),
+      `${relativePath} references missing ${assetHref}`,
+    );
+  }
+}
+
+const courses = loadManifest();
+check(courses.length === 3, `expected 3 courses, found ${courses.length}`);
+
+const expectedTotals = new Map([
+  ["dsa", 45],
+  ["systems", 46],
+  ["security", 67],
+]);
+const seenLessonHrefs = new Set();
+let lessonTotal = 0;
+
+for (const course of courses) {
+  const lessons = course.phases.flatMap((phase) => phase.lessons);
+  lessonTotal += lessons.length;
+  check(
+    lessons.length === expectedTotals.get(course.id),
+    `${course.id} should contain ${expectedTotals.get(course.id)} lessons, found ${lessons.length}`,
+  );
+  check(course.phases.length > 0, `${course.id} has no phases`);
+
+  for (const [index, lesson] of lessons.entries()) {
+    const expectedId = String(index + 1).padStart(2, "0");
+    check(
+      lesson.id === expectedId,
+      `${course.id} lesson ${lesson.href} should have id ${expectedId}`,
+    );
+    check(
+      !seenLessonHrefs.has(lesson.href),
+      `duplicate lesson href ${lesson.href}`,
+    );
+    seenLessonHrefs.add(lesson.href);
+    const lessonPath = path.join(repoRoot, lesson.href);
+    check(fs.existsSync(lessonPath), `missing lesson ${lesson.href}`);
+    if (fs.existsSync(lessonPath)) verifyPage(lessonPath, "../../");
+  }
+
+  const tocPath = path.join(repoRoot, course.tocHref);
+  check(fs.existsSync(tocPath), `missing table of contents ${course.tocHref}`);
+  if (fs.existsSync(tocPath)) verifyPage(tocPath, "../");
+}
+
+check(lessonTotal === 158, `expected 158 lessons, found ${lessonTotal}`);
+verifyPage(path.join(repoRoot, "index.html"), "");
+
+if (failures.length) {
+  console.error(`Progress verification failed (${failures.length}):`);
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exitCode = 1;
+} else {
+  console.log(
+    `Progress verification passed for ${courses.length} courses and ${lessonTotal} lessons.`,
+  );
+}

@@ -2,7 +2,7 @@
 
 This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, and security engineering. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
 
-Lessons are standalone HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, and spaced review. Each course builds on earlier lessons, so it is best to complete them in sequence.
+Lessons are standalone HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, and spaced review. Each course builds on earlier lessons, so it is best to complete them in sequence. The root [course dashboard](./index.html) tracks lesson progress locally in each visitor's browser.
 
 ## Courses
 
@@ -66,12 +66,21 @@ Hands-on work currently uses three formats:
 
 No application server or package installation is required for the lessons themselves.
 
-1. Choose a course and open its `00-table_of_contents.html` page.
+1. Open `index.html`, choose a course, and use its table of contents to navigate the lessons.
 2. Start with lesson `01` or select another lesson from the table of contents.
 3. Work through the explanation and animation before answering the quiz.
 4. Complete the practice exercise when one is provided.
-5. Use the previous, table of contents, curriculum, and next links in each lesson footer to move through the course.
-6. Revisit missed quiz concepts after one day and again after one week.
+5. Mark the lesson complete at the bottom of the page. Opening a lesson or using its quiz marks it in progress.
+6. Use the previous, table of contents, curriculum, and next links in each lesson footer to move through the course.
+7. Revisit missed quiz concepts after one day and again after one week.
+
+Progress is stored in browser-local storage. It is private to that browser profile and device; publishing these static files does not publish a visitor's progress. For reliable tracking across pages while working locally, serve the repository from its root:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/`. Direct `file://` tabs may isolate storage by file depending on the browser.
 
 Lesson filenames use two-digit numbers: `01` through `09`, followed by `10`, `11`, and so on. Every lesson footer includes the author and the month and year it was written.
 
@@ -87,6 +96,11 @@ The courses are designed for regular practice rather than a single pass. A pace 
 
 ```text
 .
+├── index.html
+├── assets/
+│   ├── progress.css
+│   ├── progress-data.js
+│   └── progress.js
 ├── DSA/
 │   ├── 00-table_of_contents.html
 │   ├── CURRICULUM.md
@@ -111,10 +125,17 @@ The courses are designed for regular practice rather than a single pass. A pace 
 
 Course directories may also contain working notes and learning records used to preserve teaching decisions and track changes to the material.
 
+After adding, removing, renaming, or reordering lessons, regenerate the shared course manifest and page references:
+
+```bash
+node tools/build-progress.mjs
+node tools/verify-progress.mjs
+```
+
 ## Future Enhancements
 
 - Build a focused set of runnable local security labs with synthetic data, vulnerable and repaired behavior, automated tests, and deterministic cleanup
-- Add progress tracking and a simple spaced-review schedule across all three courses as a local checklist etc.
+- Add a simple spaced-review schedule across all three courses
 - Add more interview drills that combine DSA, systems design, and security decisions in one scenario
 - Expand automated checks for lesson navigation, quizzes, accessibility, and browser rendering
 - Improve keyboard navigation, small-screen layouts, and print-friendly reference pages

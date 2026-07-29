@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 64 — AI Supply Chain: Models, Data, and Code</title>
-<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../assets/aiviz.css"></head><body><main>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../assets/aiviz.css"><link rel="stylesheet" href="../../assets/progress.css">
+</head><body><main>
 <span class="kicker">Lesson 64 · ~30 minutes · Phase 8 · AI and LLM Security Engineering</span>
 <h1>AI Supply Chain: Models, Data, and Code</h1><p class="lede">One skill, learned today: establish provenance and safe loading for models, datasets, prompts, packages, and generated dependencies.</p>
 <div class="mission"><span class="callout-label">Mission connection</span><p>This skill supports both sides of the mission: explain the security decision clearly under interview pressure, then apply it to production software in a way that survives different clients, frameworks, and deployment stacks.</p></div>
@@ -66,4 +67,6 @@ renderQuiz("quiz", [
   { prompt: "Control — Use approved registries, immutable digests, signatures and provenance, safe formats, isolated inspection, dataset lineage and sanitization, dependency review, and behavioral baselines. What evidence should close the work?", options: ["Test allowed denied sibling and exceptional behavior together", "Confirm only the original proof now returns failure", "Verify new validation code appears during review today", "Trust the scanner when its warning disappears completely"], answer: 0, explain: "Rebuild from declared inputs, verify digest and signer, load artifacts without code execution, plant poisoned rows, compare behavior, and rehearse revocation and rollback. Closure needs behavioral evidence plus preserved legitimate use." },
   { prompt: "Spaced review — Security Evals and Red Teaming: Track attack success rate, false-positive rate, severity-weighted loss, tool-policy violations, data leakage, utility, latency, and confidence intervals across versions. What kind of evidence is this?", options: ["Verification tests behavior across adversarial boundary conditions explicitly", "Prevention removes one exact payload from incoming requests", "Containment replaces all root-cause engineering work permanently today", "Detection proves the vulnerability can never recur again"], answer: 0, explain: "Verification challenges the claimed property under allowed, denied, variant, and failure conditions; it does not merely inspect implementation." }
 ]);
-</script></main></body></html>
+</script></main><script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body></html>

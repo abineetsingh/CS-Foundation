@@ -10,6 +10,7 @@
   details summary { cursor: pointer; font-style: italic; color: var(--accent); }
   details[open] summary { margin-bottom: 0.6rem; }
 </style>
+<link rel="stylesheet" href="../../assets/progress.css">
 </head>
 <body>
 <main>
@@ -131,5 +132,7 @@ renderQuiz("quiz", [
     explain: "The cache-outage storm is this design's scariest failure; capacity headroom on the read replicas is the graceful-degradation plan. (A breaker on a dead cache just gets you to the DB faster — sizing is what saves you.)" },
 ]);
 </script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>

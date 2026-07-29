@@ -10,6 +10,7 @@
   details summary { cursor: pointer; font-style: italic; color: var(--accent); }
   details[open] summary { margin-bottom: 0.6rem; }
 </style>
+<link rel="stylesheet" href="../../assets/progress.css">
 </head>
 <body>
 <main>
@@ -134,5 +135,7 @@ renderQuiz("quiz", [
     explain: "Concurrent read-modify-write = lost-update territory: SELECT FOR UPDATE, an atomic single UPDATE, or serializable-with-retry. Replication and indexes don't referee races; transactions do." },
 ]);
 </script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>

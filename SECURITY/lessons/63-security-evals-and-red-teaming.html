@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 63 — Security Evals and Red Teaming</title>
-<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../assets/aiviz.css"></head><body><main>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../assets/aiviz.css"><link rel="stylesheet" href="../../assets/progress.css">
+</head><body><main>
 <span class="kicker">Lesson 63 · ~30 minutes · Phase 8 · AI and LLM Security Engineering</span>
 <h1>Security Evals and Red Teaming</h1><p class="lede">One skill, learned today: build a threat-driven evaluation set and release gate for AI security controls.</p>
 <div class="mission"><span class="callout-label">Mission connection</span><p>This skill supports both sides of the mission: explain the security decision clearly under interview pressure, then apply it to production software in a way that survives different clients, frameworks, and deployment stacks.</p></div>
@@ -68,4 +69,6 @@ renderQuiz("quiz", [
   { prompt: "Control — Define system-specific abuse outcomes, create held-out and adaptive cases, label with clear rubrics, run repeated trials, segment results, and gate changes on risk thresholds. What evidence should close the work?", options: ["Test allowed denied sibling and exceptional behavior together", "Confirm only the original proof now returns failure", "Verify new validation code appears during review today", "Trust the scanner when its warning disappears completely"], answer: 0, explain: "Track attack success rate, false-positive rate, severity-weighted loss, tool-policy violations, data leakage, utility, latency, and confidence intervals across versions. Closure needs behavioral evidence plus preserved legitimate use." },
   { prompt: "Spaced review — Guardrails as Layered Controls: Measure attack success, false blocks, latency, cost, coverage, fail-open behavior, adaptive variants, and the effect of removing each layer. What kind of evidence is this?", options: ["Verification tests behavior across adversarial boundary conditions explicitly", "Prevention removes one exact payload from incoming requests", "Containment replaces all root-cause engineering work permanently today", "Detection proves the vulnerability can never recur again"], answer: 0, explain: "Verification challenges the claimed property under allowed, denied, variant, and failure conditions; it does not merely inspect implementation." }
 ]);
-</script></main></body></html>
+</script></main><script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body></html>

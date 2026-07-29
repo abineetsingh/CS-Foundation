@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 06 — Security Requirements and Verification</title>
-<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"></head><body><main>
+<link rel="stylesheet" href="../assets/course.css"><link rel="stylesheet" href="../assets/secviz.css"><link rel="stylesheet" href="../../assets/progress.css">
+</head><body><main>
 <span class="kicker">Lesson 06 · ~30 minutes · Phase 0 · The Security Lens</span>
 <h1>Security Requirements and Verification</h1><p class="lede">One skill, learned today: turn a security goal into a falsifiable requirement and abuse test.</p>
 <div class="mission"><span class="callout-label">Mission connection</span><p>This skill supports both sides of the mission: explain the security decision clearly under interview pressure, then apply it to production software in a way that survives different clients, frameworks, and deployment stacks.</p></div>
@@ -61,4 +62,6 @@ renderQuiz("quiz", [
   { prompt: "Control — Use versioned ASVS requirements as a baseline, tailor them to risk, and add application-specific invariants. What evidence should close the work?", options: ["Test allowed denied sibling and exceptional behavior together", "Confirm only the original proof now returns failure", "Verify new validation code appears during review today", "Trust the scanner when its warning disappears completely"], answer: 0, explain: "Test permitted and denied cases at the authoritative boundary and preserve evidence with the requirement. Closure needs behavioral evidence plus preserved legitimate use." },
   { prompt: "Spaced review — Risk Without Theater: Try to falsify each precondition and compare the proposed priority with the system owner. What kind of evidence is this?", options: ["Verification tests behavior across adversarial boundary conditions explicitly", "Prevention removes one exact payload from incoming requests", "Containment replaces all root-cause engineering work permanently today", "Detection proves the vulnerability can never recur again"], answer: 0, explain: "Verification challenges the claimed property under allowed, denied, variant, and failure conditions; it does not merely inspect implementation." }
 ]);
-</script></main></body></html>
+</script></main><script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body></html>

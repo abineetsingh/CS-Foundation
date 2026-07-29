@@ -11,6 +11,7 @@
   details summary { cursor: pointer; font-style: italic; color: var(--accent); }
   details[open] summary { margin-bottom: 0.6rem; }
 </style>
+<link rel="stylesheet" href="../../assets/progress.css">
 </head>
 <body>
 <main>
@@ -144,5 +145,7 @@ renderQuiz("quiz", [
     explain: "Growing queue depth = workers outpaced (a celebrity burst, say) → autoscale on it (23/33). Feed-read p99 watches the READ path; the queue watches the write path." },
 ]);
 </script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>
