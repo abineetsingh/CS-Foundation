@@ -1,6 +1,0 @@
-[mcp_servers.chrome-mcp]
-url = "http://127.0.0.1:12306/mcp"
-
-[mcp_servers.playwright]
-command = "npx"
-args = ["@playwright/mcp@latest"]

@@ -488,7 +488,7 @@ assert failure_path_case().fails_safely</code></pre>
 
 <h2>Go deeper</h2><p>Primary source: <a href="${source[1]}">${source[0]}</a>. Read the overview and defensive guidance now; use advanced exploitation material only inside its explicit training scope.</p>${companionReading(lesson)}
 <footer class="lesson-footer">
-  <nav class="lesson-nav" aria-label="Lesson navigation"><p>${prevLink} · <a href="../00-table_of_contents.html">Table of contents</a> · <a href="../CURRICULUM.md">Curriculum</a>${phaseResource} · ${nextLink}</p></nav>
+  <nav class="lesson-nav" aria-label="Lesson navigation"><p>${prevLink} · <a href="../00-table_of_contents.html">Table of contents</a>${phaseResource} · ${nextLink}</p></nav>
   <p>Questions or something unclear? Ask your teacher before moving on.</p>
   <p class="authorship">Authored by: Abineet Singh | July 2026</p>
 </footer>
@@ -517,7 +517,7 @@ const labReadme = `# Course Lab Workspace\n\nHands-on lessons use a disposable P
 fs.writeFileSync(path.join(root, "labs", "README.md"), labReadme);
 
 function referencePage(title, lede, body) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="../assets/course.css"></head><body><main><span class="kicker">Reference · Application Security</span><h1>${title}</h1><p class="lede">${lede}</p>${body}<div class="lesson-footer"><p><a href="../lessons/01-security-is-policy-under-pressure.html">Course start</a> · <a href="../CURRICULUM.md">Curriculum</a> · <a href="glossary.html">Glossary</a></p></div></main></body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="../assets/course.css"></head><body><main><span class="kicker">Reference · Application Security</span><h1>${title}</h1><p class="lede">${lede}</p>${body}<div class="lesson-footer"><p><a href="../lessons/01-security-is-policy-under-pressure.html">Course start</a> · <a href="../00-table_of_contents.html">Table of contents</a> · <a href="glossary.html">Glossary</a></p></div></main></body></html>`;
 }
 
 const reviewRunbook = referencePage("Security Review Runbook", "A repeatable path from changed behavior to evidence-backed finding.", `
