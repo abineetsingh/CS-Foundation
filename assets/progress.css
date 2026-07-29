@@ -3,6 +3,7 @@
   --progress-green-soft: #e4f1e7;
   --progress-yellow: #c89118;
   --progress-yellow-soft: #fbf0c9;
+  --progress-navy: #17324d;
   --progress-track: #dfdfd5;
   --progress-danger: #a13b2e;
 }
@@ -227,6 +228,10 @@
 .book-toc .toc-phase li a.cp-lesson-row {
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   align-items: center;
+}
+
+.book-toc .toc-phase li a {
+  color: var(--progress-navy);
 }
 
 .cp-progress-bubble {

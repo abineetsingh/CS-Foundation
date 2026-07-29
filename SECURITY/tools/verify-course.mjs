@@ -54,7 +54,16 @@ for (const file of lessons) {
   assert(html.includes("renderSecurityFlow("), `${file}: missing animation`);
   assert(html.includes("renderQuiz("), `${file}: missing quiz`);
   assert(html.includes("Primary source:"), `${file}: missing primary source`);
-  assert(/ask your teacher/i.test(html), `${file}: missing teacher reminder`);
+  assert(
+    html.includes('class="lesson-help" data-generated="lesson-help"'),
+    `${file}: missing lesson-specific AI coaching prompt`,
+  );
+  assert(
+    /prompt your AI[\s\S]*?<q>[\s\S]+?<\/q>[\s\S]*?Or refer to <a href="https?:\/\//i.test(
+      html,
+    ),
+    `${file}: incomplete lesson coaching prompt or reference`,
+  );
   assert(html.includes("../00-table_of_contents.html"), `${file}: missing table of contents link`);
   assert(html.includes("Authored by: Abineet Singh | July 2026"), `${file}: missing authorship stamp`);
   if (file >= "56-") {

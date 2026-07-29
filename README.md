@@ -129,7 +129,9 @@ After adding, removing, renaming, or reordering lessons, regenerate the shared c
 
 ```bash
 node tools/build-progress.mjs
+node tools/build-lesson-help.mjs
 node tools/verify-progress.mjs
+node tools/verify-lesson-help.mjs
 ```
 
 ## Future Enhancements
