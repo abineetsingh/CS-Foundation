@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="translate atomicity, consistency, isolation, and durability into user-visible guarantees">
+  <title>Lesson 25 - ACID as Product Behavior</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <link rel="stylesheet" href="../assets/dbviz.css">
+  <link rel="stylesheet" href="../../assets/progress.css">
+</head>
+<body>
+<main>
+  <span class="kicker">Lesson 25 · ~25 minutes · Databases · Phase 4</span>
+  <h1>ACID as Product Behavior</h1>
+  <p class="lede">One skill, learned today: translate atomicity, consistency, isolation, and durability into user-visible guarantees.</p>
+
+  <div class="mission">
+    <span class="callout-label">Why this matters</span>
+    <p>The mission is to design and operate production data systems, not merely recognize terminology. This lesson makes <strong>explicit business invariants</strong> a decision you can apply while building a product or explaining an architecture under interview pressure.</p>
+  </div>
+
+  <h2>Begin with the product promise</h2>
+  <p>A transfer never exposes debit without credit, preserves balance rules, isolates concurrent changes, and survives acknowledgment.</p>
+  <p>A database choice is useful only after the promised behavior is concrete. State who performs the action, which fact becomes authoritative, how quickly it must be visible, how much work exists, what can race, and what must remain true during failure. Those statements turn a vague feature into a data-system problem.</p>
+  <p>The central lever here is <strong>explicit business invariants</strong>. It narrows the design space and gives you a testable explanation for the schema, query, index, transaction, or component that follows.</p>
+
+  <h2>The reasoning loop</h2>
+  <div id="flow"></div>
+
+  <div class="pattern">
+    <span class="callout-label">Reusable pattern</span>
+    <p><strong>Observe → model → decide → verify.</strong> Begin with workload evidence, name the grain and invariant, apply the smallest mechanism that provides the guarantee, and verify representative plus adversarial cases. This loop works for a single query and for a multi-store platform.</p>
+  </div>
+
+  <h2>Make it concrete</h2>
+  <pre><code>BEGIN;
+INSERT INTO idempotency_keys (tenant_id, request_key, request_hash)
+VALUES (:tenant, :key, :hash)
+ON CONFLICT (tenant_id, request_key) DO NOTHING;
+-- Apply the business effect only for the winning request.
+COMMIT;</code></pre>
+  <p>Read the example as an engineering claim, not a magic incantation. Identify which line establishes identity or scope, which line bounds work, and which behavior still depends on deployment context. In an interview, narrating those connections is more valuable than recalling every clause from memory.</p>
+  <div class="decision-grid">
+    <div><strong>Correctness</strong>Which invariant is authoritative, and what concurrent or partial execution could violate it?</div>
+    <div><strong>Performance</strong>How many rows, pages, partitions, bytes, round trips, or downstream effects does the common path touch?</div>
+    <div><strong>Evolution</strong>Can old and new application versions coexist while data and contracts change?</div>
+    <div><strong>Operations</strong>Which metric, query, restore, replay, or reconciliation procedure proves the system is healthy?</div>
+  </div>
+
+  <div class="warning">
+    <span class="callout-label">Failure mode to recognize</span>
+    <p>reciting ACID without naming failure behavior. Say how this would appear in user behavior or production evidence, then identify the earliest layer capable of preventing it.</p>
+  </div>
+
+  <h2>Practice with a tight feedback loop</h2>
+  <div class="practice">
+    <span class="callout-label">Your exercise</span>
+    <p>Write the user-visible promise for checkout, then map each part to transaction and recovery behavior.</p>
+    <p><strong>Self-check:</strong> your answer should name the workload, grain or identity, invariant, chosen mechanism, rejected alternative, scale boundary, failure mode, and verification evidence. If any item is absent, revise before comparing technology choices.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <div id="quiz"></div>
+
+  <h2>Keep the durable version</h2>
+  <p>Open the <a href="../reference/transaction-runbook.html">transaction runbook</a> and add one annotation from this exercise. Reference documents compress decisions; the lesson supplies context and retrieval practice.</p>
+
+  <h2>Go deeper</h2>
+  <p>Primary source: <a href="https://www.postgresql.org/docs/current/mvcc.html">PostgreSQL concurrency control</a>. Read the linked section after attempting the exercise so the source resolves questions you have already made concrete.</p>
+
+  <div class="note lesson-ai-help" data-generated="lesson-ai-help">
+    <span class="callout-label">Something Unclear?</span>
+    <p class="lesson-ai-context">Use your LLM of choice to critique your reasoning, but keep the product invariant and source evidence authoritative.</p>
+    <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
+    <p class="lesson-ai-prompt"><q>Help me practice ACID as Product Behavior. Focus on this decision: explicit business invariants. Give one production scenario, challenge it with a failure case, then ask one retrieval question.</q></p>
+  </div>
+
+  <footer class="lesson-footer">
+    <nav class="lesson-nav" aria-label="Lesson navigation">
+      <p><a rel="prev" href="24-performance-drill-diagnose-a-slow-endpoint.html">← 24 Performance Drill: Diagnose a Slow Endpoint</a> · <a href="../00-table_of_contents.html">Table of contents</a> · <a rel="next" href="26-isolation-levels-and-anomalies.html">26 Isolation Levels and Anomalies →</a></p>
+    </nav>
+    <p class="authorship">Authored by: Abineet Singh | July 2026</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/dbviz.js"></script>
+<script>
+renderDataFlow("flow", {
+  "nodes": [
+    {
+      "id": "observe",
+      "label": "Observe",
+      "detail": "requirements and evidence"
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "detail": "shape and invariant"
+    },
+    {
+      "id": "decide",
+      "label": "Decide",
+      "detail": "explicit business invariants"
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "detail": "edge and failure cases"
+    }
+  ],
+  "steps": [
+    {
+      "at": "observe",
+      "caption": "Start with the actual workload. A transfer never exposes debit without credit, preserves balance rules, isolates concurrent changes, and survives acknowledgment."
+    },
+    {
+      "at": "model",
+      "caption": "Name identity, grain, ownership, ordering, freshness, and the invariant before selecting a mechanism."
+    },
+    {
+      "at": "decide",
+      "caption": "The decision lever is explicit business invariants. It connects the product promise to database behavior."
+    },
+    {
+      "at": "verify",
+      "risk": "model",
+      "caption": "Challenge the design against the recurring trap: reciting ACID without naming failure behavior. Measure or test the behavior that would distinguish success from a plausible-looking failure."
+    }
+  ]
+});
+renderQuiz("quiz", [
+  {
+    "prompt": "What is the primary lever in ACID as Product Behavior?",
+    "options": [
+      "explicit business invariants in-practice",
+      "more application conventions in-practice",
+      "more vendor feature flags",
+      "more infrastructure components in-practice"
+    ],
+    "answer": 0,
+    "explain": "The lesson's lever is explicit business invariants. The other choices may exist, but they do not establish the required behavior."
+  },
+  {
+    "prompt": "Which approach most directly avoids the failure mode: reciting ACID without naming failure behavior?",
+    "options": [
+      "make explicit business invariants explicit",
+      "add another storage product in-practice",
+      "increase every timeout value in-practice",
+      "defer every design decision in-practice"
+    ],
+    "answer": 0,
+    "explain": "Make explicit business invariants explicit, then verify it against the scenario. Technology cannot repair an unstated invariant."
+  },
+  {
+    "prompt": "Spaced review: which earlier idea should remain visible while applying today's lesson?",
+    "options": [
+      "a measurement-driven diagnosis loop in-practice",
+      "choosing serializable everywhere or nowhere",
+      "the shortest implementation in-practice in-practice",
+      "the newest vendor product in-practice"
+    ],
+    "answer": 0,
+    "explain": "Performance Drill: Diagnose a Slow Endpoint established a measurement-driven diagnosis loop; retrieval here keeps that idea available while the course interleaves new material."
+  },
+  {
+    "prompt": "What is the strongest evidence that the design is ready to trust?",
+    "options": [
+      "measured behavior under edge cases",
+      "a polished architecture diagram in-practice",
+      "a familiar technology name in-practice",
+      "a large configuration file in-practice"
+    ],
+    "answer": 0,
+    "explain": "A database design earns trust through observed behavior under representative, boundary, concurrent, and failure cases."
+  }
+]);
+</script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body>
+</html>

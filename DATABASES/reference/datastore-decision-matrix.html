@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datastore Decision Matrix</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Datastore Decision Matrix</h1>
+  <p class="lede">Start with PostgreSQL; move or add a store for a named reason and accept its new bill.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Decision questions</h2>
+    <dl>
+      <dt>Correctness</dt>
+      <dd>Which operations need atomicity, constraints, joins, ordering, read-your-writes, or multi-row invariants?</dd>
+      <dt>Access</dt>
+      <dd>Point lookup, bounded range, ad-hoc relation, traversal, full text, similarity, aggregation, or append/replay?</dd>
+      <dt>Scale shape</dt>
+      <dd>Read/write rate, item size, growth, skew, hot keys, geography, retention, and burst behavior?</dd>
+      <dt>Evolution</dt>
+      <dd>How often do schema, access patterns, indexes, and consumers change?</dd>
+      <dt>Operations</dt>
+      <dd>Who owns backup, failover, resharding, upgrades, cost, observability, and incident response?</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Store fit</h2>
+    <dl>
+      <dt>Relational</dt>
+      <dd>Default for transactions, constraints, joins, ad-hoc questions, and evolving products. Scale with indexes, cache, replicas, partitioning, then sharding when evidence demands it.</dd>
+      <dt>Key-value</dt>
+      <dd>Excellent for known get/put access by stable key, TTL, and massive partitionable scale. Weak for unplanned queries and cross-key invariants.</dd>
+      <dt>Document</dt>
+      <dd>Fits bounded aggregates with varied nested shape read together. Watch unbounded growth, copied facts, and relationship-heavy workflows.</dd>
+      <dt>Wide-column</dt>
+      <dd>Fits high write throughput and bounded ordered reads within known partitions. Schema is query-driven; hot/large partitions are existential.</dd>
+      <dt>Search</dt>
+      <dd>Fits text relevance and filtered discovery as a derived read model. Define lag, reindex, mapping evolution, and reconciliation.</dd>
+      <dt>Graph</dt>
+      <dd>Fits repeated variable-depth traversal over richly connected data. Validate that ordinary joins or precomputed edges are insufficient.</dd>
+      <dt>Time series</dt>
+      <dd>Fits timestamp-ordered append, rollups, retention, compression, and time windows. Separate high-cardinality tag risk from value volume.</dd>
+      <dt>Vector</dt>
+      <dd>Fits similarity retrieval. Evaluate exact/ANN recall, filtering, updates, tenant authorization, cost, and whether the primary database is sufficient.</dd>
+      <dt>Analytical</dt>
+      <dd>Fits broad scans and aggregates over columnar/history-oriented data. Isolate it from OLTP and define freshness/contracts.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Polyglot rule</h2>
+    <dl>
+      <dt>Authority</dt>
+      <dd>One system owns each fact.</dd>
+      <dt>Propagation</dt>
+      <dd>Use commit-log/CDC/outbox-backed movement, not unsafe dual writes.</dd>
+      <dt>Freshness</dt>
+      <dd>Every derived view has a stated lag expectation.</dd>
+      <dt>Rebuild</dt>
+      <dd>Every derived store has replay, backfill, or reconciliation.</dd>
+      <dt>Deletion</dt>
+      <dd>Retention, privacy deletion, and legal holds propagate across every copy.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database & Data-System Interview Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Database & Data-System Interview Runbook</h1>
+  <p class="lede">Drive the conversation from requirements to evidence-backed tradeoffs.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>0–5 min · Clarify</h2>
+    <dl>
+      <dt>Users and operations</dt>
+      <dd>Name critical reads/writes and which are in scope.</dd>
+      <dt>Correctness</dt>
+      <dd>State invariants, atomic boundaries, ordering, freshness, and tolerated loss.</dd>
+      <dt>Scale</dt>
+      <dd>Estimate QPS, data volume, growth, skew, and geography.</dd>
+      <dt>Success</dt>
+      <dd>Confirm latency, availability, durability, cost, and compliance priorities.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>5–15 min · Model</h2>
+    <dl>
+      <dt>Authority</dt>
+      <dd>Name the system of record and ownership boundary.</dd>
+      <dt>Schema</dt>
+      <dd>Declare grain, identity, relationships, constraints, lifecycle, and representative rows.</dd>
+      <dt>Queries</dt>
+      <dd>Write the critical access patterns and one representative read/write.</dd>
+      <dt>Indexes/keys</dt>
+      <dd>Connect each critical path to B-tree columns, partition/sort keys, or derived read models.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>15–30 min · Architecture</h2>
+    <dl>
+      <dt>Data flow</dt>
+      <dd>Trace commit, cache/search/event/analytics propagation, reads, and failures.</dd>
+      <dt>Scale</dt>
+      <dd>Add cache, replicas, partitioning, sharding, asynchronous work, or specialty stores only at named boundaries.</dd>
+      <dt>Correctness</dt>
+      <dd>Walk a concurrent, duplicate, delayed, and partial case.</dd>
+      <dt>Evolution</dt>
+      <dd>Cover migration, contracts, backfill, replay, and mixed versions.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>30–40 min · Deep dive</h2>
+    <dl>
+      <dt>Performance</dt>
+      <dd>Use workload math, plans, hot keys, result volume, and saturation.</dd>
+      <dt>Reliability</dt>
+      <dd>Cover backup/restore, failover, lag, retries, reconciliation, and degradation.</dd>
+      <dt>Operations</dt>
+      <dd>Name SLOs, metrics, alerts, ownership, incident response, and cost controls.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>40–45 min · Close</h2>
+    <dl>
+      <dt>Tradeoffs</dt>
+      <dd>Summarize why the choice fits, which failure modes it introduces, and when you would revisit it.</dd>
+      <dt>Risks</dt>
+      <dd>Name the two largest uncertainties and the evidence or prototype needed next.</dd>
+      <dt>Avoid</dt>
+      <dd>Do not list products, claim global ordering/exactly-once casually, ignore data evolution, or leave authority ambiguous.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

@@ -48,12 +48,13 @@ function verifyPage(filePath, assetPrefix) {
 }
 
 const courses = loadManifest();
-check(courses.length === 3, `expected 3 courses, found ${courses.length}`);
+check(courses.length === 4, `expected 4 courses, found ${courses.length}`);
 
 const expectedTotals = new Map([
   ["dsa", 45],
   ["systems", 46],
   ["security", 67],
+  ["databases", 60],
 ]);
 const seenLessonHrefs = new Set();
 let lessonTotal = 0;
@@ -102,7 +103,7 @@ for (const course of courses) {
   }
 }
 
-check(lessonTotal === 158, `expected 158 lessons, found ${lessonTotal}`);
+check(lessonTotal === 218, `expected 218 lessons, found ${lessonTotal}`);
 const indexPath = path.join(repoRoot, "index.html");
 check(fs.existsSync(indexPath), "index.html is missing");
 if (fs.existsSync(indexPath)) verifyPage(indexPath, "");

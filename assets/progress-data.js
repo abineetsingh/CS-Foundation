@@ -916,5 +916,354 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       }
     ]
+  },
+  {
+    "id": "databases",
+    "directory": "DATABASES",
+    "name": "Production Databases & Data Systems",
+    "shortName": "Databases",
+    "tocHref": "DATABASES/00-table_of_contents.html",
+    "phases": [
+      {
+        "title": "Phase 1 · SQL as a production tool",
+        "lessons": [
+          {
+            "id": "01",
+            "title": "The Data System Behind a Product",
+            "href": "DATABASES/lessons/01-the-data-system-behind-a-product.html"
+          },
+          {
+            "id": "02",
+            "title": "Tables, Rows, Keys, and Constraints",
+            "href": "DATABASES/lessons/02-tables-rows-keys-and-constraints.html"
+          },
+          {
+            "id": "03",
+            "title": "SELECT, Filtering, Sorting, and Limits",
+            "href": "DATABASES/lessons/03-select-filtering-sorting-and-limits.html"
+          },
+          {
+            "id": "04",
+            "title": "Joins and Relationship Queries",
+            "href": "DATABASES/lessons/04-joins-and-relationship-queries.html"
+          },
+          {
+            "id": "05",
+            "title": "Aggregation and Grouping",
+            "href": "DATABASES/lessons/05-aggregation-and-grouping.html"
+          },
+          {
+            "id": "06",
+            "title": "CTEs, Subqueries, and Window Functions",
+            "href": "DATABASES/lessons/06-ctes-subqueries-and-window-functions.html"
+          },
+          {
+            "id": "07",
+            "title": "Inserts, Updates, Deletes, and Upserts",
+            "href": "DATABASES/lessons/07-inserts-updates-deletes-and-upserts.html"
+          },
+          {
+            "id": "08",
+            "title": "SQL Drill: Product and Operational Questions",
+            "href": "DATABASES/lessons/08-sql-drill-product-and-operational-questions.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 2 · Relational schema design",
+        "lessons": [
+          {
+            "id": "09",
+            "title": "Requirements Become Access Patterns",
+            "href": "DATABASES/lessons/09-requirements-become-access-patterns.html"
+          },
+          {
+            "id": "10",
+            "title": "Entities, Relationships, and Cardinality",
+            "href": "DATABASES/lessons/10-entities-relationships-and-cardinality.html"
+          },
+          {
+            "id": "11",
+            "title": "Normalization and Functional Dependency",
+            "href": "DATABASES/lessons/11-normalization-and-functional-dependency.html"
+          },
+          {
+            "id": "12",
+            "title": "Schema Patterns: Associations, Hierarchies, History, and Derived Data",
+            "href": "DATABASES/lessons/12-schema-patterns-associations-hierarchies-history-and-derived-data.html"
+          },
+          {
+            "id": "13",
+            "title": "Types, Nullability, Time, Money, and Identifiers",
+            "href": "DATABASES/lessons/13-types-nullability-time-money-and-identifiers.html"
+          },
+          {
+            "id": "14",
+            "title": "Integrity Constraints as Executable Policy",
+            "href": "DATABASES/lessons/14-integrity-constraints-as-executable-policy.html"
+          },
+          {
+            "id": "15",
+            "title": "Multi-Tenant Schema and Isolation",
+            "href": "DATABASES/lessons/15-multi-tenant-schema-and-isolation.html"
+          },
+          {
+            "id": "16",
+            "title": "Schema Drill: Collaborative Project Product",
+            "href": "DATABASES/lessons/16-schema-drill-collaborative-project-product.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 3 · Storage, indexes, and query performance",
+        "lessons": [
+          {
+            "id": "17",
+            "title": "Pages, Locality, and the Cost of a Query",
+            "href": "DATABASES/lessons/17-pages-locality-and-the-cost-of-a-query.html"
+          },
+          {
+            "id": "18",
+            "title": "B-Trees and Composite Indexes",
+            "href": "DATABASES/lessons/18-b-trees-and-composite-indexes.html"
+          },
+          {
+            "id": "19",
+            "title": "Covering, Partial, Expression, GIN, and BRIN Indexes",
+            "href": "DATABASES/lessons/19-covering-partial-expression-gin-and-brin-indexes.html"
+          },
+          {
+            "id": "20",
+            "title": "Read a Query Plan with EXPLAIN",
+            "href": "DATABASES/lessons/20-read-a-query-plan-with-explain.html"
+          },
+          {
+            "id": "21",
+            "title": "Statistics, Cardinality, and Planner Mistakes",
+            "href": "DATABASES/lessons/21-statistics-cardinality-and-planner-mistakes.html"
+          },
+          {
+            "id": "22",
+            "title": "Pagination, Batching, and Large Result Sets",
+            "href": "DATABASES/lessons/22-pagination-batching-and-large-result-sets.html"
+          },
+          {
+            "id": "23",
+            "title": "ORMs, N+1 Queries, and Connection Pools",
+            "href": "DATABASES/lessons/23-orms-n-1-queries-and-connection-pools.html"
+          },
+          {
+            "id": "24",
+            "title": "Performance Drill: Diagnose a Slow Endpoint",
+            "href": "DATABASES/lessons/24-performance-drill-diagnose-a-slow-endpoint.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 4 · Transactions and concurrent correctness",
+        "lessons": [
+          {
+            "id": "25",
+            "title": "ACID as Product Behavior",
+            "href": "DATABASES/lessons/25-acid-as-product-behavior.html"
+          },
+          {
+            "id": "26",
+            "title": "Isolation Levels and Anomalies",
+            "href": "DATABASES/lessons/26-isolation-levels-and-anomalies.html"
+          },
+          {
+            "id": "27",
+            "title": "MVCC and Snapshots",
+            "href": "DATABASES/lessons/27-mvcc-and-snapshots.html"
+          },
+          {
+            "id": "28",
+            "title": "Locks, Contention, and Deadlocks",
+            "href": "DATABASES/lessons/28-locks-contention-and-deadlocks.html"
+          },
+          {
+            "id": "29",
+            "title": "Idempotency, Uniqueness, and Safe Retries",
+            "href": "DATABASES/lessons/29-idempotency-uniqueness-and-safe-retries.html"
+          },
+          {
+            "id": "30",
+            "title": "Multi-Step Workflows and the Transactional Outbox",
+            "href": "DATABASES/lessons/30-multi-step-workflows-and-the-transactional-outbox.html"
+          },
+          {
+            "id": "31",
+            "title": "Concurrency Drill: Inventory and Payments",
+            "href": "DATABASES/lessons/31-concurrency-drill-inventory-and-payments.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 5 · Operate and scale relational databases",
+        "lessons": [
+          {
+            "id": "32",
+            "title": "Workload and Capacity Estimation",
+            "href": "DATABASES/lessons/32-workload-and-capacity-estimation.html"
+          },
+          {
+            "id": "33",
+            "title": "Replication and Read Scaling",
+            "href": "DATABASES/lessons/33-replication-and-read-scaling.html"
+          },
+          {
+            "id": "34",
+            "title": "Backups, Restore, and Point-in-Time Recovery",
+            "href": "DATABASES/lessons/34-backups-restore-and-point-in-time-recovery.html"
+          },
+          {
+            "id": "35",
+            "title": "High Availability and Failover",
+            "href": "DATABASES/lessons/35-high-availability-and-failover.html"
+          },
+          {
+            "id": "36",
+            "title": "Table Partitioning and Retention",
+            "href": "DATABASES/lessons/36-table-partitioning-and-retention.html"
+          },
+          {
+            "id": "37",
+            "title": "Sharding and Routing",
+            "href": "DATABASES/lessons/37-sharding-and-routing.html"
+          },
+          {
+            "id": "38",
+            "title": "Safe Migrations and Online Backfills",
+            "href": "DATABASES/lessons/38-safe-migrations-and-online-backfills.html"
+          },
+          {
+            "id": "39",
+            "title": "Database Observability and Capacity Signals",
+            "href": "DATABASES/lessons/39-database-observability-and-capacity-signals.html"
+          },
+          {
+            "id": "40",
+            "title": "Production Drill: Lead a Database Incident",
+            "href": "DATABASES/lessons/40-production-drill-lead-a-database-incident.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 6 · NoSQL and specialized stores",
+        "lessons": [
+          {
+            "id": "41",
+            "title": "Choose SQL, NoSQL, or Both",
+            "href": "DATABASES/lessons/41-choose-sql-nosql-or-both.html"
+          },
+          {
+            "id": "42",
+            "title": "Key-Value and In-Memory Systems with Redis",
+            "href": "DATABASES/lessons/42-key-value-and-in-memory-systems-with-redis.html"
+          },
+          {
+            "id": "43",
+            "title": "Document Patterns with MongoDB: Embed, Reference, Bucket, and Version",
+            "href": "DATABASES/lessons/43-document-patterns-with-mongodb-embed-reference-bucket-and-version.html"
+          },
+          {
+            "id": "44",
+            "title": "DynamoDB and Cassandra Patterns: Item Collections and Query Tables",
+            "href": "DATABASES/lessons/44-dynamodb-and-cassandra-patterns-item-collections-and-query-tables.html"
+          },
+          {
+            "id": "45",
+            "title": "Search Indexes and Elasticsearch",
+            "href": "DATABASES/lessons/45-search-indexes-and-elasticsearch.html"
+          },
+          {
+            "id": "46",
+            "title": "Graph and Time-Series Workloads",
+            "href": "DATABASES/lessons/46-graph-and-time-series-workloads.html"
+          },
+          {
+            "id": "47",
+            "title": "Vector Search for Retrieval Systems",
+            "href": "DATABASES/lessons/47-vector-search-for-retrieval-systems.html"
+          },
+          {
+            "id": "48",
+            "title": "Polyglot Persistence Design Drill",
+            "href": "DATABASES/lessons/48-polyglot-persistence-design-drill.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 7 · Applied data engineering",
+        "lessons": [
+          {
+            "id": "49",
+            "title": "OLTP, OLAP, and Workload Isolation",
+            "href": "DATABASES/lessons/49-oltp-olap-and-workload-isolation.html"
+          },
+          {
+            "id": "50",
+            "title": "Analytical Schema Patterns: Facts, Dimensions, Grain, and History",
+            "href": "DATABASES/lessons/50-analytical-schema-patterns-facts-dimensions-grain-and-history.html"
+          },
+          {
+            "id": "51",
+            "title": "Columnar Storage, Partitioning, and Clustering",
+            "href": "DATABASES/lessons/51-columnar-storage-partitioning-and-clustering.html"
+          },
+          {
+            "id": "52",
+            "title": "Batch Pipelines, Idempotency, and Backfills",
+            "href": "DATABASES/lessons/52-batch-pipelines-idempotency-and-backfills.html"
+          },
+          {
+            "id": "53",
+            "title": "Event Logs and Streaming with Kafka",
+            "href": "DATABASES/lessons/53-event-logs-and-streaming-with-kafka.html"
+          },
+          {
+            "id": "54",
+            "title": "Change Data Capture and Data Contracts",
+            "href": "DATABASES/lessons/54-change-data-capture-and-data-contracts.html"
+          },
+          {
+            "id": "55",
+            "title": "Data Quality, Lineage, Governance, and Privacy",
+            "href": "DATABASES/lessons/55-data-quality-lineage-governance-and-privacy.html"
+          },
+          {
+            "id": "56",
+            "title": "Data-Platform Architecture Drill",
+            "href": "DATABASES/lessons/56-data-platform-architecture-drill.html"
+          }
+        ]
+      },
+      {
+        "title": "Phase 8 · Interviews and capstone",
+        "lessons": [
+          {
+            "id": "57",
+            "title": "The Datastore Decision Framework",
+            "href": "DATABASES/lessons/57-the-datastore-decision-framework.html"
+          },
+          {
+            "id": "58",
+            "title": "The Schema and SQL Interview",
+            "href": "DATABASES/lessons/58-the-schema-and-sql-interview.html"
+          },
+          {
+            "id": "59",
+            "title": "The Data-System Architecture Interview",
+            "href": "DATABASES/lessons/59-the-data-system-architecture-interview.html"
+          },
+          {
+            "id": "60",
+            "title": "Capstone: Production Product Data Platform",
+            "href": "DATABASES/lessons/60-capstone-production-product-data-platform.html"
+          }
+        ]
+      }
+    ]
   }
 ];

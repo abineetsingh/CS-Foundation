@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production SQL Cheatsheet</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Production SQL Cheatsheet</h1>
+  <p class="lede">A question-to-query checklist plus PostgreSQL-flavored syntax.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Before typing</h2>
+    <dl>
+      <dt>1. State the grain</dt>
+      <dd>Finish: “one result row represents …”</dd>
+      <dt>2. Define the population</dt>
+      <dd>Which rows qualify, over what time window, and under whose tenant or authorization scope?</dd>
+      <dt>3. Name duplicate behavior</dt>
+      <dd>Can joins multiply rows? Is DISTINCT repairing a mistake or expressing the question?</dd>
+      <dt>4. Define null behavior</dt>
+      <dd>Does missing mean unknown, not applicable, not yet observed, or absent relationship?</dd>
+      <dt>5. Define order</dt>
+      <dd>A LIMIT needs deterministic ORDER BY, usually with a unique tie-breaker.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Query skeletons</h2>
+    <dl>
+      <dt>Latest row per parent</dt>
+      <dd><code>row_number() OVER (PARTITION BY parent_id ORDER BY happened_at DESC, id DESC)</code>, then keep rank 1.</dd>
+      <dt>Conditional aggregate</dt>
+      <dd><code>COUNT(*) FILTER (WHERE status = 'paid')</code> keeps population and condition visible.</dd>
+      <dt>Anti-join</dt>
+      <dd><code>WHERE NOT EXISTS (SELECT 1 FROM child c WHERE c.parent_id = p.id)</code> asks for parents with no match.</dd>
+      <dt>Running total</dt>
+      <dd><code>SUM(amount) OVER (PARTITION BY account_id ORDER BY happened_at, id)</code> preserves event rows.</dd>
+      <dt>Keyset page</dt>
+      <dd><code>WHERE (created_at, id) &lt; (:cursor_time, :cursor_id) ORDER BY created_at DESC, id DESC LIMIT :n</code>.</dd>
+      <dt>Upsert</dt>
+      <dd><code>INSERT ... ON CONFLICT (key) DO UPDATE ... RETURNING ...</code>; define whether different retry payloads are legal.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Mutation safety</h2>
+    <dl>
+      <dt>Scope</dt>
+      <dd>Use tenant and object identity in the authoritative statement, not only a preceding lookup.</dd>
+      <dt>Concurrency</dt>
+      <dd>Prefer an atomic constraint or guarded update over check-then-act.</dd>
+      <dt>Evidence</dt>
+      <dd>Use RETURNING, affected-row counts, and postcondition queries.</dd>
+      <dt>Transaction</dt>
+      <dd>Group only operations that share one invariant; avoid network calls while holding it open.</dd>
+      <dt>Rollback</dt>
+      <dd>Know whether the change is reversible before running it against production data.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

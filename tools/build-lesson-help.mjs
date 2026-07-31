@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const courses = ["DSA", "SYSTEMS", "SECURITY"];
+const courses = ["DSA", "SYSTEMS", "SECURITY", "DATABASES"];
 const generatedFooterPattern =
   /\n[ \t]*<p class="lesson-help" data-generated="lesson-help">[\s\S]*?<\/p>/g;
 const oldFooterPattern =

@@ -1,0 +1,54 @@
+@import url("../../SYSTEMS/assets/course.css");
+
+:root {
+  --accent: #075985;
+  --note-edge: #0e7490;
+  --db-teal: #0f766e;
+  --db-blue: #075985;
+  --db-amber: #a16207;
+  --db-soft: #ecfeff;
+}
+
+.mission { border-left-color: var(--db-blue); background: #eff6ff; }
+.pattern { border-left: 3px solid var(--db-teal); background: #f0fdfa; }
+.warning { border-left: 3px solid var(--db-amber); background: #fffbeb; }
+.pattern, .warning {
+  margin: 1.6rem 0;
+  padding: .9rem 1.2rem;
+  border-radius: 0 6px 6px 0;
+}
+.pattern p:last-child, .warning p:last-child { margin-bottom: 0; }
+
+.sql-result {
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  overflow-x: auto;
+  background: #fff;
+}
+.sql-result table { margin: 0; min-width: 30rem; }
+
+.decision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 1.2rem 0;
+}
+.decision-grid > div {
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  padding: .75rem .9rem;
+  background: #fdfdf8;
+}
+.decision-grid strong { display: block; color: var(--db-blue); }
+
+.practice {
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 620px) {
+  .decision-grid { grid-template-columns: 1fr; }
+}

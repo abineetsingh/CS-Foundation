@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query Tuning Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Query Tuning Runbook</h1>
+  <p class="lede">Diagnose latency with evidence before changing schema or configuration.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Locate the time</h2>
+    <dl>
+      <dt>End to end</dt>
+      <dd>Separate queue/pool wait, connection setup, lock wait, database execution, result transfer, hydration, and application work.</dd>
+      <dt>Workload</dt>
+      <dd>Capture normalized query, parameters shape, frequency, p50/p95/p99, rows returned, and change timeline.</dd>
+      <dt>Plan</dt>
+      <dd>Use EXPLAIN; use ANALYZE only when executing the statement is safe. Read leaves upward and multiply rows by loops.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Interpret evidence</h2>
+    <dl>
+      <dt>Estimate error</dt>
+      <dd>Compare estimated and actual rows at each node; the earliest large divergence often explains a poor plan.</dd>
+      <dt>Access</dt>
+      <dd>Check sequential/index scans, heap fetches, filter removals, buffers, reads, and temporary spill.</dd>
+      <dt>Join</dt>
+      <dd>Evaluate outer row count, inner lookup cost, hash size, merge ordering, and repeated loops.</dd>
+      <dt>Sort/aggregate</dt>
+      <dd>Check rows, width, memory, spill, grouping cardinality, and whether an index provides order.</dd>
+      <dt>Concurrency</dt>
+      <dd>Inspect lock waits, active/idle transactions, pool saturation, cancellations, and replica conflicts.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Change one lever</h2>
+    <dl>
+      <dt>Query</dt>
+      <dd>Reduce result shape, bound work, remove fanout, use stable pagination, or express predicates clearly.</dd>
+      <dt>Index</dt>
+      <dd>Match operator, equality/range/order, selectivity, included data, and write/storage budget.</dd>
+      <dt>Statistics</dt>
+      <dd>Refresh or extend statistics when distributions or correlations invalidate estimates.</dd>
+      <dt>Model</dt>
+      <dd>Precompute or denormalize only with an update, freshness, rebuild, and reconciliation plan.</dd>
+      <dt>Resources</dt>
+      <dd>Increase capacity only after identifying the saturated resource and its scaling behavior.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Verify</h2>
+    <dl>
+      <dt>Representative data</dt>
+      <dd>Test realistic distribution, cardinality, cache state, concurrency, and parameters.</dd>
+      <dt>Regression</dt>
+      <dd>Measure latency, work, throughput, write amplification, and plan stability before and after.</dd>
+      <dt>Rollout</dt>
+      <dd>Use a reversible, observable rollout with thresholds and rollback criteria.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

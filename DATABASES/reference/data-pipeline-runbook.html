@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Pipeline Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Data Pipeline Runbook</h1>
+  <p class="lede">Design trustworthy movement from operational facts to analytical products.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Contract</h2>
+    <dl>
+      <dt>Ownership</dt>
+      <dd>Name producing team, consuming products, support path, and authoritative source.</dd>
+      <dt>Semantics</dt>
+      <dd>Declare grain, keys, event time, processing time, nulls, units, enumerations, and deletion behavior.</dd>
+      <dt>Compatibility</dt>
+      <dd>Define additive/change/removal policy and consumer migration window.</dd>
+      <dt>Quality</dt>
+      <dd>Test uniqueness, validity, referential integrity, completeness, freshness, and distribution.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Execution</h2>
+    <dl>
+      <dt>Batch</dt>
+      <dd>Use deterministic bounded partitions, checkpoints, staging, validation, and atomic publication.</dd>
+      <dt>Stream</dt>
+      <dd>Choose key/partition/order, delivery semantics, checkpoint, retry, poison record, replay, and lag SLO.</dd>
+      <dt>CDC</dt>
+      <dd>Plan snapshot plus log handoff, schema history, tombstones, source load, and replication-slot/log retention.</dd>
+      <dt>Backfill</dt>
+      <dd>Run historical and live paths together without gaps or duplicates; reconcile at the boundary.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Governance and operations</h2>
+    <dl>
+      <dt>Lineage</dt>
+      <dd>Trace output fields and metrics to source columns/events and transformation versions.</dd>
+      <dt>Privacy</dt>
+      <dd>Classify, minimize, authorize, encrypt, retain, delete, and audit every copy.</dd>
+      <dt>Observability</dt>
+      <dd>Monitor throughput, lag, freshness, failure, retries, dead letters, quality, cost, and consumer health.</dd>
+      <dt>Recovery</dt>
+      <dd>Practice replay and backfill; make consumers idempotent; protect source systems from catch-up storms.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

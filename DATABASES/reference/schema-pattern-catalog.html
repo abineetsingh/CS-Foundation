@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schema Design Pattern Catalog</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Schema Design Pattern Catalog</h1>
+  <p class="lede">Choose patterns from forces and invariants, not from familiarity.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Relational patterns</h2>
+    <dl>
+      <dt>Association entity</dt>
+      <dd>Use for many-to-many relationships, especially when the relationship has role, state, provenance, or time. Composite uniqueness protects identity.</dd>
+      <dt>Adjacency list</dt>
+      <dd>Store parent_id for ordinary trees. Add recursive queries, path caches, closure tables, or materialized paths only when traversal evidence justifies them.</dd>
+      <dt>State plus append-only history</dt>
+      <dd>Keep current state for fast reads and immutable transitions for audit/reconstruction. Commit both atomically.</dd>
+      <dt>Ledger entries</dt>
+      <dd>Represent value movement as balanced immutable entries; derive balances and reconcile. Do not overwrite financial history.</dd>
+      <dt>Effective-dated rows</dt>
+      <dd>Use valid_from/valid_to or ranges when the business asks what was true at a past time. Prevent overlapping validity where required.</dd>
+      <dt>Soft deletion</dt>
+      <dd>Use only when restore, audit, sync, or legal workflow needs it. Define uniqueness, cascading, query defaults, and eventual physical purge.</dd>
+      <dt>Materialized read model</dt>
+      <dd>Precompute an expensive read when freshness and rebuild behavior are explicit. The source remains authoritative.</dd>
+      <dt>Subtype tables</dt>
+      <dd>Keep shared identity in a base table and subtype-specific required fields in one-to-one child tables when variants have meaningfully different schemas.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Relational anti-patterns</h2>
+    <dl>
+      <dt>EAV by default</dt>
+      <dd>Entity-attribute-value trades schema evolution for weak types, difficult constraints, awkward queries, and hidden semantics. Reserve it for truly user-defined sparse attributes.</dd>
+      <dt>Universal JSON blob</dt>
+      <dd>Useful at boundaries or for bounded flexible attributes; harmful when authoritative fields need relational constraints, joins, indexing, or independent updates.</dd>
+      <dt>Polymorphic foreign key</dt>
+      <dd>A type plus object_id cannot use an ordinary foreign key. Prefer explicit association tables or a shared parent when integrity matters.</dd>
+      <dt>One giant nullable table</dt>
+      <dd>Different subtypes with many unrelated nullable fields weaken invariants and make lifecycle ambiguous.</dd>
+      <dt>Premature counters</dt>
+      <dd>Derived counters drift under retries and missed updates. Establish atomic update or rebuild/reconciliation before trusting them.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Document patterns</h2>
+    <dl>
+      <dt>Embed bounded aggregates</dt>
+      <dd>Store data together when it is read and atomically changed together and growth has a known bound.</dd>
+      <dt>Reference independent entities</dt>
+      <dd>Reference when lifecycle, write frequency, fanout, size, or reuse makes copying unsafe.</dd>
+      <dt>Bucket</dt>
+      <dd>Group time-series or event values into bounded time/count buckets to reduce document overhead and control growth.</dd>
+      <dt>Schema version</dt>
+      <dd>Tag document versions and support tolerant reads plus controlled migration; flexibility does not remove contracts.</dd>
+      <dt>Extended reference</dt>
+      <dd>Copy a small stable display subset while retaining authoritative reference; define propagation and tolerated staleness.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Dynamo/wide-column patterns</h2>
+    <dl>
+      <dt>Item collection</dt>
+      <dd>Co-locate related items under one partition key and order/query them with sort-key prefixes.</dd>
+      <dt>Query table</dt>
+      <dd>Denormalize one table or index per critical access pattern; writes maintain multiple projections.</dd>
+      <dt>Write sharding</dt>
+      <dd>Add a bounded shard suffix to distribute a hot logical key, accepting read fanout and aggregation.</dd>
+      <dt>Sparse secondary index</dt>
+      <dd>Index only items carrying the indexed attribute, creating a focused materialized view.</dd>
+      <dt>Hierarchical sort key</dt>
+      <dd>Encode ordered path components in a sort key for bounded prefix queries; document the grammar as a contract.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Analytical patterns</h2>
+    <dl>
+      <dt>Transaction fact</dt>
+      <dd>One row per business event at declared grain, with measures and dimension keys.</dd>
+      <dt>Periodic snapshot</dt>
+      <dd>One row per entity per interval for state-over-time analysis; storage grows predictably.</dd>
+      <dt>Accumulating snapshot</dt>
+      <dd>One row per workflow updated as milestones occur; useful for cycle time, but mutations and late events need care.</dd>
+      <dt>Conformed dimension</dt>
+      <dd>Shared definitions and keys let facts across domains produce compatible metrics.</dd>
+      <dt>Slowly changing dimension type 2</dt>
+      <dd>Create a new effective-dated version when attributes change so historical facts retain historical context.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

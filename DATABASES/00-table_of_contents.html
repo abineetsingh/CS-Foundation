@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A 60-lesson course on SQL, schema design, performance, transactions, scaling, NoSQL, and applied data engineering.">
+  <title>Production Databases & Data Systems</title>
+  <link rel="stylesheet" href="assets/course.css">
+  <link rel="stylesheet" href="../assets/progress.css">
+</head>
+<body>
+<main>
+  <span class="kicker">Course · 60 lessons · 8 phases</span>
+  <h1>Production Databases &amp; Data Systems</h1>
+  <p class="lede">From SQL and schema patterns to high-throughput operational systems, practical data engineering, and backend/platform interviews.</p>
+  <div class="mission"><span class="callout-label">Course outcome</span>
+    <p>Design, query, scale, evolve, recover, and defend the data layer behind a production product. PostgreSQL is the concrete default; NoSQL, search, vector, streaming, and analytical systems enter when a named workload justifies them.</p>
+  </div>
+  <p><a href="../index.html">← All courses</a> · <a href="reference/schema-pattern-catalog.html">Schema pattern catalog</a> · <a href="reference/interview-runbook.html">Interview runbook</a></p>
+  <div class="book-toc"><section class="toc-phase"><h2>Phase 1 · SQL as a production tool</h2>
+      <ol>
+        <li><a href="lessons/01-the-data-system-behind-a-product.html"><span class="toc-number">01</span><span>The Data System Behind a Product</span></a></li>
+        <li><a href="lessons/02-tables-rows-keys-and-constraints.html"><span class="toc-number">02</span><span>Tables, Rows, Keys, and Constraints</span></a></li>
+        <li><a href="lessons/03-select-filtering-sorting-and-limits.html"><span class="toc-number">03</span><span>SELECT, Filtering, Sorting, and Limits</span></a></li>
+        <li><a href="lessons/04-joins-and-relationship-queries.html"><span class="toc-number">04</span><span>Joins and Relationship Queries</span></a></li>
+        <li><a href="lessons/05-aggregation-and-grouping.html"><span class="toc-number">05</span><span>Aggregation and Grouping</span></a></li>
+        <li><a href="lessons/06-ctes-subqueries-and-window-functions.html"><span class="toc-number">06</span><span>CTEs, Subqueries, and Window Functions</span></a></li>
+        <li><a href="lessons/07-inserts-updates-deletes-and-upserts.html"><span class="toc-number">07</span><span>Inserts, Updates, Deletes, and Upserts</span></a></li>
+        <li><a href="lessons/08-sql-drill-product-and-operational-questions.html"><span class="toc-number">08</span><span>SQL Drill: Product and Operational Questions</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 2 · Relational schema design</h2>
+      <ol>
+        <li><a href="lessons/09-requirements-become-access-patterns.html"><span class="toc-number">09</span><span>Requirements Become Access Patterns</span></a></li>
+        <li><a href="lessons/10-entities-relationships-and-cardinality.html"><span class="toc-number">10</span><span>Entities, Relationships, and Cardinality</span></a></li>
+        <li><a href="lessons/11-normalization-and-functional-dependency.html"><span class="toc-number">11</span><span>Normalization and Functional Dependency</span></a></li>
+        <li><a href="lessons/12-schema-patterns-associations-hierarchies-history-and-derived-data.html"><span class="toc-number">12</span><span>Schema Patterns: Associations, Hierarchies, History, and Derived Data</span></a></li>
+        <li><a href="lessons/13-types-nullability-time-money-and-identifiers.html"><span class="toc-number">13</span><span>Types, Nullability, Time, Money, and Identifiers</span></a></li>
+        <li><a href="lessons/14-integrity-constraints-as-executable-policy.html"><span class="toc-number">14</span><span>Integrity Constraints as Executable Policy</span></a></li>
+        <li><a href="lessons/15-multi-tenant-schema-and-isolation.html"><span class="toc-number">15</span><span>Multi-Tenant Schema and Isolation</span></a></li>
+        <li><a href="lessons/16-schema-drill-collaborative-project-product.html"><span class="toc-number">16</span><span>Schema Drill: Collaborative Project Product</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 3 · Storage, indexes, and query performance</h2>
+      <ol>
+        <li><a href="lessons/17-pages-locality-and-the-cost-of-a-query.html"><span class="toc-number">17</span><span>Pages, Locality, and the Cost of a Query</span></a></li>
+        <li><a href="lessons/18-b-trees-and-composite-indexes.html"><span class="toc-number">18</span><span>B-Trees and Composite Indexes</span></a></li>
+        <li><a href="lessons/19-covering-partial-expression-gin-and-brin-indexes.html"><span class="toc-number">19</span><span>Covering, Partial, Expression, GIN, and BRIN Indexes</span></a></li>
+        <li><a href="lessons/20-read-a-query-plan-with-explain.html"><span class="toc-number">20</span><span>Read a Query Plan with EXPLAIN</span></a></li>
+        <li><a href="lessons/21-statistics-cardinality-and-planner-mistakes.html"><span class="toc-number">21</span><span>Statistics, Cardinality, and Planner Mistakes</span></a></li>
+        <li><a href="lessons/22-pagination-batching-and-large-result-sets.html"><span class="toc-number">22</span><span>Pagination, Batching, and Large Result Sets</span></a></li>
+        <li><a href="lessons/23-orms-n-1-queries-and-connection-pools.html"><span class="toc-number">23</span><span>ORMs, N+1 Queries, and Connection Pools</span></a></li>
+        <li><a href="lessons/24-performance-drill-diagnose-a-slow-endpoint.html"><span class="toc-number">24</span><span>Performance Drill: Diagnose a Slow Endpoint</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 4 · Transactions and concurrent correctness</h2>
+      <ol>
+        <li><a href="lessons/25-acid-as-product-behavior.html"><span class="toc-number">25</span><span>ACID as Product Behavior</span></a></li>
+        <li><a href="lessons/26-isolation-levels-and-anomalies.html"><span class="toc-number">26</span><span>Isolation Levels and Anomalies</span></a></li>
+        <li><a href="lessons/27-mvcc-and-snapshots.html"><span class="toc-number">27</span><span>MVCC and Snapshots</span></a></li>
+        <li><a href="lessons/28-locks-contention-and-deadlocks.html"><span class="toc-number">28</span><span>Locks, Contention, and Deadlocks</span></a></li>
+        <li><a href="lessons/29-idempotency-uniqueness-and-safe-retries.html"><span class="toc-number">29</span><span>Idempotency, Uniqueness, and Safe Retries</span></a></li>
+        <li><a href="lessons/30-multi-step-workflows-and-the-transactional-outbox.html"><span class="toc-number">30</span><span>Multi-Step Workflows and the Transactional Outbox</span></a></li>
+        <li><a href="lessons/31-concurrency-drill-inventory-and-payments.html"><span class="toc-number">31</span><span>Concurrency Drill: Inventory and Payments</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 5 · Operate and scale relational databases</h2>
+      <ol>
+        <li><a href="lessons/32-workload-and-capacity-estimation.html"><span class="toc-number">32</span><span>Workload and Capacity Estimation</span></a></li>
+        <li><a href="lessons/33-replication-and-read-scaling.html"><span class="toc-number">33</span><span>Replication and Read Scaling</span></a></li>
+        <li><a href="lessons/34-backups-restore-and-point-in-time-recovery.html"><span class="toc-number">34</span><span>Backups, Restore, and Point-in-Time Recovery</span></a></li>
+        <li><a href="lessons/35-high-availability-and-failover.html"><span class="toc-number">35</span><span>High Availability and Failover</span></a></li>
+        <li><a href="lessons/36-table-partitioning-and-retention.html"><span class="toc-number">36</span><span>Table Partitioning and Retention</span></a></li>
+        <li><a href="lessons/37-sharding-and-routing.html"><span class="toc-number">37</span><span>Sharding and Routing</span></a></li>
+        <li><a href="lessons/38-safe-migrations-and-online-backfills.html"><span class="toc-number">38</span><span>Safe Migrations and Online Backfills</span></a></li>
+        <li><a href="lessons/39-database-observability-and-capacity-signals.html"><span class="toc-number">39</span><span>Database Observability and Capacity Signals</span></a></li>
+        <li><a href="lessons/40-production-drill-lead-a-database-incident.html"><span class="toc-number">40</span><span>Production Drill: Lead a Database Incident</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 6 · NoSQL and specialized stores</h2>
+      <ol>
+        <li><a href="lessons/41-choose-sql-nosql-or-both.html"><span class="toc-number">41</span><span>Choose SQL, NoSQL, or Both</span></a></li>
+        <li><a href="lessons/42-key-value-and-in-memory-systems-with-redis.html"><span class="toc-number">42</span><span>Key-Value and In-Memory Systems with Redis</span></a></li>
+        <li><a href="lessons/43-document-patterns-with-mongodb-embed-reference-bucket-and-version.html"><span class="toc-number">43</span><span>Document Patterns with MongoDB: Embed, Reference, Bucket, and Version</span></a></li>
+        <li><a href="lessons/44-dynamodb-and-cassandra-patterns-item-collections-and-query-tables.html"><span class="toc-number">44</span><span>DynamoDB and Cassandra Patterns: Item Collections and Query Tables</span></a></li>
+        <li><a href="lessons/45-search-indexes-and-elasticsearch.html"><span class="toc-number">45</span><span>Search Indexes and Elasticsearch</span></a></li>
+        <li><a href="lessons/46-graph-and-time-series-workloads.html"><span class="toc-number">46</span><span>Graph and Time-Series Workloads</span></a></li>
+        <li><a href="lessons/47-vector-search-for-retrieval-systems.html"><span class="toc-number">47</span><span>Vector Search for Retrieval Systems</span></a></li>
+        <li><a href="lessons/48-polyglot-persistence-design-drill.html"><span class="toc-number">48</span><span>Polyglot Persistence Design Drill</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 7 · Applied data engineering</h2>
+      <ol>
+        <li><a href="lessons/49-oltp-olap-and-workload-isolation.html"><span class="toc-number">49</span><span>OLTP, OLAP, and Workload Isolation</span></a></li>
+        <li><a href="lessons/50-analytical-schema-patterns-facts-dimensions-grain-and-history.html"><span class="toc-number">50</span><span>Analytical Schema Patterns: Facts, Dimensions, Grain, and History</span></a></li>
+        <li><a href="lessons/51-columnar-storage-partitioning-and-clustering.html"><span class="toc-number">51</span><span>Columnar Storage, Partitioning, and Clustering</span></a></li>
+        <li><a href="lessons/52-batch-pipelines-idempotency-and-backfills.html"><span class="toc-number">52</span><span>Batch Pipelines, Idempotency, and Backfills</span></a></li>
+        <li><a href="lessons/53-event-logs-and-streaming-with-kafka.html"><span class="toc-number">53</span><span>Event Logs and Streaming with Kafka</span></a></li>
+        <li><a href="lessons/54-change-data-capture-and-data-contracts.html"><span class="toc-number">54</span><span>Change Data Capture and Data Contracts</span></a></li>
+        <li><a href="lessons/55-data-quality-lineage-governance-and-privacy.html"><span class="toc-number">55</span><span>Data Quality, Lineage, Governance, and Privacy</span></a></li>
+        <li><a href="lessons/56-data-platform-architecture-drill.html"><span class="toc-number">56</span><span>Data-Platform Architecture Drill</span></a></li>
+      </ol>
+    </section>
+<section class="toc-phase"><h2>Phase 8 · Interviews and capstone</h2>
+      <ol>
+        <li><a href="lessons/57-the-datastore-decision-framework.html"><span class="toc-number">57</span><span>The Datastore Decision Framework</span></a></li>
+        <li><a href="lessons/58-the-schema-and-sql-interview.html"><span class="toc-number">58</span><span>The Schema and SQL Interview</span></a></li>
+        <li><a href="lessons/59-the-data-system-architecture-interview.html"><span class="toc-number">59</span><span>The Data-System Architecture Interview</span></a></li>
+        <li><a href="lessons/60-capstone-production-product-data-platform.html"><span class="toc-number">60</span><span>Capstone: Production Product Data Platform</span></a></li>
+      </ol>
+    </section></div>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+<script src="../assets/progress-data.js"></script>
+<script src="../assets/progress.js"></script>
+</body>
+</html>

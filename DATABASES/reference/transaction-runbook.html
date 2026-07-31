@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transactions & Concurrency Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Transactions & Concurrency Runbook</h1>
+  <p class="lede">Design the race before choosing the isolation or locking mechanism.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Invariant first</h2>
+    <dl>
+      <dt>State the rule</dt>
+      <dd>Examples: balance never falls below zero; one active subscription per customer; at least one doctor remains on call.</dd>
+      <dt>Construct two actors</dt>
+      <dd>Write the reads and writes of each concurrent transaction and interleave them adversarially.</dd>
+      <dt>Name the anomaly</dt>
+      <dd>Lost update, write skew, duplicate creation, stale decision, phantom, or ordering violation.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Choose a control</h2>
+    <dl>
+      <dt>Atomic statement</dt>
+      <dd>Prefer one guarded mutation when it can encode the transition.</dd>
+      <dt>Constraint</dt>
+      <dd>Unique/check/exclusion/foreign-key constraints make invalid commits lose the race.</dd>
+      <dt>Row lock</dt>
+      <dd>Lock authoritative rows in a consistent order and keep the transaction short.</dd>
+      <dt>Serializable</dt>
+      <dd>Use when predicate-level invariants are complex; handle serialization failures as normal retries.</dd>
+      <dt>Advisory/application lock</dt>
+      <dd>Use only with clearly scoped identity, ownership, timeout, and failure behavior.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Retry safely</h2>
+    <dl>
+      <dt>Idempotency key</dt>
+      <dd>Scope it, bind it to normalized request content, persist outcome, and reject mismatched reuse.</dd>
+      <dt>Deadlock/serialization retry</dt>
+      <dd>Use bounded jittered retries around the entire transaction, not from its middle.</dd>
+      <dt>External effects</dt>
+      <dd>Use an outbox, saga, or compensating/reconciliation workflow rather than holding a database transaction over the network.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

@@ -24,6 +24,12 @@ const courseConfigs = [
     name: "Security Engineering",
     shortName: "Security",
   },
+  {
+    id: "databases",
+    directory: "DATABASES",
+    name: "Production Databases & Data Systems",
+    shortName: "Databases",
+  },
 ];
 
 function decodeHtml(value) {

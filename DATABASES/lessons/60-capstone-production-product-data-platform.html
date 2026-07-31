@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="synthesize schema, SQL, transactions, performance, scale, specialized stores, analytics, and operations">
+  <title>Lesson 60 - Capstone: Production Product Data Platform</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <link rel="stylesheet" href="../assets/dbviz.css">
+  <link rel="stylesheet" href="../../assets/progress.css">
+</head>
+<body>
+<main>
+  <span class="kicker">Lesson 60 · ~25 minutes · Databases · Phase 8</span>
+  <h1>Capstone: Production Product Data Platform</h1>
+  <p class="lede">One skill, learned today: synthesize schema, SQL, transactions, performance, scale, specialized stores, analytics, and operations.</p>
+
+  <div class="mission">
+    <span class="callout-label">Why this matters</span>
+    <p>The mission is to design and operate production data systems, not merely recognize terminology. This lesson makes <strong>one coherent evidence-backed architecture</strong> a decision you can apply while building a product or explaining an architecture under interview pressure.</p>
+  </div>
+
+  <h2>Begin with the product promise</h2>
+  <p>A multi-tenant collaboration product needs OLTP, search, audit history, events, analytics, recovery, and safe evolution.</p>
+  <p>A database choice is useful only after the promised behavior is concrete. State who performs the action, which fact becomes authoritative, how quickly it must be visible, how much work exists, what can race, and what must remain true during failure. Those statements turn a vague feature into a data-system problem.</p>
+  <p>The central lever here is <strong>one coherent evidence-backed architecture</strong>. It narrows the design space and gives you a testable explanation for the schema, query, index, transaction, or component that follows.</p>
+
+  <h2>The reasoning loop</h2>
+  <div id="flow"></div>
+
+  <div class="pattern">
+    <span class="callout-label">Reusable pattern</span>
+    <p><strong>Observe → model → decide → verify.</strong> Begin with workload evidence, name the grain and invariant, apply the smallest mechanism that provides the guarantee, and verify representative plus adversarial cases. This loop works for a single query and for a multi-store platform.</p>
+  </div>
+
+  <h2>Make it concrete</h2>
+  <pre><code>Interview decision:
+  requirement -&gt; invariant -&gt; workload -&gt; model
+  model -&gt; query/index/key -&gt; scale boundary
+  scale boundary -&gt; failure mode -&gt; mitigation
+  mitigation -&gt; evidence -&gt; operational ownership</code></pre>
+  <p>Read the example as an engineering claim, not a magic incantation. Identify which line establishes identity or scope, which line bounds work, and which behavior still depends on deployment context. In an interview, narrating those connections is more valuable than recalling every clause from memory.</p>
+  <div class="decision-grid">
+    <div><strong>Correctness</strong>Which invariant is authoritative, and what concurrent or partial execution could violate it?</div>
+    <div><strong>Performance</strong>How many rows, pages, partitions, bytes, round trips, or downstream effects does the common path touch?</div>
+    <div><strong>Evolution</strong>Can old and new application versions coexist while data and contracts change?</div>
+    <div><strong>Operations</strong>Which metric, query, restore, replay, or reconciliation procedure proves the system is healthy?</div>
+  </div>
+
+  <div class="warning">
+    <span class="callout-label">Failure mode to recognize</span>
+    <p>optimizing components without end-to-end guarantees. Say how this would appear in user behavior or production evidence, then identify the earliest layer capable of preventing it.</p>
+  </div>
+
+  <h2>Practice with a tight feedback loop</h2>
+  <div class="practice">
+    <span class="callout-label">Your exercise</span>
+    <p>Produce the complete design packet and implement a small SQLite/PostgreSQL-flavored slice with tests and query plans.</p>
+    <p><strong>Self-check:</strong> your answer should name the workload, grain or identity, invariant, chosen mechanism, rejected alternative, scale boundary, failure mode, and verification evidence. If any item is absent, revise before comparing technology choices.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <div id="quiz"></div>
+
+  <h2>Keep the durable version</h2>
+  <p>Open the <a href="../reference/interview-runbook.html">interview runbook</a> and add one annotation from this exercise. Reference documents compress decisions; the lesson supplies context and retrieval practice.</p>
+
+  <h2>Go deeper</h2>
+  <p>Primary source: <a href="https://dataintensive.net/">Designing Data-Intensive Applications</a>. Read the linked section after attempting the exercise so the source resolves questions you have already made concrete.</p>
+
+  <div class="note lesson-ai-help" data-generated="lesson-ai-help">
+    <span class="callout-label">Something Unclear?</span>
+    <p class="lesson-ai-context">Use your LLM of choice to critique your reasoning, but keep the product invariant and source evidence authoritative.</p>
+    <h3 class="lesson-ai-prompt-label">Prompt your AI</h3>
+    <p class="lesson-ai-prompt"><q>Help me practice Capstone: Production Product Data Platform. Focus on this decision: one coherent evidence-backed architecture. Give one production scenario, challenge it with a failure case, then ask one retrieval question.</q></p>
+  </div>
+
+  <footer class="lesson-footer">
+    <nav class="lesson-nav" aria-label="Lesson navigation">
+      <p><a rel="prev" href="59-the-data-system-architecture-interview.html">← 59 The Data-System Architecture Interview</a> · <a href="../00-table_of_contents.html">Table of contents</a> · <a rel="next" href="../00-table_of_contents.html">Course contents →</a></p>
+    </nav>
+    <p class="authorship">Authored by: Abineet Singh | July 2026</p>
+  </footer>
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/dbviz.js"></script>
+<script>
+renderDataFlow("flow", {
+  "nodes": [
+    {
+      "id": "observe",
+      "label": "Observe",
+      "detail": "requirements and evidence"
+    },
+    {
+      "id": "model",
+      "label": "Model",
+      "detail": "shape and invariant"
+    },
+    {
+      "id": "decide",
+      "label": "Decide",
+      "detail": "one coherent evidence-backed architecture"
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "detail": "edge and failure cases"
+    }
+  ],
+  "steps": [
+    {
+      "at": "observe",
+      "caption": "Start with the actual workload. A multi-tenant collaboration product needs OLTP, search, audit history, events, analytics, recovery, and safe evolution."
+    },
+    {
+      "at": "model",
+      "caption": "Name identity, grain, ownership, ordering, freshness, and the invariant before selecting a mechanism."
+    },
+    {
+      "at": "decide",
+      "caption": "The decision lever is one coherent evidence-backed architecture. It connects the product promise to database behavior."
+    },
+    {
+      "at": "verify",
+      "risk": "model",
+      "caption": "Challenge the design against the recurring trap: optimizing components without end-to-end guarantees. Measure or test the behavior that would distinguish success from a plausible-looking failure."
+    }
+  ]
+});
+renderQuiz("quiz", [
+  {
+    "prompt": "What is the primary lever in Capstone: Production Product Data Platform?",
+    "options": [
+      "one coherent evidence-backed architecture",
+      "more application conventions in-practice",
+      "more vendor feature flags",
+      "more infrastructure components in-practice"
+    ],
+    "answer": 0,
+    "explain": "The lesson's lever is one coherent evidence-backed architecture. The other choices may exist, but they do not establish the required behavior."
+  },
+  {
+    "prompt": "Which approach most directly avoids the failure mode: optimizing components without end-to-end guarantees?",
+    "options": [
+      "make one coherent evidence-backed architecture explicit",
+      "add another storage product in-practice in-practice",
+      "increase every timeout value in-practice in-practice",
+      "defer every design decision in-practice in-practice"
+    ],
+    "answer": 0,
+    "explain": "Make one coherent evidence-backed architecture explicit, then verify it against the scenario. Technology cannot repair an unstated invariant."
+  },
+  {
+    "prompt": "Spaced review: which earlier idea should remain visible while applying today's lesson?",
+    "options": [
+      "requirements-to-tradeoff narrative in-practice in-practice in-practice",
+      "optimizing components without end-to-end guarantees",
+      "the shortest implementation in-practice in-practice",
+      "the newest vendor product in-practice"
+    ],
+    "answer": 0,
+    "explain": "The Data-System Architecture Interview established requirements-to-tradeoff narrative; retrieval here keeps that idea available while the course interleaves new material."
+  },
+  {
+    "prompt": "What is the strongest evidence that the design is ready to trust?",
+    "options": [
+      "measured behavior under edge cases",
+      "a polished architecture diagram in-practice",
+      "a familiar technology name in-practice",
+      "a large configuration file in-practice"
+    ],
+    "answer": 0,
+    "explain": "A database design earns trust through observed behavior under representative, boundary, concurrent, and failure cases."
+  }
+]);
+</script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # CS Fundamentals for Software Engineers
 
-This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, and security engineering. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
+This repository contains self-paced courses for practicing data structures and algorithms, systems design, application security, security engineering, and production database and data-system design. It is intended for software engineers preparing for interviews who also want a stronger understanding of how these concepts apply to production systems.
 
 Lessons are standalone, mobile-friendly HTML pages that can be opened directly in a browser. They combine concise explanations with diagrams, step-by-step animations, quizzes, spaced review, and lesson-specific prompts for working through unclear concepts with an LLM. Each course builds on earlier lessons, so it is best to complete them in sequence. Access the course here: <https://abineetsingh.github.io/CS-Foundations/index.html>.
 
@@ -60,6 +60,21 @@ Hands-on work currently uses three formats:
 - Small code or architecture exercises included in the lesson pages
 - Deterministic browser simulations embedded in selected AI security lessons
 
+### Production Databases and Data Systems
+
+The `DATABASES/` course contains 60 lessons across eight phases covering:
+
+- Production SQL, relational modeling, and executable integrity constraints
+- Relational schema patterns and anti-patterns, multi-tenancy, and schema evolution
+- Indexes, query plans, cardinality, pagination, ORMs, and performance diagnosis
+- Transactions, MVCC, isolation anomalies, locks, idempotency, and the outbox pattern
+- Replication, backup and recovery, high availability, partitioning, sharding, migrations, and observability
+- Redis, MongoDB, DynamoDB/Cassandra modeling, search, graph, time-series, and vector retrieval
+- Practical OLTP/OLAP boundaries, dimensional modeling, batch, Kafka, CDC, data contracts, quality, lineage, and governance
+- Backend/platform/data-system interview frameworks and a production product-data-platform capstone
+
+Every Database lesson includes an interactive reasoning flow, an immediate-feedback quiz with spaced review, a production exercise, a maintained primary source, and a link into one of eleven printable references. The schema pattern catalog covers relational, document, wide-column, and analytical patterns as well as common anti-patterns.
+
 ## Using the repository
 
 No application server or package installation is required for the lessons themselves.
@@ -111,13 +126,19 @@ The courses are designed for regular practice rather than a single pass. A pace 
 │   ├── 00-table_of_contents.html
 │   ├── lessons/
 │   └── assets/
-└── SECURITY/
+├── SECURITY/
+│   ├── 00-table_of_contents.html
+│   ├── LABS.md
+│   ├── assets/
+│   ├── lessons/
+│   ├── reference/
+│   └── labs/
+└── DATABASES/
     ├── 00-table_of_contents.html
-    ├── LABS.md
     ├── assets/
     ├── lessons/
     ├── reference/
-    └── labs/
+    └── tools/
 ```
 
 Local course directories may also contain ignored curricula, resources, missions, and working notes used to preserve teaching decisions while editing the material.
@@ -134,7 +155,7 @@ node tools/verify-lesson-help.mjs
 ## Future Enhancements
 
 - Build a focused set of runnable local security labs with synthetic data, vulnerable and repaired behavior, automated tests, and deterministic cleanup
-- Add a simple spaced-review schedule across all three courses
+- Add a simple spaced-review schedule across all four courses
 - Add more interview drills that combine DSA, systems design, and security decisions in one scenario
 - Add automated accessibility and browser-rendering checks
 - Improve keyboard navigation and print-friendly reference pages

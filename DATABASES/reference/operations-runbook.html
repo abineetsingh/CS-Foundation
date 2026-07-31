@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database Operations Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Database Operations Runbook</h1>
+  <p class="lede">The minimum evidence and procedures behind a production database.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Service health</h2>
+    <dl>
+      <dt>User signals</dt>
+      <dd>Availability, p50/p95/p99 latency, error classes, and affected operations.</dd>
+      <dt>Workload</dt>
+      <dd>Transactions/queries per second, rows, bytes, connection demand, and query mix.</dd>
+      <dt>Waits</dt>
+      <dd>Locks, I/O, CPU scheduling, pool queue, WAL flush, checkpoints, and replication.</dd>
+      <dt>Capacity</dt>
+      <dd>CPU, memory/working set, storage latency/space, WAL growth, table/index growth, and headroom.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Durability and recovery</h2>
+    <dl>
+      <dt>RPO</dt>
+      <dd>Maximum tolerable committed data loss, measured from real backup/archive/replication state.</dd>
+      <dt>RTO</dt>
+      <dd>Maximum tolerable recovery time, measured by restore and failover drills.</dd>
+      <dt>Backup</dt>
+      <dd>Encrypted, retained, access-controlled, monitored, and independent of the failure domain.</dd>
+      <dt>Restore</dt>
+      <dd>Automated enough to rehearse; validates data, users, extensions, keys, and application compatibility.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Incident sequence</h2>
+    <dl>
+      <dt>Stabilize</dt>
+      <dd>Declare scope, stop compounding changes, preserve evidence, shed optional work, and protect recovery.</dd>
+      <dt>Diagnose</dt>
+      <dd>Build timeline, compare healthy baseline, rank hypotheses, and make one discriminating check at a time.</dd>
+      <dt>Mitigate</dt>
+      <dd>Prefer reversible reductions: rollback, traffic shaping, query kill, feature disable, or capacity relief.</dd>
+      <dt>Recover</dt>
+      <dd>Verify user behavior and data invariants, not just green infrastructure.</dd>
+      <dt>Learn</dt>
+      <dd>Separate trigger, root cause, contributing conditions, detection gaps, and prevention/mitigation work.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+.dbviz {
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: #fff;
+  padding: 1rem;
+  margin: 1.5rem 0;
+}
+.dbviz-stage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .55rem;
+  position: relative;
+}
+.dbviz-node {
+  min-height: 5.5rem;
+  border: 1px solid #bdd5df;
+  background: #f8fafc;
+  border-radius: 7px;
+  padding: .65rem;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+.dbviz-node strong, .dbviz-node small { display: block; }
+.dbviz-node small { color: var(--muted); margin-top: .25rem; line-height: 1.25; }
+.dbviz-node.active {
+  transform: translateY(-3px);
+  background: #ecfeff;
+  border-color: #0891b2;
+  box-shadow: 0 4px 12px rgba(8, 145, 178, .12);
+}
+.dbviz-node.risk { background: #fff7ed; border-color: #c2410c; }
+.dbviz-caption { min-height: 4.5rem; margin: 1rem 0 .6rem; }
+.dbviz-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.dbviz-controls button {
+  font: inherit;
+  border: 1px solid #94a3b8;
+  background: #fff;
+  border-radius: 6px;
+  padding: .35rem .7rem;
+  cursor: pointer;
+}
+.dbviz-controls button:disabled { opacity: .4; cursor: default; }
+.dbviz-progress { color: var(--muted); font-size: .85rem; }
+@media (max-width: 680px) {
+  .dbviz-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

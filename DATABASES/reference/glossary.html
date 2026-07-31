@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database & Data Systems Glossary</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Database & Data Systems Glossary</h1>
+  <p class="lede">Stable language for reasoning across the entire course.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Core model</h2>
+    <dl>
+      <dt>Grain</dt>
+      <dd>What exactly one row, document, item, or event represents.</dd>
+      <dt>Entity</dt>
+      <dd>A thing with durable identity independent of its current attributes.</dd>
+      <dt>Relation</dt>
+      <dd>A set of tuples under the relational model; implemented as a table in common SQL systems.</dd>
+      <dt>Primary key</dt>
+      <dd>The candidate key selected as the row's canonical database identity.</dd>
+      <dt>Foreign key</dt>
+      <dd>A database-enforced reference from child values to a candidate key in a parent relation.</dd>
+      <dt>Constraint</dt>
+      <dd>A rule the authoritative database rejects when a write would make it false.</dd>
+      <dt>Access pattern</dt>
+      <dd>A named read or write with actor, predicates, order, volume, latency, and consistency needs.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Correctness and concurrency</h2>
+    <dl>
+      <dt>Transaction</dt>
+      <dd>A unit whose operations commit or abort together under declared isolation and durability.</dd>
+      <dt>Invariant</dt>
+      <dd>A property that must remain true across every allowed state transition.</dd>
+      <dt>MVCC</dt>
+      <dd>Multi-version concurrency control: readers select visible row versions from a snapshot.</dd>
+      <dt>Isolation</dt>
+      <dd>The contract governing which concurrent effects a transaction may observe.</dd>
+      <dt>Idempotency</dt>
+      <dd>Repeated execution with the same identity converges on one durable business effect.</dd>
+      <dt>Linearizability</dt>
+      <dd>Operations appear to take effect atomically between invocation and response.</dd>
+      <dt>Eventual consistency</dt>
+      <dd>Replicas converge when updates stop, without promising immediate agreement.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Performance and scale</h2>
+    <dl>
+      <dt>Selectivity</dt>
+      <dd>The fraction of rows a predicate matches.</dd>
+      <dt>Cardinality</dt>
+      <dd>The count of rows or distinct values at a plan stage; estimates drive plan selection.</dd>
+      <dt>Working set</dt>
+      <dd>The actively accessed portion of data whose fit in memory strongly affects latency.</dd>
+      <dt>Replication</dt>
+      <dd>Maintaining copies of data for availability, durability, geography, or read capacity.</dd>
+      <dt>Partitioning</dt>
+      <dd>Dividing one logical dataset into subsets by a rule.</dd>
+      <dt>Sharding</dt>
+      <dd>Partitioning data across independently serving database nodes or clusters.</dd>
+      <dt>Hot key</dt>
+      <dd>A key or range receiving disproportionate load and limiting horizontal scale.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Data movement</h2>
+    <dl>
+      <dt>System of record</dt>
+      <dd>The authoritative owner whose committed state decides truth for a fact.</dd>
+      <dt>Derived view</dt>
+      <dd>A rebuildable representation optimized for a read, such as cache, search index, or aggregate.</dd>
+      <dt>WAL</dt>
+      <dd>Write-ahead log: durable change records written before modified data pages.</dd>
+      <dt>CDC</dt>
+      <dd>Change data capture: converting committed database-log changes into downstream records.</dd>
+      <dt>Event log</dt>
+      <dd>An ordered append-only sequence retained for consumption and replay.</dd>
+      <dt>Data contract</dt>
+      <dd>An owned, versioned agreement about schema, semantics, quality, and compatibility.</dd>
+      <dt>Lineage</dt>
+      <dd>Traceable provenance from a data product back through transformations to its sources.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const courses = ["DSA", "SYSTEMS", "SECURITY"];
+const courses = ["DSA", "SYSTEMS", "SECURITY", "DATABASES"];
 const failures = [];
 let lessonCount = 0;
 
@@ -72,7 +72,7 @@ for (const course of courses) {
   }
 }
 
-check(lessonCount === 158, `expected 158 lessons, found ${lessonCount}`);
+check(lessonCount === 218, `expected 218 lessons, found ${lessonCount}`);
 
 if (failures.length) {
   console.error(`Lesson-help verification failed (${failures.length}):`);

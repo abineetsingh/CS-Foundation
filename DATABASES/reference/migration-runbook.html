@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Migration & Backfill Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Online Migration & Backfill Runbook</h1>
+  <p class="lede">Expand, migrate, verify, contract; keep every intermediate version safe.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>Plan</h2>
+    <dl>
+      <dt>Compatibility</dt>
+      <dd>List old/new readers and writers across rollback and staggered deployment windows.</dd>
+      <dt>Cost</dt>
+      <dd>Estimate rows, bytes, WAL, replica lag, locks, index build, and cache/downstream effects.</dd>
+      <dt>Checkpoint</dt>
+      <dd>Choose monotonic resumable batches with durable progress and idempotent updates.</dd>
+      <dt>Success</dt>
+      <dd>Define row counts, checksums, invariant queries, error rate, latency, and completion evidence.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Execute</h2>
+    <dl>
+      <dt>Expand</dt>
+      <dd>Add compatible schema first: nullable column/table/index or new event field.</dd>
+      <dt>Dual behavior</dt>
+      <dd>Write or read both paths only when ownership and mismatch observability are explicit.</dd>
+      <dt>Backfill</dt>
+      <dd>Throttle bounded batches; pause on lag, latency, lock, or error thresholds.</dd>
+      <dt>Verify</dt>
+      <dd>Compare source and target continuously and sample semantic edge cases.</dd>
+      <dt>Contract</dt>
+      <dd>Remove old behavior only after every consumer is migrated and rollback no longer requires it.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Recover</h2>
+    <dl>
+      <dt>Pause</dt>
+      <dd>A resumable backfill should stop safely without leaving ambiguous partial batches.</dd>
+      <dt>Rollback</dt>
+      <dd>Know which application and schema versions remain compatible and which data transformation is irreversible.</dd>
+      <dt>Reconcile</dt>
+      <dd>Retain a query or job that detects and repairs missed or divergent rows.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>

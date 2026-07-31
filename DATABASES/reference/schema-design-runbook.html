@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schema Design Runbook</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <style>
+    dl { margin: 1rem 0; }
+    dt { font-weight: 700; color: var(--db-blue); margin-top: .85rem; }
+    dd { margin: .15rem 0 0 1.25rem; }
+    @media print { dt { break-after: avoid; } dd { break-before: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <span class="kicker">Database course reference</span>
+  <h1>Schema Design Runbook</h1>
+  <p class="lede">From product requirements to schema, representative queries, constraints, and evolution.</p>
+  <p><a href="../00-table_of_contents.html">← Course contents</a></p>
+  <section>
+    <h2>1 · Inventory the workload</h2>
+    <dl>
+      <dt>Reads</dt>
+      <dd>Name actor, predicates, join/traversal, ordering, page size, frequency, latency, and freshness.</dd>
+      <dt>Writes</dt>
+      <dd>Name transition, batch size, conflicts, retries, ordering, and required atomic scope.</dd>
+      <dt>Scale</dt>
+      <dd>Estimate entity count, growth, row/document size, read/write QPS, skew, and retention.</dd>
+      <dt>Invariants</dt>
+      <dd>Write each rule as a statement that must remain true under concurrency and failure.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>2 · Model meaning</h2>
+    <dl>
+      <dt>Identity</dt>
+      <dd>Choose stable internal identity separately from mutable display attributes and public references.</dd>
+      <dt>Grain</dt>
+      <dd>Declare one-row meaning for every table and one-event meaning for every stream.</dd>
+      <dt>Relationships</dt>
+      <dd>Name cardinality, optionality, ownership, lifecycle, and delete behavior.</dd>
+      <dt>Fact ownership</dt>
+      <dd>Give each authoritative fact one write owner and one canonical location.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>3 · Encode behavior</h2>
+    <dl>
+      <dt>Types</dt>
+      <dd>Choose semantic types for money, time, identifiers, state, and structured values.</dd>
+      <dt>Constraints</dt>
+      <dd>Use not-null, check, unique, foreign-key, exclusion, or trigger controls at the authoritative boundary.</dd>
+      <dt>Queries</dt>
+      <dd>Write representative reads and writes before finalizing indexes or NoSQL keys.</dd>
+      <dt>Indexes</dt>
+      <dd>Start with critical queries; account for equality, range, order, included columns, and write amplification.</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>4 · Stress and evolve</h2>
+    <dl>
+      <dt>Races</dt>
+      <dd>Run duplicate, concurrent, delayed, reordered, partial, and retried cases.</dd>
+      <dt>Growth</dt>
+      <dd>Look for unbounded arrays, hot partitions, deep offsets, global indexes, and retention cost.</dd>
+      <dt>Evolution</dt>
+      <dd>Plan expand/migrate/contract, mixed-version compatibility, backfill, validation, and rollback.</dd>
+      <dt>Operations</dt>
+      <dd>Define monitoring, backup/restore, reconciliation, ownership, and a capacity threshold.</dd>
+    </dl>
+  </section>
+  <footer class="lesson-footer"><p class="authorship">Authored by: Abineet Singh | July 2026</p></footer>
+</main>
+</body>
+</html>
