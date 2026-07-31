@@ -28,11 +28,13 @@ const { chromium } = require(process.argv[2]);
 
   await page.goto("http://127.0.0.1:8767/", { waitUntil: "load" });
   if (await page.locator(".cp-course-card").count() !== 4) failures.push("dashboard: expected four course cards");
-  if (await page.getByText("Production Databases & Data Systems", { exact: true }).count() < 1) failures.push("dashboard: database course missing");
+  if (await page.getByText("Databases and Data Systems", { exact: true }).count() < 1) failures.push("dashboard: database course missing");
 
   await page.goto("http://127.0.0.1:8767/DATABASES/00-table_of_contents.html", { waitUntil: "load" });
   if (await page.locator(".toc-phase").count() !== 8) failures.push("table of contents: expected eight phases");
   if (await page.locator('.toc-phase a[href^="lessons/"]').count() !== 60) failures.push("table of contents: expected 60 lessons");
+  const phaseTitles = await page.locator(".toc-phase h2").allTextContents();
+  if (!phaseTitles.every((title, index) => title.startsWith(`Phase ${index + 1}: `))) failures.push("table of contents: phase titles should use colons");
 
   for (const file of files) {
     await page.goto(`http://127.0.0.1:8767/DATABASES/lessons/${file}`, { waitUntil: "load" });

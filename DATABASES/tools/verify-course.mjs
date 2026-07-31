@@ -115,6 +115,8 @@ for (const file of references) {
 const toc = fs.readFileSync(path.join(root, "00-table_of_contents.html"), "utf8");
 check((toc.match(/<section class="toc-phase">/g) || []).length === 8, "table of contents should have eight phases");
 check((toc.match(/href="lessons\//g) || []).length === 60, "table of contents should link 60 lessons");
+check((toc.match(/<h2>Phase \d: /g) || []).length === 8, "table of contents phase titles should use colons");
+check(!/Production Databases/.test(toc), "table of contents should not use the old Production Databases title");
 
 if (failures.length) {
   console.error(`Database course verification failed (${failures.length}):`);

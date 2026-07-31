@@ -27,7 +27,7 @@ const courseConfigs = [
   {
     id: "databases",
     directory: "DATABASES",
-    name: "Production Databases & Data Systems",
+    name: "Databases and Data Systems",
     shortName: "Databases",
   },
 ];

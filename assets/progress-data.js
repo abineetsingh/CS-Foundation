@@ -920,12 +920,12 @@ window.CS_FOUNDATIONS_COURSES = [
   {
     "id": "databases",
     "directory": "DATABASES",
-    "name": "Production Databases & Data Systems",
+    "name": "Databases and Data Systems",
     "shortName": "Databases",
     "tocHref": "DATABASES/00-table_of_contents.html",
     "phases": [
       {
-        "title": "Phase 1 · SQL as a production tool",
+        "title": "Phase 1: SQL as a production tool",
         "lessons": [
           {
             "id": "01",
@@ -970,7 +970,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 2 · Relational schema design",
+        "title": "Phase 2: Relational schema design",
         "lessons": [
           {
             "id": "09",
@@ -1015,7 +1015,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 3 · Storage, indexes, and query performance",
+        "title": "Phase 3: Storage, indexes, and query performance",
         "lessons": [
           {
             "id": "17",
@@ -1060,7 +1060,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 4 · Transactions and concurrent correctness",
+        "title": "Phase 4: Transactions and concurrent correctness",
         "lessons": [
           {
             "id": "25",
@@ -1100,7 +1100,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 5 · Operate and scale relational databases",
+        "title": "Phase 5: Operate and scale relational databases",
         "lessons": [
           {
             "id": "32",
@@ -1150,7 +1150,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 6 · NoSQL and specialized stores",
+        "title": "Phase 6: NoSQL and specialized stores",
         "lessons": [
           {
             "id": "41",
@@ -1195,7 +1195,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 7 · Applied data engineering",
+        "title": "Phase 7: Applied data engineering",
         "lessons": [
           {
             "id": "49",
@@ -1240,7 +1240,7 @@ window.CS_FOUNDATIONS_COURSES = [
         ]
       },
       {
-        "title": "Phase 8 · Interviews and capstone",
+        "title": "Phase 8: Interviews and capstone",
         "lessons": [
           {
             "id": "57",

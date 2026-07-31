@@ -60,7 +60,7 @@ Hands-on work currently uses three formats:
 - Small code or architecture exercises included in the lesson pages
 - Deterministic browser simulations embedded in selected AI security lessons
 
-### Production Databases and Data Systems
+### Databases and Data Systems
 
 The `DATABASES/` course contains 60 lessons across eight phases covering:
 

@@ -37,14 +37,14 @@ const sources = {
 };
 
 const phases = [
-  { title: "Phase 1 · SQL as a production tool", range: [1, 8] },
-  { title: "Phase 2 · Relational schema design", range: [9, 16] },
-  { title: "Phase 3 · Storage, indexes, and query performance", range: [17, 24] },
-  { title: "Phase 4 · Transactions and concurrent correctness", range: [25, 31] },
-  { title: "Phase 5 · Operate and scale relational databases", range: [32, 40] },
-  { title: "Phase 6 · NoSQL and specialized stores", range: [41, 48] },
-  { title: "Phase 7 · Applied data engineering", range: [49, 56] },
-  { title: "Phase 8 · Interviews and capstone", range: [57, 60] },
+  { title: "Phase 1: SQL as a production tool", range: [1, 8] },
+  { title: "Phase 2: Relational schema design", range: [9, 16] },
+  { title: "Phase 3: Storage, indexes, and query performance", range: [17, 24] },
+  { title: "Phase 4: Transactions and concurrent correctness", range: [25, 31] },
+  { title: "Phase 5: Operate and scale relational databases", range: [32, 40] },
+  { title: "Phase 6: NoSQL and specialized stores", range: [41, 48] },
+  { title: "Phase 7: Applied data engineering", range: [49, 56] },
+  { title: "Phase 8: Interviews and capstone", range: [57, 60] },
 ];
 
 // title, skill, lever, failure mode, concrete scenario, practice, source key, reference
@@ -318,7 +318,7 @@ function renderLesson(lesson) {
 </head>
 <body>
 <main>
-  <span class="kicker">Lesson ${id} · ~25 minutes · Databases · ${escapeHtml(phase.title.split(" · ")[0])}</span>
+  <span class="kicker">Lesson ${id} · ~25 minutes · Databases · ${escapeHtml(phase.title.split(":")[0])}</span>
   <h1>${escapeHtml(lesson.title)}</h1>
   <p class="lede">One skill, learned today: ${escapeHtml(lesson.skill)}.</p>
 
@@ -421,14 +421,14 @@ function tocHtml() {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A 60-lesson course on SQL, schema design, performance, transactions, scaling, NoSQL, and applied data engineering.">
-  <title>Production Databases & Data Systems</title>
+  <title>Databases and Data Systems</title>
   <link rel="stylesheet" href="assets/course.css">
   <link rel="stylesheet" href="../assets/progress.css">
 </head>
 <body>
 <main>
   <span class="kicker">Course · 60 lessons · 8 phases</span>
-  <h1>Production Databases &amp; Data Systems</h1>
+  <h1>Databases and Data Systems</h1>
   <p class="lede">From SQL and schema patterns to high-throughput operational systems, practical data engineering, and backend/platform interviews.</p>
   <div class="mission"><span class="callout-label">Course outcome</span>
     <p>Design, query, scale, evolve, recover, and defend the data layer behind a production product. PostgreSQL is the concrete default; NoSQL, search, vector, streaming, and analytical systems enter when a named workload justifies them.</p>
